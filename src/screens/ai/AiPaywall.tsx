@@ -48,9 +48,9 @@ export function PaywallScreen({ onClose, onPurchase }: PaywallProps) {
           <MaterialCommunityIcons name="account-outline" size={92} color="rgba(255,255,255,0.85)" />
         </View>
         <View style={styles.paywallOutfitCard}>
-          <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={64} iconSize={34} />
-          <FakeVisual bg="#E9E8DF" icon="hanger" size={64} iconSize={34} />
-          <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={56} iconSize={30} />
+          <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={56} iconSize={30} />
+          <FakeVisual bg="#E9E8DF" icon="hanger" size={56} iconSize={30} />
+          <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={48} iconSize={26} />
         </View>
       </View>
 
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   },
   paywallPhoto: {
     width: 150,
-    height: 190,
+    height: 172,
     borderRadius: radius.card,
     backgroundColor: '#E86A92',
     alignItems: 'center',
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     alignItems: 'center',
     gap: spacing.sm,
-    marginTop: 46,
+    marginTop: 28,
   },
   benefits: {
     marginTop: spacing.xl,

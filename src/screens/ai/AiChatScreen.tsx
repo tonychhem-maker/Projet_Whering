@@ -347,7 +347,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       <View style={styles.planGrid}>
         {PLAN_GRID.map((day, index) => {
           if (day === null) return <View key={`e-${index}`} style={styles.planCell} />;
-          const isPrevNext = index < 3 || index >= 32;
+          const isPrevNext = index < 3 || index > 34;
           const isSelected = !isPrevNext && day === selectedPlanDay;
           return (
             <Pressable
@@ -392,8 +392,8 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
         <FakeVisual
           bg={LIVE_ITEMS[liveItemIndex].bg}
           icon={LIVE_ITEMS[liveItemIndex].icon}
-          size={230}
-          iconSize={124}
+          size={260}
+          iconSize={148}
           style={{ transform: [{ rotate: '-3deg' }] }}
         />
         <Text style={styles.liveItemLabel}>{LIVE_ITEMS[liveItemIndex].label}</Text>
@@ -833,7 +833,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   composerWrap: {
-    paddingHorizontal: spacing.screenPadding,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     backgroundColor: colors.surface,
   },
