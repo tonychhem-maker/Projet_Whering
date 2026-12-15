@@ -121,6 +121,7 @@ const styles = StyleSheet.create({
   },
   fabOuter: {
     position: 'absolute',
+    zIndex: 5,
     right: spacing.lg,
     bottom: spacing.xxl,
     width: 84,

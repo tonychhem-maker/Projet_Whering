@@ -156,7 +156,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
           style={[styles.squareButton, favoritesOnly && styles.squareButtonActive]}
           onPress={() => setFavoritesOnly((v) => !v)}
         >
-          <Ionicons name="heart" size={22} color={favoritesOnly ? colors.surface : colors.ink} />
+          <Ionicons name={favoritesOnly ? 'heart' : 'heart-outline'} size={22} color={favoritesOnly ? colors.surface : colors.ink} />
         </Pressable>
         <Pressable
           accessibilityLabel="Masqués uniquement"
@@ -341,13 +341,14 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    justifyContent: 'space-between',
     paddingHorizontal: spacing.screenPadding,
     marginTop: spacing.md,
   },
   itemCard: {
-    width: '48.5%',
+    width: '48%',
     height: 190,
+    marginBottom: spacing.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.card,
     padding: 10,
