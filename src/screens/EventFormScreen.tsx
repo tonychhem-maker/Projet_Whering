@@ -194,9 +194,9 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   dateRowLabel: {
-    width: 92,
+    width: 88,
     fontFamily: fontFamily.uiMedium,
-    fontSize: fontSize.body,
+    fontSize: 15,
     color: colors.ink,
   },
   divider: {
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   chipFieldWide: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: 10,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
     height: 42,
     alignItems: 'center',
     justifyContent: 'center',
@@ -240,9 +240,9 @@ const styles = StyleSheet.create({
   chipFieldNarrow: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: 10,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm,
     height: 42,
-    minWidth: 76,
+    minWidth: 64,
     alignItems: 'center',
     justifyContent: 'center',
   },
