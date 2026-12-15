@@ -9,11 +9,11 @@ import FakeVisual from '../components/FakeVisual';
 import { THOUGHTS, type Thought } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
+export type ActionSheetVariant = 'download' | 'create' | 'plan' | 'review' | 'read';
+
 type Props = {
   onOpenStats: () => void;
-  onGoAgenda: () => void;
-  onGoWardrobe: () => void;
-  onOpenCreateMenu: () => void;
+  onOpenActionSheet: (variant: ActionSheetVariant) => void;
 };
 
 const ACTIONS = [
@@ -282,7 +282,7 @@ function SubmissionDetailOverlay({
   );
 }
 
-export default function CommunityScreen({ onOpenStats, onGoAgenda, onGoWardrobe, onOpenCreateMenu }: Props) {
+export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Props) {
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState('For You');
   const follows = useToggleSet();
@@ -294,9 +294,7 @@ export default function CommunityScreen({ onOpenStats, onGoAgenda, onGoWardrobe,
   const [openSubmission, setOpenSubmission] = useState<string | null>(null);
 
   const handleAction = (key: string) => {
-    if (key === 'create') onOpenCreateMenu();
-    else if (key === 'plan') onGoAgenda();
-    else if (key === 'download') onGoWardrobe();
+    onOpenActionSheet(key as ActionSheetVariant);
   };
 
   return (

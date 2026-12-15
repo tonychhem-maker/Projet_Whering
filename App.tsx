@@ -10,31 +10,57 @@ import BottomNav, { type TabKey } from './src/components/BottomNav';
 import WebPhoneFrame from './src/components/WebPhoneFrame';
 import AgendaScreen from './src/screens/AgendaScreen';
 import CalendarScreen from './src/screens/CalendarScreen';
-import CommunityScreen from './src/screens/CommunityScreen';
+import CommunityScreen, { type ActionSheetVariant } from './src/screens/CommunityScreen';
+import EventFormScreen from './src/screens/EventFormScreen';
+import LookbookCreateScreen from './src/screens/LookbookCreateScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import StyleScreen from './src/screens/StyleScreen';
+import ToileEditorScreen from './src/screens/ToileEditorScreen';
 import WardrobeScreen from './src/screens/WardrobeScreen';
 import WishlistScreen from './src/screens/WishlistScreen';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from './src/theme/tokens';
 
-const CREATE_OPTIONS = ['Tenue', 'Lookbook', 'Liste de souhaits', 'Moodboard'];
+const SHEETS: Record<ActionSheetVariant, { title: string; options: string[]; placeholder?: boolean }> = {
+  create: { title: 'Créer', options: ['Tenue', 'Lookbook', 'Liste de souhaits', 'Moodboard'] },
+  plan: { title: 'Planifier', options: ['Tenue', 'Articles', 'Selfie tenue', 'Événement'] },
+  download: {
+    title: 'Télécharger',
+    options: ['Articles', 'Selfie tenue', 'Article de wishlist', 'Image du moodboard'],
+  },
+  review: { title: 'Réviser', options: ['À définir'], placeholder: true },
+  read: { title: 'Lire', options: ['À définir'], placeholder: true },
+};
 
-type Overlay = 'wishlist' | 'stats' | 'calendar' | null;
+type Overlay = 'wishlist' | 'stats' | 'calendar' | 'toile' | 'event' | 'lookbook' | null;
+type StyleTabKey = 'dress' | 'canvas' | 'moodboard';
 
-function CreateMenuSheet({ bottom, onClose }: { bottom: number; onClose: () => void }) {
+function ActionSheet({
+  variant,
+  bottom,
+  onClose,
+  onSelect,
+}: {
+  variant: ActionSheetVariant;
+  bottom: number;
+  onClose: () => void;
+  onSelect: (option: string) => void;
+}) {
+  const sheet = SHEETS[variant];
   return (
     <Pressable accessibilityLabel="Fermer le menu" style={styles.scrim} onPress={onClose}>
       <View style={[styles.sheet, { bottom }]} pointerEvents="box-none">
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Créer</Text>
+          <Text style={styles.sheetTitle}>{sheet.title}</Text>
         </View>
-        {CREATE_OPTIONS.map((option, index) => (
+        {sheet.options.map((option, index) => (
           <Pressable
             key={option}
             style={[styles.sheetRow, index > 0 && styles.sheetRowDivider]}
-            onPress={onClose}
+            onPress={() => onSelect(option)}
           >
-            <Text style={styles.sheetRowLabel}>{option}</Text>
+            <Text style={[styles.sheetRowLabel, sheet.placeholder && styles.sheetRowLabelPlaceholder]}>
+              {option}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -45,43 +71,55 @@ function CreateMenuSheet({ bottom, onClose }: { bottom: number; onClose: () => v
 function Shell() {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabKey>('community');
-  const [menuOpen, setMenuOpen] = useState(false);
   const [overlay, setOverlay] = useState<Overlay>(null);
+  const [sheetVariant, setSheetVariant] = useState<ActionSheetVariant | null>(null);
+  const [calendarInitialDay, setCalendarInitialDay] = useState<number | null>(null);
+  const [styleRequest, setStyleRequest] = useState<{ tab: StyleTabKey; nonce: number }>({
+    tab: 'dress',
+    nonce: 0,
+  });
+
+  const openStyleTab = (tab: StyleTabKey) => {
+    setStyleRequest({ tab, nonce: Date.now() });
+    setActiveTab('style');
+    setOverlay(null);
+    setSheetVariant(null);
+  };
+
+  const openCalendar = (day: number | null) => {
+    setCalendarInitialDay(day);
+    setOverlay('calendar');
+    setSheetVariant(null);
+  };
 
   const handleTabPress = (tab: TabKey) => {
     setActiveTab(tab);
-    setMenuOpen(false);
     setOverlay(null);
+    setSheetVariant(null);
   };
 
-  const openCreateMenu = () => setMenuOpen(true);
+  const handleSheetSelect = (option: string) => {
+    const variant = sheetVariant;
+    setSheetVariant(null);
+    if (!variant || variant === 'review' || variant === 'read') return;
 
-  if (overlay === 'wishlist') {
-    return (
-      <View style={styles.root}>
-        <StatusBar style="dark" />
-        <WishlistScreen onBack={() => setOverlay(null)} />
-      </View>
-    );
-  }
-
-  if (overlay === 'stats') {
-    return (
-      <View style={styles.root}>
-        <StatusBar style="dark" />
-        <StatsScreen onBack={() => setOverlay(null)} />
-      </View>
-    );
-  }
-
-  if (overlay === 'calendar') {
-    return (
-      <View style={styles.root}>
-        <StatusBar style="dark" />
-        <CalendarScreen onClose={() => setOverlay(null)} />
-      </View>
-    );
-  }
+    if (variant === 'create') {
+      if (option === 'Tenue') setOverlay('toile');
+      else if (option === 'Lookbook') setOverlay('lookbook');
+      else if (option === 'Liste de souhaits') setOverlay('wishlist');
+      else if (option === 'Moodboard') openStyleTab('moodboard');
+    } else if (variant === 'plan') {
+      if (option === 'Tenue') setActiveTab('agenda');
+      else if (option === 'Articles') openCalendar(10);
+      else if (option === 'Selfie tenue') openCalendar(15);
+      else if (option === 'Événement') setOverlay('event');
+    } else if (variant === 'download') {
+      if (option === 'Articles') setActiveTab('wardrobe');
+      else if (option === 'Selfie tenue') openCalendar(15);
+      else if (option === 'Article de wishlist') setOverlay('wishlist');
+      else if (option === 'Image du moodboard') openStyleTab('moodboard');
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -89,14 +127,16 @@ function Shell() {
       {activeTab === 'community' ? (
         <CommunityScreen
           onOpenStats={() => setOverlay('stats')}
-          onGoAgenda={() => setActiveTab('agenda')}
-          onGoWardrobe={() => setActiveTab('wardrobe')}
-          onOpenCreateMenu={openCreateMenu}
+          onOpenActionSheet={(variant) => setSheetVariant(variant)}
         />
       ) : activeTab === 'agenda' ? (
-        <AgendaScreen onOpenCalendar={() => setOverlay('calendar')} />
+        <AgendaScreen onOpenCalendar={() => openCalendar(null)} />
       ) : activeTab === 'style' ? (
-        <StyleScreen />
+        <StyleScreen
+          key={`style-${styleRequest.nonce}`}
+          initialTab={styleRequest.tab}
+          onOpenToileEditor={() => setOverlay('toile')}
+        />
       ) : (
         <WardrobeScreen
           onOpenWishlist={() => setOverlay('wishlist')}
@@ -104,16 +144,48 @@ function Shell() {
         />
       )}
 
-      {menuOpen ? (
-        <CreateMenuSheet bottom={64 + insets.bottom + spacing.md} onClose={() => setMenuOpen(false)} />
-      ) : null}
-
       <BottomNav
         active={activeTab}
-        menuOpen={menuOpen}
+        menuOpen={sheetVariant !== null}
         onTabPress={handleTabPress}
-        onMenuToggle={() => setMenuOpen((open) => !open)}
+        onMenuToggle={() => setSheetVariant((v) => (v ? null : 'create'))}
       />
+
+      {sheetVariant ? (
+        <ActionSheet
+          variant={sheetVariant}
+          bottom={64 + insets.bottom + spacing.md}
+          onClose={() => setSheetVariant(null)}
+          onSelect={handleSheetSelect}
+        />
+      ) : null}
+
+      {overlay === 'wishlist' ? (
+        <View style={styles.overlayFill}>
+          <WishlistScreen onBack={() => setOverlay(null)} />
+        </View>
+      ) : null}
+      {overlay === 'stats' ? (
+        <View style={styles.overlayFill}>
+          <StatsScreen onBack={() => setOverlay(null)} />
+        </View>
+      ) : null}
+      {overlay === 'calendar' ? (
+        <View style={styles.overlayFill}>
+          <CalendarScreen onClose={() => setOverlay(null)} initialOpenDay={calendarInitialDay} />
+        </View>
+      ) : null}
+      {overlay === 'toile' ? (
+        <View style={styles.overlayFill}>
+          <ToileEditorScreen onClose={() => setOverlay(null)} />
+        </View>
+      ) : null}
+      {overlay === 'lookbook' ? (
+        <View style={styles.overlayFill}>
+          <LookbookCreateScreen onClose={() => setOverlay(null)} />
+        </View>
+      ) : null}
+      {overlay === 'event' ? <EventFormScreen onClose={() => setOverlay(null)} /> : null}
     </View>
   );
 }
@@ -163,6 +235,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  overlayFill: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 20,
+  },
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: colors.scrim,
@@ -199,5 +275,8 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.uiMedium,
     fontSize: fontSize.sheetTitle,
     color: colors.surface,
+  },
+  sheetRowLabelPlaceholder: {
+    color: colors.textSecondary,
   },
 });

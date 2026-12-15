@@ -11,6 +11,7 @@ import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme
 
 type Props = {
   onClose: () => void;
+  initialOpenDay?: number | null;
 };
 
 const MONTH_THUMBS: Record<number, { icon: ClothingIconName; bg: string }> = {
@@ -179,13 +180,13 @@ function ShareSheet({
   );
 }
 
-export default function CalendarScreen({ onClose }: Props) {
+export default function CalendarScreen({ onClose, initialOpenDay = null }: Props) {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<'apercu' | 'mois'>('mois');
   const [showSelfies, setShowSelfies] = useState(true);
   const [promoVisible, setPromoVisible] = useState(true);
   const [selectedDay, setSelectedDay] = useState(15);
-  const [openDay, setOpenDay] = useState<number | null>(null);
+  const [openDay, setOpenDay] = useState<number | null>(initialOpenDay);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareColor, setShareColor] = useState<string>('lavender');
   const [eventFormOpen, setEventFormOpen] = useState(false);

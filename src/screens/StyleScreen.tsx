@@ -5,7 +5,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
-import { FAKE_ITEMS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type StyleTab = 'dress' | 'canvas' | 'moodboard';
@@ -96,25 +95,14 @@ function DressMeTab() {
   );
 }
 
-function CanvasTab() {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [added, setAdded] = useState<string[]>([]);
-
+function CanvasTab({ onOpenEditor }: { onOpenEditor: () => void }) {
   return (
     <View style={styles.canvasArea}>
-      <View style={styles.canvasItems}>
-        {added.map((id) => {
-          const item = FAKE_ITEMS.find((candidate) => candidate.id === id);
-          if (!item) return null;
-          return <FakeVisual key={id} bg={item.bg} icon={item.icon} size={76} iconSize={40} />;
-        })}
-      </View>
-
       <View style={styles.canvasControls}>
         <View style={styles.blackCircleButton}>
           <MaterialCommunityIcons name="undo-variant" size={24} color={colors.surface} />
         </View>
-        <Pressable style={styles.canvasSave}>
+        <Pressable style={styles.canvasSave} onPress={onOpenEditor}>
           <Text style={styles.canvasSaveLabel}>Sauvegarder</Text>
         </Pressable>
         <View style={styles.blackCircleButton}>
@@ -122,24 +110,9 @@ function CanvasTab() {
         </View>
       </View>
 
-      {drawerOpen ? (
-        <View style={styles.drawer}>
-          <View style={styles.drawerGrid}>
-            {FAKE_ITEMS.slice(0, 6).map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() => setAdded((prev) => (prev.includes(item.id) ? prev : [...prev, item.id]))}
-              >
-                <FakeVisual bg={item.bg} icon={item.icon} size={84} iconSize={44} />
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-      <Pressable style={styles.addBar} onPress={() => setDrawerOpen((v) => !v)}>
+      <Pressable style={styles.addBar} onPress={onOpenEditor}>
         <View style={styles.addBarHandle}>
-          <Ionicons name={drawerOpen ? 'chevron-down' : 'chevron-up'} size={20} color={colors.surface} />
+          <Ionicons name="chevron-up" size={20} color={colors.surface} />
         </View>
         <Text style={styles.addBarLabel}>Ajouter des articles</Text>
       </Pressable>
@@ -173,9 +146,15 @@ function MoodboardTab() {
   );
 }
 
-export default function StyleScreen() {
+export default function StyleScreen({
+  initialTab = 'dress',
+  onOpenToileEditor,
+}: {
+  initialTab?: StyleTab;
+  onOpenToileEditor: () => void;
+}) {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<StyleTab>('dress');
+  const [tab, setTab] = useState<StyleTab>(initialTab);
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.xs }]}>
@@ -192,7 +171,7 @@ export default function StyleScreen() {
         })}
       </View>
 
-      {tab === 'dress' ? <DressMeTab /> : tab === 'canvas' ? <CanvasTab /> : <MoodboardTab />}
+      {tab === 'dress' ? <DressMeTab /> : tab === 'canvas' ? <CanvasTab onOpenEditor={onOpenToileEditor} /> : <MoodboardTab />}
     </View>
   );
 }
