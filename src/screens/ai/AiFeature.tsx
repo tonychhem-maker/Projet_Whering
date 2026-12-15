@@ -302,6 +302,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.uiRegular,
     fontSize: 15,
     lineHeight: 22,
+    minHeight: 88,
     color: colors.ink,
     textAlign: 'center',
     marginTop: spacing.sm,
