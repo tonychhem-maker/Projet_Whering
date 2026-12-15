@@ -97,6 +97,18 @@ export type PostCard = BaseCard & {
   imported: boolean;
 };
 
+export type PackingCard = BaseCard & {
+  kind: 'packing';
+  packingListId: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  weatherSummary?: string;
+  items: ItemLite[];
+  packedCount: number;
+  removed: boolean;
+};
+
 export type ResultCard =
   | OutfitCard
   | SuggestionCard
@@ -105,7 +117,8 @@ export type ResultCard =
   | EventCard
   | SelfieCard
   | ThoughtCard
-  | PostCard;
+  | PostCard
+  | PackingCard;
 
 const POST_VISUALS: Record<string, AppImageKey> = {
   'liam-outfit': 'community-outfit-stack',
@@ -417,6 +430,38 @@ function postCard(messageId: string, callId: string, raw: any, state: AppState):
   };
 }
 
+function packingCard(
+  messageId: string,
+  callId: string,
+  raw: any,
+  state: AppState,
+): PackingCard | null {
+  const rec = asRecord(raw);
+  const id = typeof rec?.id === 'string' ? rec.id : null;
+  if (!id) return null;
+  const live = state.packingLists.find((list) => list.id === id);
+  if (!live) return null;
+  const items = live.items
+    .map((entry) => state.items.find((item) => item.id === entry.itemId))
+    .filter((item): item is WardrobeItem => Boolean(item))
+    .map((item) => itemFrom(item, state))
+    .filter(Boolean) as ItemLite[];
+  return {
+    kind: 'packing',
+    key: `${callId}-${id}`,
+    messageId,
+    callId,
+    packingListId: id,
+    destination: live.destination,
+    startDate: live.startDate,
+    endDate: live.endDate,
+    ...(live.weatherSummary ? { weatherSummary: live.weatherSummary } : {}),
+    items,
+    packedCount: live.items.filter((entry) => entry.packed).length,
+    removed: false,
+  };
+}
+
 export function deriveResultCards(
   messageId: string,
   toolEvents: StoredToolEvent[] | undefined,
@@ -483,8 +528,27 @@ export function deriveResultCards(
         cards.push(...itemCards(messageId, callId, [data], state, 'added'));
         break;
       }
-      case 'update_wardrobe_item': {
-        cards.push(...itemCards(messageId, callId, [data], state, 'updated'));
+      case 'update_wardrobe_item':
+      case 'log_wear': {
+        cards.push(...itemCards(messageId, callId, [data?.item ?? data], state, 'updated'));
+        break;
+      }
+      case 'create_packing_list': {
+        const card = packingCard(messageId, callId, data?.packing_list ?? data, state);
+        if (card) cards.push(card);
+        break;
+      }
+      case 'update_packing_list': {
+        const card = packingCard(messageId, callId, data?.packing_list ?? data, state);
+        if (card) cards.push(card);
+        break;
+      }
+      case 'list_packing_lists': {
+        const lists = Array.isArray(data?.packing_lists) ? data.packing_lists : [];
+        for (const list of lists) {
+          const card = packingCard(messageId, callId, list, state);
+          if (card) cards.push(card);
+        }
         break;
       }
       case 'add_community_item_to_wardrobe': {

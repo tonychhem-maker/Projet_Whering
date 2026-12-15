@@ -17,8 +17,10 @@ import CalendarScreen from './src/screens/CalendarScreen';
 import CommunityScreen, { type ActionSheetVariant } from './src/screens/CommunityScreen';
 import EventFormScreen from './src/screens/EventFormScreen';
 import LookbookCreateScreen from './src/screens/LookbookCreateScreen';
+import PackingScreen from './src/screens/PackingScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import StyleScreen from './src/screens/StyleScreen';
+import StylistProfileScreen from './src/screens/StylistProfileScreen';
 import ToileEditorScreen from './src/screens/ToileEditorScreen';
 import WardrobeScreen from './src/screens/WardrobeScreen';
 import WishlistScreen from './src/screens/WishlistScreen';
@@ -204,6 +206,20 @@ function Shell() {
         <View style={styles.overlayFill}>
           <ScreenTransition transitionKey="addArticles">
             <AddArticlesScreen onClose={() => setOverlay(null)} />
+          </ScreenTransition>
+        </View>
+      ) : null}
+      {overlay === 'profile' ? (
+        <View style={styles.overlayFill}>
+          <ScreenTransition transitionKey="profile">
+            <StylistProfileScreen onBack={() => setOverlay(null)} />
+          </ScreenTransition>
+        </View>
+      ) : null}
+      {overlay === 'packing' ? (
+        <View style={styles.overlayFill}>
+          <ScreenTransition transitionKey="packing">
+            <PackingScreen onBack={() => setOverlay(null)} />
           </ScreenTransition>
         </View>
       ) : null}

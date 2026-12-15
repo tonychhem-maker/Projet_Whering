@@ -72,6 +72,8 @@ export type OverlayKey =
   | 'lookbook'
   | 'addArticles'
   | 'ai'
+  | 'profile'
+  | 'packing'
   | null;
 
 export type NavigationState = {
@@ -91,6 +93,40 @@ export type AiState = {
   history: ChatMessage[];
 };
 
+export type StylistProfile = {
+  city: string;
+  morphology: string;
+  colorimetry: string;
+  height: string;
+  sizes: { top: string; bottom: string; shoes: string };
+  stylePreferences: string[];
+  favoriteColors: string[];
+  avoidColors: string[];
+  budget: string;
+  habits: string;
+};
+
+export type PackingListItem = {
+  itemId: string;
+  packed: boolean;
+};
+
+export type PackingList = {
+  id: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  weatherSummary?: string;
+  items: PackingListItem[];
+  createdAt: number;
+};
+
+export type WearLogEntry = {
+  id: string;
+  itemId: string;
+  date: string;
+};
+
 export type AppState = {
   version: number;
   items: WardrobeItem[];
@@ -102,9 +138,12 @@ export type AppState = {
   community: CommunityState;
   navigation: NavigationState;
   ai: AiState;
+  profile: StylistProfile;
+  packingLists: PackingList[];
+  wearLog: WearLogEntry[];
 };
 
-export const STORE_VERSION = 1;
+export const STORE_VERSION = 2;
 const STORAGE_KEY = 'whering.appState.v1';
 const COMMUNITY_ITEM_TEMPLATE = {
   id: 'community-fox-tee',
@@ -123,6 +162,21 @@ const DEFAULT_IMAGE_BY_CATEGORY: Record<string, AppImageKey> = {
   Accessoires: 'wishlist-leather-bag',
 };
 
+export function createDefaultProfile(): StylistProfile {
+  return {
+    city: '',
+    morphology: '',
+    colorimetry: '',
+    height: '',
+    sizes: { top: '', bottom: '', shoes: '' },
+    stylePreferences: [],
+    favoriteColors: [],
+    avoidColors: [],
+    budget: '',
+    habits: '',
+  };
+}
+
 function initialNavigation(): NavigationState {
   return {
     activeTab: 'community',
@@ -133,6 +187,16 @@ function initialNavigation(): NavigationState {
     agendaFocus: null,
     thoughtDetailId: null,
   };
+}
+
+function createInitialWearLog(): WearLogEntry[] {
+  const entries: WearLogEntry[] = [];
+  FAKE_ITEMS.forEach((item) => {
+    if (item.lastWorn) {
+      entries.push({ id: `seed-log-${item.id}`, itemId: item.id, date: item.lastWorn });
+    }
+  });
+  return entries;
 }
 
 function createInitialState(): AppState {
@@ -166,6 +230,9 @@ function createInitialState(): AppState {
     community: { filter: 'For You', likes: [], follows: [], importedItems: [] },
     navigation: initialNavigation(),
     ai: { credits: 5, unlocked: false, messages: [], history: [] },
+    profile: createDefaultProfile(),
+    packingLists: [],
+    wearLog: createInitialWearLog(),
   };
 }
 
@@ -243,6 +310,11 @@ export async function hydrateAppStore() {
                 history: Array.isArray(saved.ai.history) ? saved.ai.history : [],
               }
             : state.ai,
+          profile: saved.profile
+            ? { ...createDefaultProfile(), ...saved.profile, sizes: { ...createDefaultProfile().sizes, ...(saved.profile.sizes ?? {}) } }
+            : state.profile,
+          packingLists: Array.isArray(saved.packingLists) ? saved.packingLists : [],
+          wearLog: Array.isArray(saved.wearLog) ? saved.wearLog : state.wearLog,
         };
         emit();
       }
@@ -330,6 +402,8 @@ export function navigateTo(destination: string, opts: { styleTab?: StyleTabKey; 
     add_articles: 'addArticles',
     ai: 'ai',
     event: 'event',
+    profile: 'profile',
+    packing: 'packing',
   };
   if (destination === 'community' || destination === 'agenda' || destination === 'style' || destination === 'wardrobe') {
     setState((s) => ({
@@ -429,7 +503,37 @@ export type WardrobeItemInput = {
   favorite?: boolean;
   hidden?: boolean;
   source?: string;
+  color?: string;
+  season?: string;
+  pattern?: string;
+  material?: string;
+  brand?: string;
+  price?: number;
+  purchaseDate?: string;
+  wearCount?: number;
+  lastWorn?: string;
 };
+
+export type WardrobeItemMetaPatch = Partial<
+  Pick<
+    WardrobeItem,
+    | 'name'
+    | 'category'
+    | 'image'
+    | 'customImageUri'
+    | 'favorite'
+    | 'hidden'
+    | 'color'
+    | 'season'
+    | 'pattern'
+    | 'material'
+    | 'brand'
+    | 'price'
+    | 'purchaseDate'
+    | 'wearCount'
+    | 'lastWorn'
+  >
+>;
 
 export function addWardrobeItem(input: WardrobeItemInput): WardrobeItem {
   const category = input.category.trim();
@@ -445,6 +549,15 @@ export function addWardrobeItem(input: WardrobeItemInput): WardrobeItem {
     ...(input.favorite !== undefined ? { favorite: input.favorite } : {}),
     ...(input.hidden !== undefined ? { hidden: input.hidden } : {}),
     ...(input.source ? { source: input.source } : {}),
+    ...(input.color ? { color: input.color } : {}),
+    ...(input.season ? { season: input.season } : {}),
+    ...(input.pattern ? { pattern: input.pattern } : {}),
+    ...(input.material ? { material: input.material } : {}),
+    ...(input.brand ? { brand: input.brand } : {}),
+    ...(typeof input.price === 'number' ? { price: input.price } : {}),
+    ...(input.purchaseDate ? { purchaseDate: input.purchaseDate } : {}),
+    ...(typeof input.wearCount === 'number' ? { wearCount: input.wearCount } : {}),
+    ...(input.lastWorn ? { lastWorn: input.lastWorn } : {}),
   };
   setState((s) => ({ ...s, items: [...s.items, item] }));
   return item;
@@ -452,7 +565,7 @@ export function addWardrobeItem(input: WardrobeItemInput): WardrobeItem {
 
 export function updateWardrobeItem(
   id: string,
-  patch: Partial<Pick<WardrobeItem, 'name' | 'category' | 'image' | 'customImageUri' | 'favorite' | 'hidden'>>,
+  patch: WardrobeItemMetaPatch,
 ): WardrobeItem | null {
   const existing = state.items.find((item) => item.id === id);
   if (!existing) return null;
@@ -490,6 +603,115 @@ export function toggleWardrobeFavorite(id: string): WardrobeItem | null {
   const existing = state.items.find((item) => item.id === id);
   if (!existing) return null;
   return updateWardrobeItem(id, { favorite: !existing.favorite });
+}
+
+/** Logs one wear for an item (increments wear count and stores a dated wear log entry). */
+export function logItemWear(itemId: string, date?: string): { item: WardrobeItem; entry: WearLogEntry } {
+  const existing = state.items.find((item) => item.id === itemId);
+  if (!existing) throw new Error(`Wardrobe item not found: ${itemId}`);
+  const wornDate = date ?? localDateKey(new Date());
+  if (!isDateKey(wornDate)) throw new Error('Wear date must use YYYY-MM-DD.');
+  const updated: WardrobeItem = {
+    ...existing,
+    wearCount: (existing.wearCount ?? 0) + 1,
+    lastWorn: wornDate,
+  };
+  const entry: WearLogEntry = { id: makeId('wear'), itemId, date: wornDate };
+  setState((s) => ({
+    ...s,
+    items: s.items.map((item) => (item.id === itemId ? updated : item)),
+    wearLog: [...s.wearLog, entry],
+  }));
+  return { item: updated, entry };
+}
+
+function localDateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+// ---------------------------------------------------------------------------
+// Stylist profile actions
+// ---------------------------------------------------------------------------
+
+export function updateStylistProfile(patch: Partial<StylistProfile>): StylistProfile {
+  setState((s) => ({
+    ...s,
+    profile: {
+      ...s.profile,
+      ...patch,
+      ...(patch.sizes ? { sizes: { ...s.profile.sizes, ...patch.sizes } } : {}),
+    },
+  }));
+  return state.profile;
+}
+
+// ---------------------------------------------------------------------------
+// Packing assistant actions
+// ---------------------------------------------------------------------------
+
+export function addPackingList(input: {
+  destination: string;
+  startDate: string;
+  endDate: string;
+  weatherSummary?: string;
+  itemIds: string[];
+}): PackingList {
+  const destination = input.destination.trim();
+  if (!destination) throw new Error('Destination is required.');
+  if (!isDateKey(input.startDate) || !isDateKey(input.endDate)) {
+    throw new Error('Start and end dates must use YYYY-MM-DD.');
+  }
+  if (input.endDate < input.startDate) throw new Error('End date must be after start date.');
+  const validIds = Array.from(new Set(input.itemIds)).filter((id) =>
+    state.items.some((item) => item.id === id),
+  );
+  const list: PackingList = {
+    id: makeId('packing'),
+    destination,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    ...(input.weatherSummary ? { weatherSummary: input.weatherSummary } : {}),
+    items: validIds.map((itemId) => ({ itemId, packed: false })),
+    createdAt: Date.now(),
+  };
+  setState((s) => ({ ...s, packingLists: [list, ...s.packingLists] }));
+  return list;
+}
+
+export function updatePackingList(
+  id: string,
+  patch: Partial<Pick<PackingList, 'destination' | 'startDate' | 'endDate' | 'weatherSummary' | 'items'>>,
+): PackingList | null {
+  const existing = state.packingLists.find((list) => list.id === id);
+  if (!existing) return null;
+  const updated: PackingList = {
+    ...existing,
+    ...patch,
+    items: patch.items
+      ? patch.items.filter((entry) => state.items.some((item) => item.id === entry.itemId))
+      : existing.items,
+  };
+  setState((s) => ({
+    ...s,
+    packingLists: s.packingLists.map((list) => (list.id === id ? updated : list)),
+  }));
+  return updated;
+}
+
+export function togglePackingItem(listId: string, itemId: string): PackingList | null {
+  const existing = state.packingLists.find((list) => list.id === listId);
+  if (!existing) return null;
+  return updatePackingList(listId, {
+    items: existing.items.map((entry) =>
+      entry.itemId === itemId ? { ...entry, packed: !entry.packed } : entry,
+    ),
+  });
+}
+
+export function deletePackingList(id: string): boolean {
+  const existed = state.packingLists.some((list) => list.id === id);
+  if (existed) setState((s) => ({ ...s, packingLists: s.packingLists.filter((list) => list.id !== id) }));
+  return existed;
 }
 
 // ---------------------------------------------------------------------------

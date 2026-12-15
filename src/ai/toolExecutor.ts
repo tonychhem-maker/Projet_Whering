@@ -9,15 +9,18 @@ import {
   addCalendarEvent,
   addCommunityItemToWardrobe,
   addDaySelfie,
+  addPackingList,
   addWardrobeItem,
   addWishlistItem,
   consumeAiCredit,
   createOutfit,
   deleteCalendarEvent,
   deleteOutfit,
+  deletePackingList,
   deleteWardrobeItem,
   getAppState,
   isDateKey,
+  logItemWear,
   navigateTo,
   planOutfit,
   removeWishlistItem,
@@ -25,14 +28,22 @@ import {
   setCommunityFilter,
   toggleCommunityFollow,
   toggleCommunityLike,
+  togglePackingItem,
   unplanOutfit,
   updateOutfit,
+  updatePackingList,
+  updateStylistProfile,
   updateWardrobeItem,
   type AppState,
   type CommunityFilter,
   type Outfit,
+  type PackingList,
   type WardrobeItem,
+  type WardrobeItemMetaPatch,
 } from '../store/appStore';
+import { buildPackingSuggestion } from '../utils/packing';
+import { computeWardrobeStats } from '../utils/stats';
+import { fetchWeatherForecast, localDateKey } from '../utils/weather';
 
 export type { ToolResult } from './types';
 
@@ -81,6 +92,46 @@ function requireStringArray(args: Record<string, unknown>, key: string): string[
   return value as string[];
 }
 
+function optionalStringArray(args: Record<string, unknown>, key: string): string[] | undefined {
+  const value = args[key];
+  if (value === undefined || value === null) return undefined;
+  if (!Array.isArray(value) || value.some((entry) => typeof entry !== 'string')) {
+    throw new ToolInputError(`"${key}" must be an array of strings.`);
+  }
+  return (value as string[]).map((entry) => entry.trim()).filter(Boolean);
+}
+
+function optionalNumber(args: Record<string, unknown>, key: string): number | undefined {
+  const value = args[key];
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new ToolInputError(`"${key}" must be a number.`);
+  }
+  return value;
+}
+
+function itemMetaPatchFromArgs(args: Record<string, unknown>): WardrobeItemMetaPatch {
+  const patch: WardrobeItemMetaPatch = {};
+  const color = optionalString(args, 'color');
+  if (color !== undefined) patch.color = color;
+  const season = optionalString(args, 'season');
+  if (season !== undefined) patch.season = season;
+  const pattern = optionalString(args, 'pattern');
+  if (pattern !== undefined) patch.pattern = pattern;
+  const material = optionalString(args, 'material');
+  if (material !== undefined) patch.material = material;
+  const brand = optionalString(args, 'brand');
+  if (brand !== undefined) patch.brand = brand;
+  const price = optionalNumber(args, 'price');
+  if (price !== undefined) patch.price = price;
+  const purchaseDate = optionalString(args, 'purchase_date');
+  if (purchaseDate !== undefined) {
+    if (!isDateKey(purchaseDate)) throw new ToolInputError('"purchase_date" must use YYYY-MM-DD.');
+    patch.purchaseDate = purchaseDate;
+  }
+  return patch;
+}
+
 function publicItem(item: WardrobeItem) {
   return {
     id: item.id,
@@ -91,6 +142,37 @@ function publicItem(item: WardrobeItem) {
     hidden: Boolean(item.hidden),
     custom_image: Boolean(item.customImageUri),
     ...(item.source ? { source: item.source } : {}),
+    color: item.color ?? null,
+    season: item.season ?? null,
+    pattern: item.pattern ?? null,
+    material: item.material ?? null,
+    brand: item.brand ?? null,
+    price: item.price ?? null,
+    purchase_date: item.purchaseDate ?? null,
+    wear_count: item.wearCount ?? 0,
+    last_worn: item.lastWorn ?? null,
+  };
+}
+
+function packingListSummary(state: AppState, list: PackingList) {
+  return {
+    id: list.id,
+    destination: list.destination,
+    start_date: list.startDate,
+    end_date: list.endDate,
+    weather_summary: list.weatherSummary ?? null,
+    created_at: list.createdAt,
+    items: list.items.map((entry) => {
+      const item = state.items.find((candidate) => candidate.id === entry.itemId);
+      return {
+        item_id: entry.itemId,
+        packed: entry.packed,
+        name: item?.name ?? 'Unknown item',
+        category: item?.category ?? null,
+      };
+    }),
+    packed_count: list.items.filter((entry) => entry.packed).length,
+    total_count: list.items.length,
   };
 }
 
@@ -293,12 +375,26 @@ export async function executeTool(name: string, rawArgs: unknown): Promise<ToolR
         const image = optionalImage(args, 'image');
         const favorite = optionalBoolean(args, 'favorite');
         const hidden = optionalBoolean(args, 'hidden');
-        const item = addWardrobeItem({ name, category, image, favorite, hidden });
+        const meta = itemMetaPatchFromArgs(args);
+        const item = addWardrobeItem({
+          name,
+          category,
+          image,
+          favorite,
+          hidden,
+          color: meta.color,
+          season: meta.season,
+          pattern: meta.pattern,
+          material: meta.material,
+          brand: meta.brand,
+          price: meta.price,
+          purchaseDate: meta.purchaseDate,
+        });
         return ok(publicItem(item));
       }
       case 'update_wardrobe_item': {
         const itemId = requireString(args, 'item_id');
-        const patch: Parameters<typeof updateWardrobeItem>[1] = {};
+        const patch: WardrobeItemMetaPatch = { ...itemMetaPatchFromArgs(args) };
         const name = optionalString(args, 'name');
         if (name !== undefined) patch.name = name;
         const category = optionalString(args, 'category');
@@ -312,6 +408,16 @@ export async function executeTool(name: string, rawArgs: unknown): Promise<ToolR
         const updated = updateWardrobeItem(itemId, patch);
         if (!updated) return fail(`Wardrobe item not found: ${itemId}`);
         return ok(publicItem(updated));
+      }
+      case 'log_wear': {
+        const itemId = requireString(args, 'item_id');
+        const date = optionalString(args, 'date') ?? localDateKey(new Date());
+        const result = logItemWear(itemId, date);
+        return ok({
+          item: publicItem(result.item),
+          wear_count: result.item.wearCount ?? 0,
+          date: result.entry.date,
+        });
       }
       case 'delete_wardrobe_item': {
         const itemId = requireString(args, 'item_id');
@@ -496,17 +602,147 @@ export async function executeTool(name: string, rawArgs: unknown): Promise<ToolR
         return ok({ item: publicItem(result.item), already_imported: result.alreadyImported });
       }
       case 'get_wardrobe_stats': {
-        const items = state.items;
-        return ok({
-          items: items.length,
-          favorites: items.filter((item) => item.favorite).length,
-          hidden: items.filter((item) => item.hidden).length,
-          outfits: state.outfits.length,
-          planned_days: state.plans.length,
-          events: state.events.length,
-          selfies: state.selfies.length,
-          wishlist: state.wishlist.length,
+        return ok(computeWardrobeStats(state));
+      }
+      case 'get_weather_forecast': {
+        const destination = optionalString(args, 'destination') ?? state.profile.city;
+        if (!destination) {
+          return fail('No destination provided and no city saved in the style profile.');
+        }
+        const startDate = optionalString(args, 'start_date');
+        const endDate = optionalString(args, 'end_date');
+        if (startDate && !isDateKey(startDate)) throw new ToolInputError('"start_date" must use YYYY-MM-DD.');
+        if (endDate && !isDateKey(endDate)) throw new ToolInputError('"end_date" must use YYYY-MM-DD.');
+        const forecast = await fetchWeatherForecast(destination, startDate, endDate);
+        return ok(forecast);
+      }
+      case 'get_style_profile': {
+        return ok({ profile: state.profile });
+      }
+      case 'update_style_profile': {
+        const patch: Record<string, unknown> = {};
+        for (const key of ['city', 'morphology', 'colorimetry', 'height', 'budget', 'habits'] as const) {
+          const value = optionalString(args, key);
+          if (value !== undefined) patch[key] = value;
+        }
+        const stylePreferences = optionalStringArray(args, 'style_preferences');
+        if (stylePreferences !== undefined) patch.stylePreferences = stylePreferences;
+        const favoriteColors = optionalStringArray(args, 'favorite_colors');
+        if (favoriteColors !== undefined) patch.favoriteColors = favoriteColors;
+        const avoidColors = optionalStringArray(args, 'avoid_colors');
+        if (avoidColors !== undefined) patch.avoidColors = avoidColors;
+        const sizesRaw = args.sizes;
+        if (sizesRaw && typeof sizesRaw === 'object') {
+          const sizes = sizesRaw as Record<string, unknown>;
+          const sizePatch: Record<string, string> = {};
+          for (const key of ['top', 'bottom', 'shoes'] as const) {
+            const value = sizes[key];
+            if (typeof value === 'string' && value.trim()) sizePatch[key] = value.trim();
+          }
+          patch.sizes = sizePatch;
+        }
+        const profile = updateStylistProfile(patch as Parameters<typeof updateStylistProfile>[0]);
+        return ok({ profile });
+      }
+      case 'create_packing_list': {
+        const destination = requireString(args, 'destination');
+        const startDate = requireString(args, 'start_date');
+        const endDate = requireString(args, 'end_date');
+        if (!isDateKey(startDate) || !isDateKey(endDate)) {
+          throw new ToolInputError('"start_date" and "end_date" must use YYYY-MM-DD.');
+        }
+        if (endDate < startDate) throw new ToolInputError('"end_date" must be after "start_date".');
+        const explicitIds = optionalStringArray(args, 'item_ids');
+        let forecast = null;
+        let weatherError: string | null = null;
+        try {
+          forecast = await fetchWeatherForecast(destination, startDate, endDate);
+        } catch (error) {
+          weatherError = error instanceof Error ? error.message : String(error);
+        }
+        const [sy, sm, sd] = startDate.split('-').map(Number);
+        const [ey, em, ed] = endDate.split('-').map(Number);
+        const days = Math.max(
+          1,
+          Math.round(
+            (new Date(ey, em - 1, ed).getTime() - new Date(sy, sm - 1, sd).getTime()) / 86400000,
+          ) + 1,
+        );
+        const itemIds =
+          explicitIds && explicitIds.length > 0
+            ? explicitIds
+            : buildPackingSuggestion(state.items, forecast, days);
+        const list = addPackingList({
+          destination: forecast?.destination ?? destination,
+          startDate,
+          endDate,
+          ...(forecast?.summary ? { weatherSummary: forecast.summary } : {}),
+          itemIds,
         });
+        return ok({
+          packing_list: packingListSummary(getAppState(), list),
+          forecast: forecast ? { destination: forecast.destination, summary: forecast.summary, daily: forecast.daily } : null,
+          ...(weatherError ? { weather_error: weatherError } : {}),
+        });
+      }
+      case 'list_packing_lists': {
+        return ok({
+          count: state.packingLists.length,
+          packing_lists: state.packingLists.map((list) => packingListSummary(state, list)),
+        });
+      }
+      case 'update_packing_list': {
+        const listId = requireString(args, 'packing_list_id');
+        const existing = state.packingLists.find((list) => list.id === listId);
+        if (!existing) return fail(`Packing list not found: ${listId}`);
+        const patch: Parameters<typeof updatePackingList>[1] = {};
+        const destination = optionalString(args, 'destination');
+        if (destination !== undefined) patch.destination = destination;
+        const startDate = optionalString(args, 'start_date');
+        if (startDate !== undefined) {
+          if (!isDateKey(startDate)) throw new ToolInputError('"start_date" must use YYYY-MM-DD.');
+          patch.startDate = startDate;
+        }
+        const endDate = optionalString(args, 'end_date');
+        if (endDate !== undefined) {
+          if (!isDateKey(endDate)) throw new ToolInputError('"end_date" must use YYYY-MM-DD.');
+          patch.endDate = endDate;
+        }
+        const addIds = optionalStringArray(args, 'add_item_ids') ?? [];
+        const removeIds = optionalStringArray(args, 'remove_item_ids') ?? [];
+        const toggleId = optionalString(args, 'toggle_item_id');
+        const packedIds = optionalStringArray(args, 'packed_item_ids');
+        if (addIds.length > 0 || removeIds.length > 0 || toggleId || packedIds) {
+          let items = [...existing.items];
+          for (const itemId of addIds) {
+            if (state.items.some((item) => item.id === itemId) && !items.some((entry) => entry.itemId === itemId)) {
+              items.push({ itemId, packed: false });
+            }
+          }
+          if (removeIds.length > 0) {
+            const removeSet = new Set(removeIds);
+            items = items.filter((entry) => !removeSet.has(entry.itemId));
+          }
+          if (toggleId) {
+            items = items.map((entry) =>
+              entry.itemId === toggleId ? { ...entry, packed: !entry.packed } : entry,
+            );
+          }
+          if (packedIds) {
+            const packedSet = new Set(packedIds);
+            items = items.map((entry) => ({ ...entry, packed: packedSet.has(entry.itemId) }));
+          }
+          patch.items = items;
+        }
+        const updated = updatePackingList(listId, patch);
+        if (!updated) return fail(`Packing list not found: ${listId}`);
+        return ok({ packing_list: packingListSummary(getAppState(), updated) });
+      }
+      case 'delete_packing_list': {
+        const listId = requireString(args, 'packing_list_id');
+        const deleted = deletePackingList(listId);
+        if (!deleted) return fail(`Packing list not found: ${listId}`);
+        return ok({ deleted: true, packing_list_id: listId });
       }
       case 'get_credits': {
         return ok({ credits: state.ai.credits, unlocked: state.ai.unlocked });

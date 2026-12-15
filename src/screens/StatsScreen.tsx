@@ -7,18 +7,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PhotoVisual from '../components/PhotoVisual';
 import SlidingTabs from '../components/SlidingTabs';
 import { useAppState } from '../store/appStore';
+import { computeWardrobeStats } from '../utils/stats';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 type Props = {
   onBack: () => void;
 };
 
-function Donut() {
+function formatEuro(value: number): string {
+  const rounded = Math.round(value * 100) / 100;
+  const text = Number.isInteger(rounded)
+    ? String(rounded)
+    : rounded.toFixed(2).replace('.', ',');
+  return `€${text}`;
+}
+
+function Donut({ pct }: { pct: number }) {
   return (
     <View style={styles.donutWrap}>
       <View style={styles.donutRing} />
       <View style={styles.donutCenter}>
-        <Text style={styles.donutValue}>50%</Text>
+        <Text style={styles.donutValue}>{pct}%</Text>
       </View>
     </View>
   );
@@ -26,9 +35,9 @@ function Donut() {
 
 export default function StatsScreen({ onBack }: Props) {
   const insets = useSafeAreaInsets();
-  const { items } = useAppState();
+  const state = useAppState();
+  const stats = computeWardrobeStats(state);
   const [tab, setTab] = useState<'apercu' | 'deballe'>('apercu');
-  const [promoVisible, setPromoVisible] = useState(true);
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 48 }} showsVerticalScrollIndicator={false}>
@@ -43,7 +52,7 @@ export default function StatsScreen({ onBack }: Props) {
         <SlidingTabs
           tabs={[
             { key: 'apercu', label: 'Aperçu' },
-            { key: 'deballe', label: 'Déballé' },
+            { key: 'deballe', label: 'Déballe' },
           ]}
           activeKey={tab}
           onChange={(key) => setTab(key as 'apercu' | 'deballe')}
@@ -55,91 +64,164 @@ export default function StatsScreen({ onBack }: Props) {
 
       {tab === 'deballe' ? (
         <View style={styles.body}>
-          <Text style={styles.year}>2026</Text>
-          <View style={styles.editionCardShort}>
-            <Text style={styles.editionTitle}>Édition 1</Text>
-            <Text style={styles.editionRange}>OCT. - DÉC.</Text>
-            <View style={styles.viewButton}>
-              <Text style={styles.viewLabel}>Vue</Text>
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Répartition par catégorie</Text>
+            {stats.byCategory.map((row) => {
+              const pct = stats.items > 0 ? Math.round((row.count / stats.items) * 100) : 0;
+              return (
+                <View key={row.category} style={styles.barRow}>
+                  <View style={styles.barHeader}>
+                    <Text style={styles.barLabel}>{row.category}</Text>
+                    <Text style={styles.barValue}>
+                      {row.count} pièce{row.count > 1 ? 's' : ''} · {formatEuro(row.value)}
+                    </Text>
+                  </View>
+                  <View style={styles.barTrack}>
+                    <View style={[styles.barFill, { width: `${pct}%` }]} />
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Couleurs</Text>
+            <View style={styles.pillWrap}>
+              {stats.byColor.map((row) => (
+                <View key={row.color} style={styles.infoPill}>
+                  <Text style={styles.infoPillLabel}>{row.color}</Text>
+                  <Text style={styles.infoPillCount}>{row.count}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={[styles.cardTitle, { marginTop: spacing.lg }]}>Saisons</Text>
+            <View style={styles.pillWrap}>
+              {stats.bySeason.map((row) => (
+                <View key={row.season} style={styles.infoPill}>
+                  <Text style={styles.infoPillLabel}>{row.season}</Text>
+                  <Text style={styles.infoPillCount}>{row.count}</Text>
+                </View>
+              ))}
             </View>
           </View>
-          <View style={styles.editionCard}>
-            <View>
-              <Text style={styles.editionTitle}>Édition Annuelle</Text>
-              <Text style={styles.editionRange}>JANV. - DÉC.</Text>
-            </View>
-            <View style={styles.viewButton}>
-              <Text style={styles.viewLabel}>Vue</Text>
-            </View>
+
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Pièces jamais portées ({stats.neverWorn.length})</Text>
+            {stats.neverWorn.length === 0 ? (
+              <Text style={styles.mutedText}>Toutes tes pièces ont déjà été portées.</Text>
+            ) : (
+              stats.neverWorn.map((item) => (
+                <View key={item.id} style={styles.smallRow}>
+                  <PhotoVisual
+                    image={item.image}
+                    uri={item.customImageUri}
+                    width={40}
+                    height={40}
+                    fit="contain"
+                    style={{ borderRadius: radius.field, backgroundColor: colors.bgAlt }}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.smallName} numberOfLines={1}>{item.name}</Text>
+                    <Text style={styles.smallMeta}>{item.category}</Text>
+                  </View>
+                </View>
+              ))
+            )}
           </View>
         </View>
       ) : (
         <View style={styles.body}>
-          {promoVisible ? (
-            <View style={styles.promo}>
-              <Pressable
-                accessibilityLabel="Masquer la promo"
-                style={styles.promoClose}
-                onPress={() => setPromoVisible(false)}
-              >
-                <Ionicons name="close" size={20} color={colors.surface} />
-              </Pressable>
-              <View style={styles.promoIconTile}>
-                <MaterialCommunityIcons name="chart-pie" size={26} color="#F97316" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.promoTitle}>Unpacked est de retour</Text>
-                <Text style={styles.promoBody}>
-                  Découvre ce qui a changé dans ta garde-robe cette saison, et ce qui est resté pareil.
-                </Text>
-              </View>
-              <Pressable style={styles.promoButton} onPress={() => setTab('deballe')}>
-                <Text style={styles.promoButtonLabel}>Jette un œil</Text>
-              </Pressable>
-            </View>
-          ) : null}
-
           <View style={styles.rowCards}>
             <View style={styles.miniCard}>
               <Text style={styles.miniTitle}>Valeur du dressing</Text>
               <View style={styles.valueRow}>
-                <Text style={styles.miniValue}>€0</Text>
-                <View style={styles.chevronCircle}>
-                  <Ionicons name="chevron-down" size={16} color={colors.ink} />
-                </View>
+                <Text style={styles.miniValue}>{formatEuro(stats.totalValue)}</Text>
               </View>
+              <Text style={styles.miniCaption}>
+                {stats.pricedItems} pièce{stats.pricedItems > 1 ? 's' : ''} valorisée{stats.pricedItems > 1 ? 's' : ''} · moy. {formatEuro(stats.averagePrice)}
+              </Text>
             </View>
             <View style={styles.miniCard}>
               <Text style={styles.miniTitle}>Utilisation du dressing</Text>
               <View style={styles.sliderTrack}>
-                <View style={styles.sliderFill} />
-                <View style={styles.sliderThumb} />
+                <View style={[styles.sliderFill, { width: `${stats.utilizationPct}%` }]} />
+                <View style={[styles.sliderThumb, { left: `${Math.min(92, stats.utilizationPct)}%` }]} />
               </View>
               <View style={styles.sliderLabels}>
                 <Text style={styles.sliderBound}>0%</Text>
-                <Text style={styles.miniValue}>60%</Text>
+                <Text style={styles.miniValueSmall}>{stats.utilizationPct}%</Text>
                 <Text style={styles.sliderBound}>100%</Text>
               </View>
             </View>
           </View>
 
           <View style={styles.donutCard}>
-            <Donut />
-            <Text style={styles.donutCaption}>3/6 Tenues portées</Text>
+            <Donut pct={stats.utilizationPct} />
+            <Text style={styles.donutCaption}>
+              {stats.itemsWorn}/{stats.items} pièces portées
+            </Text>
+          </View>
+
+          <View style={styles.rowCards}>
+            <View style={styles.miniCard}>
+              <Text style={styles.miniTitle}>Coût par port</Text>
+              <Text style={styles.miniValue}>{formatEuro(stats.costPerWear)}</Text>
+            </View>
+            <View style={styles.miniCard}>
+              <Text style={styles.miniTitle}>Ports enregistrés</Text>
+              <Text style={styles.miniValue}>{stats.totalWears}</Text>
+              <Text style={styles.miniCaption}>ce mois : {stats.wearsThisMonth}</Text>
+            </View>
+          </View>
+
+          <View style={styles.card}>
+            <View style={styles.newHeader}>
+              <Text style={styles.cardTitle}>Pièces les plus portées</Text>
+              <MaterialCommunityIcons name="fire" size={20} color="#F97316" />
+            </View>
+            {stats.mostWorn.length === 0 ? (
+              <Text style={styles.mutedText}>Aucun port enregistré pour l'instant.</Text>
+            ) : (
+              stats.mostWorn.map((item, index) => (
+                <View key={item.id} style={styles.smallRow}>
+                  <Text style={styles.rank}>{index + 1}</Text>
+                  <PhotoVisual
+                    image={item.image}
+                    uri={item.customImageUri}
+                    width={44}
+                    height={44}
+                    fit="contain"
+                    style={{ borderRadius: radius.field, backgroundColor: colors.bgAlt }}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.smallName} numberOfLines={1}>{item.name}</Text>
+                    <Text style={styles.smallMeta}>
+                      {item.category}
+                      {item.lastWorn ? ` · dernier port ${item.lastWorn}` : ''}
+                    </Text>
+                  </View>
+                  <Text style={styles.wearCount}>{item.wearCount}×</Text>
+                </View>
+              ))
+            )}
           </View>
 
           <View style={styles.newCard}>
             <View style={styles.newHeader}>
-              <Text style={styles.newTitle}>Nouveaux articles</Text>
+              <Text style={styles.newTitle}>Nouveaux articles (60 j)</Text>
               <View style={styles.countPill}>
-                <Text style={styles.countLabel}>30</Text>
+                <Text style={styles.countLabel}>{stats.newItems.count}</Text>
               </View>
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newRow}>
-              {items.slice(0, 5).map((item) => (
-                <PhotoVisual key={item.id} image={item.image} uri={item.customImageUri} width={92} height={92} fit="contain" style={{ borderRadius: radius.field }} />
-              ))}
-            </ScrollView>
+            {stats.newItems.items.length === 0 ? (
+              <Text style={styles.mutedText}>Aucun nouvel article récent.</Text>
+            ) : (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newRow}>
+                {stats.newItems.items.slice(0, 8).map((item) => (
+                  <PhotoVisual key={item.id} image={item.image} uri={item.customImageUri} width={92} height={92} fit="contain" style={{ borderRadius: radius.field, backgroundColor: colors.bgAlt }} />
+                ))}
+              </ScrollView>
+            )}
           </View>
         </View>
       )}
@@ -173,14 +255,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlign: 'center',
   },
-  tabsRow: {
-    flexDirection: 'row',
-    marginTop: spacing.sm,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-  },
   tabLabel: {
     fontFamily: fontFamily.uiRegular,
     fontSize: fontSize.body,
@@ -190,120 +264,22 @@ const styles = StyleSheet.create({
   tabLabelActive: {
     fontFamily: fontFamily.uiSemiBold,
   },
-  tabUnderline: {
-    height: 2,
-    alignSelf: 'stretch',
-    backgroundColor: 'transparent',
-  },
-  tabUnderlineActive: {
-    backgroundColor: colors.ink,
-  },
   body: {
     paddingHorizontal: spacing.screenPadding,
     paddingTop: spacing.lg,
     gap: spacing.md,
   },
-  year: {
-    fontFamily: fontFamily.monoRegular,
-    fontSize: fontSize.heading,
-    color: colors.ink,
-  },
-  editionCardShort: {
-    width: '58%',
+  card: {
     backgroundColor: colors.surface,
     borderRadius: radius.card,
     padding: spacing.lg,
     ...shadows.card,
   },
-  editionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  editionTitle: {
+  cardTitle: {
     fontFamily: fontFamily.uiSemiBold,
     fontSize: fontSize.body,
     color: colors.ink,
-  },
-  editionRange: {
-    fontFamily: fontFamily.monoRegular,
-    fontSize: fontSize.caption,
-    letterSpacing: 1,
-    color: colors.textSecondary,
-    marginTop: 4,
-  },
-  viewButton: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.button,
-    paddingHorizontal: spacing.lg,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.sm,
-    alignSelf: 'flex-start',
-  },
-  viewLabel: {
-    fontFamily: fontFamily.uiMedium,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  promo: {
-    backgroundColor: colors.ink,
-    borderRadius: radius.card,
-    padding: spacing.lg,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  promoClose: {
-    position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 2,
-  },
-  promoIconTile: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: colors.lavenderLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  promoTitle: {
-    fontFamily: fontFamily.uiBold,
-    fontSize: fontSize.body,
-    color: colors.surface,
-  },
-  promoBody: {
-    fontFamily: fontFamily.uiRegular,
-    fontSize: 15,
-    lineHeight: 21,
-    color: colors.surface,
-    marginTop: spacing.xs,
-  },
-  promoButton: {
-    alignSelf: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radius.button,
-    paddingHorizontal: spacing.xl,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 68,
-  },
-  promoButtonLabel: {
-    fontFamily: fontFamily.uiSemiBold,
-    fontSize: fontSize.body,
-    color: colors.ink,
+    marginBottom: spacing.sm,
   },
   rowCards: {
     flexDirection: 'row',
@@ -327,21 +303,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  chevronCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginTop: spacing.xs,
   },
   miniValue: {
     fontFamily: fontFamily.uiBold,
     fontSize: fontSize.heading,
     color: colors.ink,
+    marginTop: spacing.xs,
+  },
+  miniValueSmall: {
+    fontFamily: fontFamily.uiBold,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  miniCaption: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 11,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
   sliderTrack: {
     height: 4,
@@ -350,14 +329,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   sliderFill: {
-    width: '60%',
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.accentOrange,
   },
   sliderThumb: {
     position: 'absolute',
-    left: '55%',
     top: -6,
     width: 16,
     height: 16,
@@ -423,7 +400,9 @@ const styles = StyleSheet.create({
   newHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.sm,
+    marginBottom: spacing.xs,
   },
   newTitle: {
     fontFamily: fontFamily.uiSemiBold,
@@ -443,7 +422,94 @@ const styles = StyleSheet.create({
   },
   newRow: {
     gap: spacing.sm,
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
     paddingRight: spacing.screenPadding,
+  },
+  mutedText: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 13,
+    color: colors.textSecondary,
+    paddingVertical: spacing.xs,
+  },
+  smallRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: 6,
+  },
+  smallName: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 14,
+    color: colors.ink,
+  },
+  smallMeta: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 11,
+    color: colors.textSecondary,
+    marginTop: 1,
+  },
+  rank: {
+    fontFamily: fontFamily.monoBold,
+    fontSize: 12,
+    color: colors.textSecondary,
+    width: 16,
+  },
+  wearCount: {
+    fontFamily: fontFamily.uiBold,
+    fontSize: 15,
+    color: colors.ink,
+  },
+  barRow: {
+    marginBottom: spacing.sm,
+  },
+  barHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  barLabel: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  barValue: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 12,
+    color: colors.textSecondary,
+  },
+  barTrack: {
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.chartTrack,
+    overflow: 'hidden',
+  },
+  barFill: {
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.lavenderStrong,
+  },
+  pillWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  infoPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.bgAlt,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 5,
+  },
+  infoPillLabel: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 12,
+    color: colors.ink,
+  },
+  infoPillCount: {
+    fontFamily: fontFamily.monoBold,
+    fontSize: 11,
+    color: colors.textSecondary,
   },
 });

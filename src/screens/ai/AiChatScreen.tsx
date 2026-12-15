@@ -36,11 +36,14 @@ import {
   appendAiMessage,
   consumeAiCredit,
   getAppState,
+  navigateTo,
   setAiHistory,
   unlockAiFeatureWithCredits,
   useAppState,
 } from '../../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
+import { formatProfileForPrompt } from '../../utils/profile';
+import { fetchWeatherForecast } from '../../utils/weather';
 import { PaywallScreen, RechargeModal } from './AiPaywall';
 import AiAttachSheet from './AiAttachSheet';
 import AiResultsDrawer from './AiResultsDrawer';
@@ -83,6 +86,14 @@ const TOOL_STATUS: Record<string, string> = {
   navigate: 'Opening the screen…',
   get_wardrobe_stats: 'Checking your stats…',
   get_credits: 'Checking your credits…',
+  log_wear: 'Logging your wear…',
+  get_weather_forecast: 'Checking the weather…',
+  get_style_profile: 'Reading your style profile…',
+  update_style_profile: 'Updating your style profile…',
+  create_packing_list: 'Building your packing list…',
+  list_packing_lists: 'Checking your packing lists…',
+  update_packing_list: 'Updating your packing list…',
+  delete_packing_list: 'Updating your packing lists…',
 };
 
 function thinkingStatusForTool(name: string): string {
@@ -279,12 +290,16 @@ function AiMenuSheet({
   onClose,
   onRecharge,
   onBuy,
+  onProfile,
+  onPacking,
 }: {
   credits: number;
   unlocked: boolean;
   onClose: () => void;
   onRecharge: () => void;
   onBuy: () => void;
+  onProfile: () => void;
+  onPacking: () => void;
 }) {
   const { opacity, translateY, close } = useSheetAnimation();
   return (
@@ -301,6 +316,12 @@ function AiMenuSheet({
           <Ionicons name="flash" size={18} color={colors.primary} />
           <Text style={styles.menuRowLabel}>Credits: {credits}</Text>
         </View>
+        <Pressable style={[styles.menuRow, styles.menuRowDivider]} onPress={() => close(onProfile)}>
+          <Text style={styles.menuRowLabel}>Style profile</Text>
+        </Pressable>
+        <Pressable style={[styles.menuRow, styles.menuRowDivider]} onPress={() => close(onPacking)}>
+          <Text style={styles.menuRowLabel}>Packing assistant</Text>
+        </Pressable>
         <Pressable style={[styles.menuRow, styles.menuRowDivider]} onPress={() => close(onRecharge)}>
           <Text style={styles.menuRowLabel}>Recharge credits</Text>
         </Pressable>
@@ -424,9 +445,26 @@ export default function AiChatScreen({ onClose }: Props) {
     setThinking(true);
     setThinkingStep('Thinking…');
 
+    const profileContext = formatProfileForPrompt(appState.profile);
+    let weatherContext = '';
+    if (isPlan && appState.profile.city) {
+      try {
+        const forecast = await fetchWeatherForecast(appState.profile.city);
+        const days = forecast.daily
+          .slice(0, 8)
+          .map((day) => {
+            const rain = day.precipitation >= 40 ? `, ${Math.round(day.precipitation)}% rain` : '';
+            return `${day.date}: ${Math.round(day.tmin)}–${Math.round(day.tmax)}°C ${day.condition}${rain}`;
+          })
+          .join('; ');
+        weatherContext = `\n\n(Weather forecast for ${forecast.destination}: ${days})`;
+      } catch {
+        // Weather is an optional context; the model can still call get_weather_forecast.
+      }
+    }
     const planContext = isPlan
-      ? `\n\n(Plan tab context — currently selected day: ${selectedPlanDate}, ${planWeekday})`
-      : '';
+      ? `\n\n(Plan tab context — currently selected day: ${selectedPlanDate}, ${planWeekday})${weatherContext}${profileContext}`
+      : profileContext;
     const baseHistory: ChatMessage[] =
       appState.ai.history.length > 0 ? appState.ai.history : createInitialHistory();
     const historyBase = isPlan ? withPlanScope(baseHistory) : baseHistory;
@@ -869,6 +907,14 @@ export default function AiChatScreen({ onClose }: Props) {
           credits={credits}
           unlocked={unlocked}
           onClose={() => setMenuOpen(false)}
+          onProfile={() => {
+            setMenuOpen(false);
+            navigateTo('profile');
+          }}
+          onPacking={() => {
+            setMenuOpen(false);
+            navigateTo('packing');
+          }}
           onRecharge={() => {
             setMenuOpen(false);
             setRechargeOpen(true);

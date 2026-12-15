@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
 import PhotoVisual from '../components/PhotoVisual';
+import WardrobeItemSheet from '../components/WardrobeItemSheet';
 import { CATEGORIES, CATEGORY_ICONS } from '../data/fakeData';
 import { toggleWardrobeFavorite, useAppState, type WardrobeItem } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -20,11 +21,13 @@ function ItemCard({
   isFavorite,
   highlighted = false,
   onToggleFavorite,
+  onOpen,
 }: {
   item: WardrobeItem;
   isFavorite: boolean;
   highlighted?: boolean;
   onToggleFavorite: () => void;
+  onOpen: () => void;
 }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   useEffect(() => {
@@ -41,7 +44,13 @@ function ItemCard({
 
   return (
     <View style={[styles.itemCard, highlighted && styles.itemCardHighlighted]}>
-      <PhotoVisual image={item.image} uri={item.customImageUri} width="100%" height="100%" fit="contain" style={styles.itemVisual} />
+      <Pressable
+        accessibilityLabel={`Voir la fiche ${item.name}`}
+        style={StyleSheet.absoluteFill}
+        onPress={onOpen}
+      >
+        <PhotoVisual image={item.image} uri={item.customImageUri} width="100%" height="100%" fit="contain" style={styles.itemVisual} />
+      </Pressable>
       {item.hidden ? (
         <View style={styles.hiddenBadge}>
           <Ionicons name="eye-off-outline" size={18} color={colors.ink} />
@@ -73,6 +82,8 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   const [hiddenOnly, setHiddenOnly] = useState(false);
   const [filtersOn, setFiltersOn] = useState(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const selectedItem = selectedItemId ? items.find((item) => item.id === selectedItemId) ?? null : null;
 
   useEffect(() => {
     const focus = navigation.wardrobeFocus;
@@ -112,6 +123,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   }, [items, category, search, favoritesOnly, hiddenOnly]);
 
   return (
+    <View style={styles.root}>
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
       {/* Lavender header + profile card */}
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
@@ -212,6 +224,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
               isFavorite={Boolean(item.favorite)}
               highlighted={highlightId === item.id}
               onToggleFavorite={() => toggleWardrobeFavorite(item.id)}
+              onOpen={() => setSelectedItemId(item.id)}
             />
           ))}
         </View>
@@ -219,6 +232,10 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
         <Text style={styles.emptyText}>Aucun article.</Text>
       )}
     </ScrollView>
+      {selectedItem ? (
+        <WardrobeItemSheet item={selectedItem} onClose={() => setSelectedItemId(null)} />
+      ) : null}
+    </View>
   );
 }
 

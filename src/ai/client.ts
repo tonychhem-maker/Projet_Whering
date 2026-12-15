@@ -83,11 +83,20 @@ function extractJsonObject(text: string): any | null {
   }
 }
 
-/** Uses the vision-capable chat endpoint to name and categorize an uploaded clothing photo. */
+/** Uses the vision-capable chat endpoint to classify an uploaded clothing photo. */
 export async function analyzeClothingImage(
   dataUrl: string,
   signal?: AbortSignal,
-): Promise<{ name: string; category: string }> {
+): Promise<{
+  name: string;
+  category: string;
+  color: string;
+  season: string;
+  pattern: string;
+  material: string;
+  brand?: string;
+  price?: number;
+}> {
   const config = getAiConfig();
   if (!config.apiKey) {
     throw new Error('AI is not configured: API_KEY is missing from the local .env file.');
@@ -104,7 +113,14 @@ export async function analyzeClothingImage(
         {
           role: 'system',
           content:
-            'You identify clothing items for a wardrobe app. Reply ONLY with a JSON object: {"name": string, "category": string}. The name must be a short French label like a Whering wardrobe item (for example "Robe rouge à fleurs" or "Sneakers crème"). The category MUST be exactly one of: Hauts, Bas, Robes, Chaussures, Sacs, Accessoires.',
+            'You classify clothing items for a wardrobe app. Reply ONLY with a JSON object: {"name": string, "category": string, "color": string, "season": string, "pattern": string, "material": string, "brand": string|null, "price": number|null}. ' +
+            'The name must be a short French label like a Whering wardrobe item (for example "Robe rouge à fleurs" or "Sneakers crème"). ' +
+            'The category MUST be exactly one of: Hauts, Bas, Robes, Chaussures, Sacs, Accessoires. ' +
+            'color is a simple English color name (e.g. Black, Beige, Burgundy, White, Blue, Multicolor). ' +
+            'season is one of: All seasons, Spring/Summer, Autumn/Winter, Summer, Winter. ' +
+            'pattern is a short label such as Solid, Floral, Polka dots, Striped, Graphic, Checked, Denim. ' +
+            'material is a short fabric label such as Cotton, Denim, Leather, Wool, Viscose, Velvet, Suede, Polyester. ' +
+            'brand is the visible brand name or null; price is the visible price as a number or null.',
         },
         {
           role: 'user',
@@ -114,7 +130,7 @@ export async function analyzeClothingImage(
           ],
         },
       ],
-      max_tokens: 120,
+      max_tokens: 220,
       temperature: 0.2,
     }),
     signal,
@@ -143,9 +159,23 @@ export async function analyzeClothingImage(
       : typeof parsed?.item === 'string' && parsed.item.trim()
         ? parsed.item.trim()
         : 'Uploaded piece';
+  const clean = (value: unknown, fallback: string) =>
+    typeof value === 'string' && value.trim() ? value.trim() : fallback;
+  const rawSeason = clean(parsed?.season, 'All seasons');
+  const season = /^(All seasons|Spring\/Summer|Autumn\/Winter|Summer|Winter)$/i.test(rawSeason)
+    ? rawSeason.replace(/\b\w/g, (char) => char.toUpperCase()).replace('All Seasons', 'All seasons').replace('Spring/Summer', 'Spring/Summer').replace('Autumn/Winter', 'Autumn/Winter')
+    : 'All seasons';
+  const rawPrice = typeof parsed?.price === 'number' ? parsed.price : Number(parsed?.price);
+  const price = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.round(rawPrice * 100) / 100 : undefined;
   return {
     name,
     category: normalizeCategory(parsed?.category),
+    color: clean(parsed?.color, 'Unknown'),
+    season,
+    pattern: clean(parsed?.pattern, 'Solid'),
+    material: clean(parsed?.material, 'Unknown'),
+    ...(typeof parsed?.brand === 'string' && parsed.brand.trim() ? { brand: parsed.brand.trim() } : {}),
+    ...(price !== undefined ? { price } : {}),
   };
 }
 

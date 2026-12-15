@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
 import { AnimatedMount, useSheetAnimation } from '../components/ScreenTransition';
 import { OCCASIONS } from '../data/fakeData';
-import { planOutfit, useAppState } from '../store/appStore';
+import { navigateTo, planOutfit, useAppState } from '../store/appStore';
+import { fetchWeatherForecast, type WeatherDay } from '../utils/weather';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 const DAYS = [
@@ -112,9 +113,31 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
   const [sheetOutfitId, setSheetOutfitId] = useState<string | null>(null);
   const [focusedOutfitId, setFocusedOutfitId] = useState<string | null>(null);
   const [showSuggestion, setShowSuggestion] = useState(true);
+  const profileCity = appState.profile.city;
+  const [todayWeather, setTodayWeather] = useState<{ city: string; day: WeatherDay } | null>(null);
   const selectedDate = `2026-12-${String(selectedDay).padStart(2, '0')}`;
   const plannedOutfitId = appState.plans.find((plan) => plan.date === selectedDate)?.outfitId;
   const sheetOutfit = outfits.find((outfit) => outfit.id === sheetOutfitId) ?? null;
+
+  useEffect(() => {
+    if (!profileCity) {
+      setTodayWeather(null);
+      return undefined;
+    }
+    let cancelled = false;
+    fetchWeatherForecast(profileCity)
+      .then((forecast) => {
+        if (!cancelled && forecast.daily.length > 0) {
+          setTodayWeather({ city: forecast.destination, day: forecast.daily[0] });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setTodayWeather(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [profileCity]);
 
   useEffect(() => {
     const focus = appState.navigation.agendaFocus;
@@ -146,9 +169,9 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
       >
         {/* Top row */}
         <View style={styles.topRow}>
-          <View style={styles.locationPill}>
-            <Text style={styles.locationLabel}>Définir l’emplacement</Text>
-          </View>
+          <Pressable style={styles.locationPill} onPress={() => navigateTo('profile')}>
+            <Text style={styles.locationLabel}>{profileCity || "Définir l'emplacement"}</Text>
+          </Pressable>
           <Pressable accessibilityLabel="Calendrier" style={styles.topIconButton} onPress={onOpenCalendar}>
             <Ionicons name="calendar-outline" size={22} color={colors.ink} />
           </Pressable>
@@ -187,12 +210,22 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
         </View>
 
         {/* Weather banner */}
-        <View style={styles.infoBanner}>
+        <Pressable style={styles.infoBanner} onPress={() => navigateTo('profile')}>
           <View style={styles.infoIcon}>
-            <Text style={styles.infoIconText}>i</Text>
+            {todayWeather ? (
+              <MaterialCommunityIcons name="weather-partly-cloudy" size={16} color={colors.surface} />
+            ) : (
+              <Text style={styles.infoIconText}>i</Text>
+            )}
           </View>
-          <Text style={styles.infoText}>Définis ta localisation pour des looks météo-ready</Text>
-        </View>
+          <Text style={styles.infoText}>
+            {todayWeather
+              ? `${todayWeather.city} · ${Math.round(todayWeather.day.tmin)}–${Math.round(todayWeather.day.tmax)}°C · ${todayWeather.day.condition}`
+              : profileCity
+                ? `Météo indisponible pour ${profileCity} · configure ton style profile`
+                : 'Définis ta ville dans ton style profile pour des looks météo-ready'}
+          </Text>
+        </Pressable>
 
         <Text style={styles.sectionTitle}>Tes looks</Text>
 

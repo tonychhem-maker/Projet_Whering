@@ -28,13 +28,26 @@ const dateParam = (description: string) => ({
   description: `${description} Format: YYYY-MM-DD.`,
 });
 
+const itemMetaParams = {
+  color: { type: 'string', description: 'Simple color name, e.g. Black, Beige, Burgundy.' },
+  season: {
+    type: 'string',
+    description: 'One of: All seasons, Spring/Summer, Autumn/Winter, Summer, Winter.',
+  },
+  pattern: { type: 'string', description: 'Pattern label, e.g. Solid, Floral, Polka dots, Striped.' },
+  material: { type: 'string', description: 'Fabric/material label, e.g. Cotton, Denim, Leather.' },
+  brand: { type: 'string' },
+  price: { type: 'number', description: 'Purchase price in euros.' },
+  purchase_date: { type: 'string', description: 'Purchase date in YYYY-MM-DD format.' },
+};
+
 export const TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     type: 'function',
     function: {
       name: 'navigate',
       description:
-        'Navigate the Whering app: switch to a main tab or open an app screen/overlay (wishlist, stats, calendar, outfit canvas, lookbook, add articles, AI stylist, event form). Use to show the user the relevant screen.',
+        'Navigate the Whering app: switch to a main tab or open an app screen/overlay (wishlist, stats, calendar, outfit canvas, lookbook, add articles, AI stylist, event form, style profile, packing assistant). Use to show the user the relevant screen.',
       parameters: {
         type: 'object',
         properties: {
@@ -53,6 +66,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
               'add_articles',
               'ai',
               'event',
+              'profile',
+              'packing',
             ],
             description: 'Tab key or screen/overlay key to open.',
           },
@@ -121,6 +136,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
           image: imageParam,
           favorite: { type: 'boolean' },
           hidden: { type: 'boolean' },
+          ...itemMetaParams,
         },
         required: ['name', 'category'],
         additionalProperties: false,
@@ -131,7 +147,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'update_wardrobe_item',
-      description: 'Update fields of an existing wardrobe item (rename, change category/image, set favorite or hidden).',
+      description:
+        'Update fields of an existing wardrobe item (rename, category/image, color, season, pattern, material, brand, price, purchase date, favorite or hidden).',
       parameters: {
         type: 'object',
         properties: {
@@ -141,6 +158,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
           image: imageParam,
           favorite: { type: 'boolean' },
           hidden: { type: 'boolean' },
+          ...itemMetaParams,
         },
         required: ['item_id'],
         additionalProperties: false,
@@ -515,8 +533,158 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'get_wardrobe_stats',
-      description: 'Get wardrobe statistics: item count, favorite/hidden counts, outfits, planned days, events, selfies and wishlist count.',
+      description:
+        'Get detailed wardrobe statistics: counts, wardrobe value, average price, utilization %, total wears, cost per wear, wears this month, most worn items, never-worn items, breakdown by category/color/season and new items.',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'log_wear',
+      description:
+        'Log that the user wore a wardrobe item (optionally on a given date). Increments its wear count and updates its last worn date.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: { type: 'string' },
+          date: dateParam('Optional wear date (defaults to today).'),
+        },
+        required: ['item_id'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_weather_forecast',
+      description:
+        'Get a real daily weather forecast (min/max temperature, rain probability, conditions) for a destination or the user profile city.',
+      parameters: {
+        type: 'object',
+        properties: {
+          destination: {
+            type: 'string',
+            description: 'City or place name. Defaults to the city saved in the user stylist profile.',
+          },
+          start_date: dateParam('Optional forecast start date.'),
+          end_date: dateParam('Optional forecast end date.'),
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_style_profile',
+      description:
+        'Get the user stylist profile: city, morphology, colorimetry, height, sizes, style preferences, favorite/avoid colors, budget and wearing habits.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'update_style_profile',
+      description:
+        'Update fields of the user stylist profile (only the provided fields are changed).',
+      parameters: {
+        type: 'object',
+        properties: {
+          city: { type: 'string' },
+          morphology: { type: 'string' },
+          colorimetry: { type: 'string' },
+          height: { type: 'string' },
+          sizes: {
+            type: 'object',
+            properties: {
+              top: { type: 'string' },
+              bottom: { type: 'string' },
+              shoes: { type: 'string' },
+            },
+            additionalProperties: false,
+          },
+          style_preferences: { type: 'array', items: { type: 'string' } },
+          favorite_colors: { type: 'array', items: { type: 'string' } },
+          avoid_colors: { type: 'array', items: { type: 'string' } },
+          budget: { type: 'string' },
+          habits: { type: 'string' },
+        },
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'create_packing_list',
+      description:
+        'Create a weather-aware packing list for a trip. Uses the forecast for the destination and dates. If item_ids are omitted, a weather-appropriate selection is built automatically from the wardrobe.',
+      parameters: {
+        type: 'object',
+        properties: {
+          destination: { type: 'string' },
+          start_date: dateParam('Trip start date.'),
+          end_date: dateParam('Trip end date.'),
+          item_ids: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Optional wardrobe item ids to pack. Omit to auto-select from the wardrobe.',
+          },
+        },
+        required: ['destination', 'start_date', 'end_date'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'list_packing_lists',
+      description: 'List all saved packing lists with destination, dates, weather summary and packed state.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'update_packing_list',
+      description:
+        'Update a packing list: change destination/dates, add or remove items, or set which items are packed.',
+      parameters: {
+        type: 'object',
+        properties: {
+          packing_list_id: { type: 'string' },
+          destination: { type: 'string' },
+          start_date: dateParam('New start date.'),
+          end_date: dateParam('New end date.'),
+          add_item_ids: { type: 'array', items: { type: 'string' } },
+          remove_item_ids: { type: 'array', items: { type: 'string' } },
+          toggle_item_id: { type: 'string', description: 'Toggle the packed state of this item.' },
+          packed_item_ids: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Set these items as packed and unset the other items.',
+          },
+        },
+        required: ['packing_list_id'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'delete_packing_list',
+      description: 'Delete a packing list by id.',
+      parameters: {
+        type: 'object',
+        properties: { packing_list_id: { type: 'string' } },
+        required: ['packing_list_id'],
+        additionalProperties: false,
+      },
     },
   },
   {

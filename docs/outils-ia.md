@@ -24,11 +24,15 @@ Variables optionnelles dans `.env` : `AI_ENDPOINT`, `AI_MODEL` (défaut : `https
 
 **Navigation** : `navigate` (onglets + écrans/overlays, sous-onglet Style, ouverture du calendrier sur un jour).
 
-**Wardrobe** : `list_wardrobe_items`, `get_wardrobe_item`, `add_wardrobe_item`, `update_wardrobe_item`, `delete_wardrobe_item`.
+**Wardrobe** : `list_wardrobe_items`, `get_wardrobe_item`, `add_wardrobe_item`, `update_wardrobe_item`, `delete_wardrobe_item`, `log_wear`.
+
+Chaque article expose désormais ses attributs : `color`, `season`, `pattern`, `material`, `brand`, `price`, `purchase_date`, `wear_count`, `last_worn` (modifiables via l'IA ou la fiche article de la garde-robe, avec bouton « Je l'ai porté aujourd'hui »).
 
 **Looks / Toile** : `list_outfits`, `get_outfit`, `create_outfit`, `update_outfit`, `delete_outfit`, `suggest_random_outfit`.
 
 **Calendrier / planning** : `get_calendar`, `get_day`, `plan_outfit`, `unplan_outfit`, `add_calendar_event`, `delete_calendar_event`, `add_day_selfie`.
+
+**Météo / profil / valise** : `get_weather_forecast` (Open-Meteo, géocodage + prévisions réelles), `get_style_profile`, `update_style_profile`, `create_packing_list`, `list_packing_lists`, `update_packing_list`, `delete_packing_list`.
 
 **Wishlist** : `list_wishlist`, `add_wishlist_item`, `remove_wishlist_item`.
 
@@ -74,6 +78,14 @@ réponse permet de rouvrir le tiroir.
 - L'IA ne gère donc que les tenues : création, planification (jour ou semaine) et retrait, avec questions/suggestions sur les tenues et le planning. Toute autre demande est redirigée vers Free Chat.
 - Le jour sélectionné dans le calendrier est transmis au modèle dans le contexte ; les messages de l'onglet Plan (`scope: 'plan'`) sont affichés sous le calendrier, et le calendrier/tiroir de résultats se mettent à jour en direct.
 - L'historique de conversation reste partagé avec Free Chat, mais le prompt système de base est restauré après chaque requête Plan.
+
+## Profil styliste, météo, valise et statistiques
+
+- **Profil styliste** (`src/screens/StylistProfileScreen.tsx`, accessible via le menu ⋮ de l'AI Stylist ou le bandeau météo de l'Agenda) : ville, morphologie, colorimétrie, taille, mensurations, préférences de style, couleurs préférées/à éviter, budget, habitudes. Le résumé est injecté dans chaque requête IA et l'outil `get_style_profile` / `update_style_profile` permet à l'IA de le lire/modifier.
+- **Météo réelle** (`src/utils/weather.ts`) : géocodage et prévisions Open-Meteo pour la ville du profil ou une destination. L'onglet Plan précharge la météo de la ville du profil dans le contexte ; l'Agenda affiche la météo du jour ; l'IA peut appeler `get_weather_forecast`.
+- **Assistant valise** (`src/screens/PackingScreen.tsx` + `create_packing_list`) : listes de valise persistées avec destination, dates, résumé météo, sélection météo-adaptée de la garde-robe (algorithme déterministe ou choix IA), cases à cocher et progression. Accessible via le menu IA, l'outil `navigate` (`packing`) ou une carte du tiroir de résultats.
+- **Suivi des ports et statistiques réelles** (`src/utils/stats.ts`, `StatsScreen` dynamique, `get_wardrobe_stats`) : valeur du dressing, prix moyen, coût par port, taux d'utilisation, ports totaux/mois, pièces les plus portées, jamais portées, répartition catégories/couleurs/saisons, nouveaux articles sur 60 jours. `log_wear` et le bouton « Je l'ai porté aujourd'hui » alimentent l'historique `wearLog`.
+- **Upload photo enrichi** : l'analyse vision (`analyzeClothingImage`) renvoie nom, catégorie, couleur, saison, motif, matière, marque et prix quand visibles.
 
 ## Crédits
 

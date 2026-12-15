@@ -8,6 +8,7 @@ import type {
   EventCard,
   ItemCard,
   OutfitCard,
+  PackingCard,
   PostCard,
   ResultCard,
   SelfieCard,
@@ -111,7 +112,7 @@ function Button({
   );
 }
 
-function OutfitCollage({ card }: { card: OutfitCard | SuggestionCard }) {
+function OutfitCollage({ card }: { card: OutfitCard | SuggestionCard | PackingCard }) {
   const items = card.items.slice(0, 4);
   const single = items.length === 1;
   return (
@@ -396,6 +397,34 @@ function ThoughtCardView({ card }: { card: ThoughtCard }) {
   );
 }
 
+function PackingCardView({ card }: { card: PackingCard }) {
+  return (
+    <View style={styles.card}>
+      <Tag label="PACKING LIST" />
+      <OutfitCollage card={card} />
+      <Text style={styles.title}>{card.destination}</Text>
+      <Text style={styles.meta}>
+        {formatDateLabel(card.startDate)} → {formatDateLabel(card.endDate)}
+      </Text>
+      <Text style={styles.meta}>
+        {card.items.length} {card.items.length === 1 ? 'piece' : 'pieces'} · {card.packedCount} packed
+      </Text>
+      {card.weatherSummary ? <Text style={styles.meta}>{card.weatherSummary}</Text> : null}
+      <View style={styles.buttonRow}>
+        <Button label="Open packing list" icon="bag-handle-outline" variant="dark" onPress={() => navigateTo('packing')} />
+        <Button
+          label="Delete"
+          icon="trash-outline"
+          variant="ghost"
+          onPress={() => {
+            void executeTool('delete_packing_list', { packing_list_id: card.packingListId });
+          }}
+        />
+      </View>
+    </View>
+  );
+}
+
 function PostCardView({ card, state }: { card: PostCard; state: AppState }) {
   const liked = state.community.likes.includes(card.postId);
   const followed = state.community.follows.includes(card.accountId);
@@ -468,6 +497,8 @@ function CardView({ card, state, messageId }: { card: ResultCard; state: AppStat
       return <ThoughtCardView card={card} />;
     case 'post':
       return <PostCardView card={card} state={state} />;
+    case 'packing':
+      return <PackingCardView card={card} />;
     default:
       return null;
   }

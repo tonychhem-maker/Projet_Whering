@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addAiCredits, addWardrobeItem, consumeAiCredit, useAppState } from '../../store/appStore';
 import type { ChatAttachment } from '../../ai/types';
 import { analyzeClothingImage } from '../../ai/client';
+import { localDateKey } from '../../utils/weather';
 import PhotoVisual from '../../components/PhotoVisual';
 import { useSheetAnimation } from '../../components/ScreenTransition';
 import { pickImage, type PickedImage } from '../../utils/imagePicker';
@@ -72,6 +73,13 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
         name: analysis.name,
         category: analysis.category,
         customImageUri: picked.dataUrl,
+        color: analysis.color,
+        season: analysis.season,
+        pattern: analysis.pattern,
+        material: analysis.material,
+        ...(analysis.brand ? { brand: analysis.brand } : {}),
+        ...(analysis.price !== undefined ? { price: analysis.price } : {}),
+        purchaseDate: localDateKey(new Date()),
       });
       setAnalyzing(false);
       attachAndClose({
