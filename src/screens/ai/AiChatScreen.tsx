@@ -332,8 +332,8 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
           <View style={styles.emptyCollage}>
             <Image
               source={require('../../../assets/ai/collage-spiral.png')}
-              style={{ width: 264, height: 264 }}
-              resizeMode="contain"
+              style={{ width: 264, height: 264, borderRadius: 20 }}
+              resizeMode="cover"
             />
           </View>
           <Text style={styles.emptyTitle}>Discover your AI stylist</Text>
@@ -480,7 +480,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
 
       {/* Lime glow behind the composer (mockup bottom gradient) */}
       <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.45)']}
+        colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.35)']}
         style={styles.bottomGlow}
         pointerEvents="none"
       />
@@ -859,7 +859,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 200,
+    height: 150,
     zIndex: 0,
   },
   attachChip: {
