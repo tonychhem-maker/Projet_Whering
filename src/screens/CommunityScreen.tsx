@@ -52,7 +52,7 @@ export default function CommunityScreen({ onOpenStats, onGoAgenda, onGoWardrobe,
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <AvatarBadge size={52} />
-        <Text style={styles.greeting}>Hé Tartar!</Text>
+        <Text style={styles.greeting} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>Hé Tartar!</Text>
         <MaterialCommunityIcons name="fire" size={26} color={colors.ink} />
         <Ionicons name="notifications-outline" size={26} color={colors.ink} />
         <Ionicons name="search-outline" size={27} color={colors.ink} />
@@ -69,7 +69,7 @@ export default function CommunityScreen({ onOpenStats, onGoAgenda, onGoWardrobe,
                 <MaterialCommunityIcons name={action.icon} size={23} color={action.fg} />
               )}
             </View>
-            <Text style={styles.actionLabel} numberOfLines={2}>{action.label}</Text>
+            <Text style={styles.actionLabel} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{action.label}</Text>
           </Pressable>
         ))}
       </View>
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   greeting: {
     flex: 1,
     fontFamily: fontFamily.displayRegular,
-    fontSize: fontSize.displayMd,
+    fontSize: 28,
     color: colors.ink,
   },
   actionsRow: {
