@@ -17,3 +17,6 @@ expo-env.d.ts
 *.tsbuildinfo
 /ios
 /android
+
+# Originaux deposes dans assets/images/ (copies integrees dans assets/ai/)
+assets/images/
