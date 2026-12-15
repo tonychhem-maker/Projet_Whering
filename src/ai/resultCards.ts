@@ -463,10 +463,17 @@ export function deriveResultCards(
       case 'list_outfits':
       case 'get_outfit': {
         const outfits = event.name === 'list_outfits' ? (Array.isArray(data?.outfits) ? data.outfits : []) : [data];
-        for (const outfit of outfits) {
-          const card = outfitCard(messageId, callId, outfit, state, 'listed');
+        outfits.forEach((outfit: unknown, index: number) => {
+          const card = outfitCard(
+            messageId,
+            callId,
+            outfit,
+            state,
+            'listed',
+            event.name === 'list_outfits' ? { keySuffix: `outfit-${index}` } : undefined,
+          );
           if (card) cards.push(card);
-        }
+        });
         break;
       }
       case 'delete_outfit':

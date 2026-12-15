@@ -67,6 +67,14 @@ réponse permet de rouvrir le tiroir.
 - La pièce jointe (article ou photo uploadée) reste visible dans la bulle utilisateur de la conversation persistée.
 - Coût : 1 crédit par requête / analyse, y compris pour les conseils libres.
 
+## Onglet Plan (gestion des tenues)
+
+- L'onglet Plan réutilise la même barre de chat que Free Chat.
+- Les requêtes envoyées depuis Plan utilisent un prompt système dédié (`PLAN_SCOPE_PROMPT`) et une liste d'outils restreinte (`PLAN_TOOLS`) : lecture garde-robe/tenues/calendrier, `create_outfit`, `update_outfit`, `delete_outfit`, `suggest_random_outfit`, `plan_outfit`, `unplan_outfit`.
+- L'IA ne gère donc que les tenues : création, planification (jour ou semaine) et retrait, avec questions/suggestions sur les tenues et le planning. Toute autre demande est redirigée vers Free Chat.
+- Le jour sélectionné dans le calendrier est transmis au modèle dans le contexte ; les messages de l'onglet Plan (`scope: 'plan'`) sont affichés sous le calendrier, et le calendrier/tiroir de résultats se mettent à jour en direct.
+- L'historique de conversation reste partagé avec Free Chat, mais le prompt système de base est restauré après chaque requête Plan.
+
 ## Crédits
 
 1 crédit est débité par requête utilisateur (quel que soit le nombre de tool calls internes).

@@ -18,7 +18,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { createInitialHistory, runAssistantTurn } from '../../ai/orchestrator';
+import {
+  createInitialHistory,
+  PLAN_TOOL_NAMES,
+  PLAN_TOOLS,
+  restoreBaseSystemPrompt,
+  runAssistantTurn,
+  withPlanScope,
+} from '../../ai/orchestrator';
 import { deriveResultCards } from '../../ai/resultCards';
 import type { AiUiMessage, ChatAttachment, ChatContentPart, ChatMessage } from '../../ai/types';
 import PhotoVisual from '../../components/PhotoVisual';
@@ -399,11 +406,14 @@ export default function AiChatScreen({ onClose }: Props) {
       setRechargeOpen(true);
       return;
     }
-    const userText = text || 'Give me styling advice for this piece.';
+    const isPlan = tab === 'plan';
+    const scope: AiUiMessage['scope'] = isPlan ? 'plan' : 'free';
+    const userText = text || (isPlan ? 'Suggest an outfit for the selected day.' : 'Give me styling advice for this piece.');
     appendMessages([
       {
         id: `${Date.now()}-u`,
         role: 'user',
+        scope,
         text: userText,
         ...(attach ? { attachment: attach } : {}),
         createdAt: Date.now(),
@@ -414,10 +424,12 @@ export default function AiChatScreen({ onClose }: Props) {
     setThinking(true);
     setThinkingStep('Thinking…');
 
-    const planContext =
-      tab === 'plan' ? `\n\n(Currently selected day in the Plan tab: ${selectedPlanDate})` : '';
-    const historyBase: ChatMessage[] =
+    const planContext = isPlan
+      ? `\n\n(Plan tab context — currently selected day: ${selectedPlanDate}, ${planWeekday})`
+      : '';
+    const baseHistory: ChatMessage[] =
       appState.ai.history.length > 0 ? appState.ai.history : createInitialHistory();
+    const historyBase = isPlan ? withPlanScope(baseHistory) : baseHistory;
     const nextHistory: ChatMessage[] = [
       ...historyBase,
       { role: 'user', content: buildUserContent(userText, attach, planContext) },
@@ -426,14 +438,18 @@ export default function AiChatScreen({ onClose }: Props) {
     try {
       const result = await runAssistantTurn({
         history: nextHistory,
+        tools: isPlan ? PLAN_TOOLS : undefined,
+        allowedTools: isPlan ? PLAN_TOOL_NAMES : undefined,
+        maxSteps: isPlan ? 14 : undefined,
         onToolStart: (name) => setThinkingStep(thinkingStatusForTool(name)),
         onStatus: (status) => setThinkingStep(status),
       });
-      setAiHistory(result.history);
+      setAiHistory(isPlan ? restoreBaseSystemPrompt(result.history) : result.history);
       setThinking(false);
       const assistantMessage: AiUiMessage = {
         id: `${Date.now()}-a`,
         role: 'assistant',
+        scope,
         text: result.reply,
         toolEvents: result.toolEvents,
         createdAt: Date.now(),
@@ -455,6 +471,7 @@ export default function AiChatScreen({ onClose }: Props) {
         {
           id: `${Date.now()}-err`,
           role: 'assistant',
+          scope,
           text: `Sorry, I couldn't complete that request. ${detail}`,
           createdAt: Date.now(),
         },
@@ -638,8 +655,10 @@ export default function AiChatScreen({ onClose }: Props) {
     </ScrollView>
   );
 
+  const planMessages = messages.filter((message) => message.scope === 'plan');
+
   const planContent = (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.planScroll}>
+    <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={styles.planScroll}>
       <View style={styles.planWeekdays}>
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
           <Text key={d} style={styles.planWeekdayLabel}>{d}</Text>
@@ -676,8 +695,19 @@ export default function AiChatScreen({ onClose }: Props) {
           </View>
         </View>
       ) : (
-        <Text style={styles.planHint}>Ask in Free Chat to plan an outfit, then tap its day here.</Text>
+        <Text style={styles.planHint}>
+          Tap a day, then ask me below to create an outfit, plan your week or remove a plan.
+        </Text>
       )}
+      {planMessages.length > 0 ? (
+        <View style={styles.planMessages}>
+          {planMessages.map((message) => (
+            <AnimatedMount key={message.id} translateFrom={8}>
+              {renderMessage(message)}
+            </AnimatedMount>
+          ))}
+        </View>
+      ) : null}
       {thinking ? <ThinkingText label={thinkingStep} /> : null}
     </ScrollView>
   );
@@ -773,10 +803,9 @@ export default function AiChatScreen({ onClose }: Props) {
         </Animated.View>
       ) : null}
 
-      {/* Composer (not shown on the Plan tab) */}
-      {tab !== 'plan' ? (
-        <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
-          {tab !== 'live' ? (
+      {/* Composer — same bar in Free Chat and Plan, voice bar in Live View */}
+      <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
+        {tab !== 'live' ? (
           <>
             {attachment ? (
               <View style={styles.attachChip}>
@@ -798,7 +827,7 @@ export default function AiChatScreen({ onClose }: Props) {
                 <TextInput
                   value={input}
                   onChangeText={setInput}
-                  placeholder="What should we style?"
+                  placeholder={tab === 'plan' ? 'Plan an outfit…' : 'What should we style?'}
                   placeholderTextColor={colors.textSecondary}
                   style={styles.composerInput}
                   onSubmitEditing={() => sendPrompt(input, attachment)}
@@ -832,8 +861,7 @@ export default function AiChatScreen({ onClose }: Props) {
         ) : (
           <VoiceBar listening={listening} onToggle={toggleListening} onCamera={() => player.replay()} />
         )}
-        </View>
-      ) : null}
+      </View>
 
       {/* Credits menu */}
       {menuOpen ? (
@@ -1118,6 +1146,11 @@ const styles = StyleSheet.create({
   },
   planBubbleRow: {
     marginTop: spacing.xl,
+  },
+  planMessages: {
+    marginTop: spacing.lg,
+    gap: spacing.md,
+    paddingBottom: spacing.md,
   },
   planHint: {
     fontFamily: fontFamily.monoRegular,

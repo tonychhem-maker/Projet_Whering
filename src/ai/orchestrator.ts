@@ -15,6 +15,51 @@ export const SYSTEM_PROMPT = [
   "The app calendar is set in November and December 2026; use dates in YYYY-MM-DD format, for example 2026-12-15.",
 ].join(' ');
 
+export const PLAN_SCOPE_PROMPT = [
+  'You are currently in the Plan tab of the AI Stylist.',
+  'In this tab you ONLY manage the user outfits and planning: creating outfits from wardrobe items, planning outfits on one or several days (including a whole week), updating or removing planned outfits/plans, and answering questions or giving suggestions about outfits, the calendar and planning.',
+  'For weekly planning, inspect the calendar and existing outfits/wardrobe first, create any missing outfit if needed, then call plan_outfit for each relevant day.',
+  'Never change wardrobe items, wishlist, community data or navigate away in this tab. If the user asks to add, edit or delete a wardrobe item, manage the wishlist, use the community, or anything else outside outfits and planning, do not call any tool for that: briefly tell them to use Free Chat for that, and optionally offer to create or plan an outfit with the pieces they already own.',
+  "If the user says 'this day' or 'today' without a date, use the selected Plan tab day provided in the message.",
+].join(' ');
+
+/** Tools the model may call from the Plan tab (outfit creation, planning, removal and reads). */
+export const PLAN_TOOL_NAMES = [
+  'list_wardrobe_items',
+  'get_wardrobe_item',
+  'list_outfits',
+  'get_outfit',
+  'create_outfit',
+  'update_outfit',
+  'delete_outfit',
+  'suggest_random_outfit',
+  'get_calendar',
+  'get_day',
+  'plan_outfit',
+  'unplan_outfit',
+];
+
+export const PLAN_TOOLS = TOOL_DEFINITIONS.filter((tool) =>
+  PLAN_TOOL_NAMES.includes(tool.function.name),
+);
+
+/** Applies the Plan-tab instructions on top of the base system prompt for one request. */
+export function withPlanScope(history: ChatMessage[]): ChatMessage[] {
+  const content = `${SYSTEM_PROMPT} ${PLAN_SCOPE_PROMPT}`;
+  if (history[0]?.role === 'system') {
+    return [{ ...history[0], content }, ...history.slice(1)];
+  }
+  return [{ role: 'system', content }, ...history];
+}
+
+/** Restores the canonical system prompt before persisting shared conversation history. */
+export function restoreBaseSystemPrompt(history: ChatMessage[]): ChatMessage[] {
+  if (history[0]?.role === 'system') {
+    return [{ ...history[0], content: SYSTEM_PROMPT }, ...history.slice(1)];
+  }
+  return history;
+}
+
 /** Removes common Markdown markers from model replies so they read cleanly in the chat bubbles. */
 export function cleanAssistantText(text: string): string {
   return text
@@ -52,6 +97,8 @@ export function createInitialHistory(): ChatMessage[] {
 
 export async function runAssistantTurn(options: {
   history: ChatMessage[];
+  tools?: typeof TOOL_DEFINITIONS;
+  allowedTools?: string[];
   maxSteps?: number;
   signal?: AbortSignal;
   onToolStart?: (name: string, args: unknown) => void;
@@ -60,11 +107,13 @@ export async function runAssistantTurn(options: {
 }): Promise<AssistantTurnResult> {
   const history = [...options.history];
   const toolEvents: ToolEvent[] = [];
+  const tools = options.tools ?? TOOL_DEFINITIONS;
+  const allowedTools = options.allowedTools;
   const maxSteps = options.maxSteps ?? 6;
   let steps = 0;
 
   while (steps < maxSteps) {
-    const { message } = await createChatCompletion(history, TOOL_DEFINITIONS, options.signal);
+    const { message } = await createChatCompletion(history, tools, options.signal);
     history.push(message);
     const toolCalls = message.tool_calls ?? [];
 
@@ -83,7 +132,10 @@ export async function runAssistantTurn(options: {
         parsedArgs = {};
       }
       options.onToolStart?.(toolCall.function.name, parsedArgs);
-      const result = await executeTool(toolCall.function.name, parsedArgs);
+      const result =
+        allowedTools && !allowedTools.includes(toolCall.function.name)
+          ? { ok: false as const, error: `${toolCall.function.name} is not available in the Plan tab.` }
+          : await executeTool(toolCall.function.name, parsedArgs);
       const event: ToolEvent = {
         call_id: toolCall.id,
         name: toolCall.function.name,

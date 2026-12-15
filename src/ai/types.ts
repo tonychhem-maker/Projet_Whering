@@ -50,6 +50,8 @@ export type AiUiMessage = {
   id: string;
   role: 'user' | 'assistant';
   text: string;
+  /** Which AI tab produced the message. Plan messages are shown in the Plan tab. */
+  scope?: 'free' | 'plan';
   attachment?: ChatAttachment;
   toolEvents?: StoredToolEvent[];
   createdAt: number;
