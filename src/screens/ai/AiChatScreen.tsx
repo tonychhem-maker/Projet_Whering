@@ -865,6 +865,7 @@ const styles = StyleSheet.create({
   },
   composerInput: {
     flex: 1,
+    minWidth: 0,
     fontFamily: fontFamily.uiRegular,
     fontSize: fontSize.body,
     color: colors.ink,
