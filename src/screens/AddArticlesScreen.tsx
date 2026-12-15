@@ -156,8 +156,8 @@ function WebTab() {
 
         {captured ? (
           <View style={styles.capturedRow}>
-            <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={72} iconSize={38} />
-            <View>
+            <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={56} iconSize={30} />
+            <View style={{ flex: 1 }}>
               <Text style={styles.capturedTitle}>Article capturé</Text>
               <Text style={styles.capturedSub}>Prêt à être ajouté à ta garde-robe</Text>
             </View>
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
   webBody: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 44,
+    paddingTop: 28,
     paddingHorizontal: spacing.screenPadding,
   },
   googleLogo: {
@@ -529,8 +529,8 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: colors.bgAlt,
     borderRadius: radius.card,
-    padding: spacing.md,
-    marginTop: spacing.lg,
+    padding: spacing.sm,
+    marginTop: spacing.md,
   },
   capturedTitle: {
     flex: 1,
