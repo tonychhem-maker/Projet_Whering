@@ -4,6 +4,7 @@ import {
   THOUGHT_ARTICLE_BODY,
   OCCASIONS,
 } from '../data/fakeData';
+import type { ToolResult } from './types';
 import {
   addCalendarEvent,
   addCommunityItemToWardrobe,
@@ -33,7 +34,7 @@ import {
   type WardrobeItem,
 } from '../store/appStore';
 
-export type ToolResult = { ok: true; data: unknown } | { ok: false; error: string };
+export type { ToolResult } from './types';
 
 class ToolInputError extends Error {}
 

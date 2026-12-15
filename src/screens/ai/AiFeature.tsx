@@ -5,6 +5,7 @@ import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View, t
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AiChatScreen from './AiChatScreen';
+import { getAppState } from '../../store/appStore';
 import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
 
 /** Very subtle floating loop for the onboarding collages. */
@@ -118,7 +119,9 @@ function OnboardingScreen({
 }
 
 export default function AiFeature({ onClose }: Props) {
-  const [step, setStep] = useState<1 | 2 | 'chat'>(1);
+  const [step, setStep] = useState<1 | 2 | 'chat'>(() =>
+    getAppState().ai.messages.length > 0 ? 'chat' : 1,
+  );
   const [entering, setEntering] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const chatOpacity = useRef(new Animated.Value(0)).current;

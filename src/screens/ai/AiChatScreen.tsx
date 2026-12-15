@@ -19,19 +19,24 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { createInitialHistory, runAssistantTurn } from '../../ai/orchestrator';
-import type { ChatMessage } from '../../ai/client';
+import { deriveResultCards } from '../../ai/resultCards';
+import type { AiUiMessage, ChatMessage } from '../../ai/types';
 import PhotoVisual from '../../components/PhotoVisual';
 import SlidingTabs from '../../components/SlidingTabs';
 import { AnimatedMount, useSheetAnimation } from '../../components/ScreenTransition';
 import {
   addAiCredits,
+  appendAiMessage,
   consumeAiCredit,
+  getAppState,
+  setAiHistory,
   unlockAiFeatureWithCredits,
   useAppState,
   type WardrobeItem,
 } from '../../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
 import { PaywallScreen, RechargeModal } from './AiPaywall';
+import AiResultsDrawer from './AiResultsDrawer';
 
 type Props = {
   onClose: () => void;
@@ -39,14 +44,43 @@ type Props = {
 
 type TabKey = 'free' | 'plan' | 'live';
 
-type Message = {
-  id: string;
-  role: 'user' | 'ai' | 'aiText';
-  text: string;
-  outfitCard?: boolean;
-  productRow?: boolean;
-  importLink?: boolean;
+const TOOL_STATUS: Record<string, string> = {
+  list_wardrobe_items: 'Checking your wardrobe…',
+  get_wardrobe_item: 'Checking your wardrobe…',
+  add_wardrobe_item: 'Adding to your wardrobe…',
+  update_wardrobe_item: 'Updating your wardrobe…',
+  delete_wardrobe_item: 'Updating your wardrobe…',
+  list_outfits: 'Reviewing your outfits…',
+  get_outfit: 'Reviewing your outfits…',
+  create_outfit: 'Creating your outfit…',
+  update_outfit: 'Updating your outfit…',
+  delete_outfit: 'Updating your outfit…',
+  suggest_random_outfit: 'Picking pieces from your wardrobe…',
+  get_calendar: 'Checking your calendar…',
+  get_day: 'Checking your calendar…',
+  plan_outfit: 'Planning your outfit…',
+  unplan_outfit: 'Updating your calendar…',
+  add_calendar_event: 'Adding to your calendar…',
+  delete_calendar_event: 'Updating your calendar…',
+  add_day_selfie: 'Saving your selfie…',
+  list_wishlist: 'Checking your wishlist…',
+  add_wishlist_item: 'Updating your wishlist…',
+  remove_wishlist_item: 'Updating your wishlist…',
+  search_thoughts: 'Reading Whering thoughts…',
+  read_thought: 'Reading Whering thoughts…',
+  list_community_posts: 'Checking the community…',
+  set_community_filter: 'Updating your feed…',
+  toggle_like: 'Updating the community…',
+  toggle_follow: 'Updating the community…',
+  add_community_item_to_wardrobe: 'Importing this piece…',
+  navigate: 'Opening the screen…',
+  get_wardrobe_stats: 'Checking your stats…',
+  get_credits: 'Checking your credits…',
 };
+
+function thinkingStatusForTool(name: string): string {
+  return TOOL_STATUS[name] ?? 'Working on it…';
+}
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'free', label: 'Free Chat' },
@@ -146,7 +180,7 @@ function TranscriptionBubble({
   );
 }
 
-function ThinkingText() {
+function ThinkingText({ label = 'Thinking…' }: { label?: string }) {
   const opacity = useRef(new Animated.Value(0.45)).current;
   useEffect(() => {
     const loop = Animated.loop(
@@ -158,7 +192,7 @@ function ThinkingText() {
     loop.start();
     return () => loop.stop();
   }, [opacity]);
-  return <Animated.Text style={[styles.thinking, { opacity }]}>Thinking…</Animated.Text>;
+  return <Animated.Text style={[styles.thinking, { opacity }]}>{label}</Animated.Text>;
 }
 
 function VoiceBar({
@@ -230,9 +264,11 @@ export default function AiChatScreen({ onClose }: Props) {
   const credits = appState.ai.credits;
   const unlocked = appState.ai.unlocked;
   const items = appState.items;
+  const messages = appState.ai.messages;
   const [tab, setTab] = useState<TabKey>('free');
-  const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
+  const [thinkingStep, setThinkingStep] = useState('Thinking…');
+  const [drawerMessageId, setDrawerMessageId] = useState<string | null>(null);
   const [input, setInput] = useState('');
   const [voiceMode, setVoiceMode] = useState(false);
   const [listening, setListening] = useState(false);
@@ -246,7 +282,6 @@ export default function AiChatScreen({ onClose }: Props) {
   const [liveTranscripts, setLiveTranscripts] = useState<{ id: string; role: 'user' | 'ai'; text: string }[]>([]);
   const [exitingId, setExitingId] = useState<string | null>(null);
   const liveTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const historyRef = useRef<ChatMessage[]>(createInitialHistory());
 
   const plannedDays = new Set(
     appState.plans
@@ -280,23 +315,40 @@ export default function AiChatScreen({ onClose }: Props) {
   const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
   const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [18, -18] });
 
+  const scrollRef = useRef<any>(null);
+
   useEffect(() => () => {
     liveTimers.current.forEach(clearTimeout);
   }, []);
-  const scrollRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (messages.length === 0) return undefined;
+    const timer = setTimeout(() => {
+      try {
+        scrollRef.current?.scrollToEnd({ animated: false });
+      } catch {
+        // ScrollView unmounted
+      }
+    }, 90);
+    return () => clearTimeout(timer);
+  }, [messages.length]);
 
   const attachedItem: WardrobeItem | null =
     attachIndex !== null && items.length > 0 ? items[attachIndex % items.length] : null;
 
-  const appendMessages = (newMessages: Message[]) => {
-    setMessages((prev) => [...prev, ...newMessages]);
+  const scrollToEnd = () => {
     setTimeout(() => {
       try {
         scrollRef.current?.scrollToEnd({ animated: true });
       } catch {
-        // ScrollView unmounted (tab switch) — nothing to scroll.
+        // ScrollView unmounted (tab switch) - nothing to scroll.
       }
     }, 120);
+  };
+
+  const appendMessages = (newMessages: AiUiMessage[]) => {
+    newMessages.forEach((message) => appendAiMessage(message));
+    scrollToEnd();
   };
 
   const doSend = async (rawText: string, attach: WardrobeItem | null) => {
@@ -308,26 +360,48 @@ export default function AiChatScreen({ onClose }: Props) {
       return;
     }
     const userText = text || 'Create an outfit with this piece';
-    appendMessages([{ id: `${Date.now()}-u`, role: 'user', text: userText }]);
+    appendMessages([{ id: `${Date.now()}-u`, role: 'user', text: userText, createdAt: Date.now() }]);
     setInput('');
     setAttachIndex(null);
     setThinking(true);
+    setThinkingStep('Thinking…');
 
     const attachContext = attach
       ? `\n\n(Attached wardrobe item: ${attach.name}, id: ${attach.id}, category: ${attach.category})`
       : '';
     const planContext =
       tab === 'plan' ? `\n\n(Currently selected day in the Plan tab: ${selectedPlanDate})` : '';
+    const historyBase: ChatMessage[] =
+      appState.ai.history.length > 0 ? appState.ai.history : createInitialHistory();
     const nextHistory: ChatMessage[] = [
-      ...historyRef.current,
+      ...historyBase,
       { role: 'user', content: `${userText}${attachContext}${planContext}` },
     ];
 
     try {
-      const result = await runAssistantTurn({ history: nextHistory });
-      historyRef.current = result.history;
+      const result = await runAssistantTurn({
+        history: nextHistory,
+        onToolStart: (name) => setThinkingStep(thinkingStatusForTool(name)),
+        onStatus: (status) => setThinkingStep(status),
+      });
+      setAiHistory(result.history);
       setThinking(false);
-      appendMessages([{ id: `${Date.now()}-a`, role: 'ai', text: result.reply }]);
+      const assistantMessage: AiUiMessage = {
+        id: `${Date.now()}-a`,
+        role: 'assistant',
+        text: result.reply,
+        toolEvents: result.toolEvents,
+        createdAt: Date.now(),
+      };
+      appendMessages([assistantMessage]);
+      const visualCards = deriveResultCards(
+        assistantMessage.id,
+        assistantMessage.toolEvents,
+        getAppState(),
+      );
+      if (visualCards.length > 0) {
+        setDrawerMessageId(assistantMessage.id);
+      }
     } catch (error) {
       setThinking(false);
       addAiCredits(1);
@@ -335,8 +409,9 @@ export default function AiChatScreen({ onClose }: Props) {
       appendMessages([
         {
           id: `${Date.now()}-err`,
-          role: 'ai',
+          role: 'assistant',
           text: `Sorry, I couldn't complete that request. ${detail}`,
+          createdAt: Date.now(),
         },
       ]);
     }
@@ -370,8 +445,9 @@ export default function AiChatScreen({ onClose }: Props) {
     appendMessages([
       {
         id: `${Date.now()}-welcome`,
-        role: 'ai',
+        role: 'assistant',
         text: `Welcome aboard! The AI Stylist feature is unlocked — you now have ${newBalance} credits.`,
+        createdAt: Date.now(),
       },
     ]);
   };
@@ -436,8 +512,14 @@ export default function AiChatScreen({ onClose }: Props) {
   };
 
   const planWeekday = WEEKDAYS[(4 + selectedPlanDay - 1) % 7];
+  const drawerMessage = drawerMessageId
+    ? messages.find((message) => message.id === drawerMessageId) ?? null
+    : null;
+  const drawerCards = drawerMessage
+    ? deriveResultCards(drawerMessage.id, drawerMessage.toolEvents, appState)
+    : [];
 
-  const renderMessage = (message: Message) => {
+  const renderMessage = (message: AiUiMessage) => {
     if (message.role === 'user') {
       return (
         <View key={message.id} style={styles.userRow}>
@@ -447,32 +529,25 @@ export default function AiChatScreen({ onClose }: Props) {
         </View>
       );
     }
-    if (message.role === 'aiText') {
-      return (
-        <View key={message.id} style={styles.aiTextBlock}>
-          <Text style={styles.aiTextBody}>{message.text}</Text>
-          {message.importLink ? <Text style={styles.seeAllLink}>See all ↗</Text> : null}
-          {message.productRow ? (
-            <View style={styles.productRow}>
-              {(['wardrobe-grey-hoodie', 'wardrobe-black-jeans', 'wardrobe-cream-sneakers'] as const).map((image) => (
-                <PhotoVisual key={image} image={image} width={92} height={92} fit="contain" style={{ borderRadius: radius.field }} />
-              ))}
-            </View>
-          ) : null}
-        </View>
-      );
-    }
+    const cards = deriveResultCards(message.id, message.toolEvents, appState);
     return (
-      <View key={message.id} style={styles.aiRow}>
-        <View style={styles.aiBubble}>
-          <Text style={styles.aiBubbleText}>{message.text}</Text>
-        </View>
-        {message.outfitCard ? (
-          <View style={styles.outfitThumbCard}>
-            <PhotoVisual image="wardrobe-grey-hoodie" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
-            <PhotoVisual image="wardrobe-black-jeans" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
-            <PhotoVisual image="wardrobe-cream-sneakers" width={46} height={46} fit="contain" style={{ borderRadius: radius.field }} />
+      <View key={message.id} style={styles.aiColumn}>
+        <View style={styles.aiRow}>
+          <View style={styles.aiBubble}>
+            <Text style={styles.aiBubbleText}>{message.text}</Text>
           </View>
+        </View>
+        {cards.length > 0 ? (
+          <Pressable
+            style={styles.resultsPill}
+            onPress={() => setDrawerMessageId(message.id)}
+          >
+            <Ionicons name="images-outline" size={14} color={colors.ink} />
+            <Text style={styles.resultsPillLabel}>
+              View results · {cards.length}
+            </Text>
+            <Ionicons name="chevron-forward" size={14} color={colors.ink} />
+          </Pressable>
         ) : null}
       </View>
     );
@@ -502,7 +577,7 @@ export default function AiChatScreen({ onClose }: Props) {
               {renderMessage(message)}
             </AnimatedMount>
           ))}
-          {thinking ? <ThinkingText /> : null}
+          {thinking ? <ThinkingText label={thinkingStep} /> : null}
         </View>
       )}
     </ScrollView>
@@ -565,7 +640,7 @@ export default function AiChatScreen({ onClose }: Props) {
       ) : (
         <Text style={styles.planHint}>Tap a day, then ask me to create an outfit for it below.</Text>
       )}
-      {thinking ? <ThinkingText /> : null}
+      {thinking ? <ThinkingText label={thinkingStep} /> : null}
     </ScrollView>
   );
 
@@ -746,6 +821,14 @@ export default function AiChatScreen({ onClose }: Props) {
           <PaywallScreen onClose={() => setPaywallOpen(false)} onPurchase={handlePurchase} />
         </View>
       ) : null}
+
+      {drawerMessage && drawerCards.length > 0 ? (
+        <AiResultsDrawer
+          message={drawerMessage}
+          cards={drawerCards}
+          onClose={() => setDrawerMessageId(null)}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }
@@ -847,10 +930,31 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.ink,
   },
+  aiColumn: {
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+  },
   aiRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: spacing.sm,
+  },
+  resultsPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    height: 32,
+    marginLeft: 2,
+  },
+  resultsPillLabel: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: 13,
+    color: colors.ink,
   },
   aiBubble: {
     backgroundColor: colors.ink,

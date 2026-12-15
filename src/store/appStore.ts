@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import type { AppImageKey } from '../components/PhotoVisual';
+import type { AiUiMessage, ChatMessage, StoredToolEvent } from '../ai/types';
 import { FAKE_ITEMS, type FakeItem } from '../data/fakeData';
 
 export type WardrobeItem = FakeItem;
@@ -74,11 +75,16 @@ export type NavigationState = {
   overlay: OverlayKey;
   styleTab: StyleTabKey;
   calendarInitialDay: number | null;
+  wardrobeFocus: { itemId?: string; query?: string; nonce: number } | null;
+  agendaFocus: { outfitId: string; nonce: number } | null;
+  thoughtDetailId: string | null;
 };
 
 export type AiState = {
   credits: number;
   unlocked: boolean;
+  messages: AiUiMessage[];
+  history: ChatMessage[];
 };
 
 export type AppState = {
@@ -114,7 +120,15 @@ const DEFAULT_IMAGE_BY_CATEGORY: Record<string, AppImageKey> = {
 };
 
 function initialNavigation(): NavigationState {
-  return { activeTab: 'community', overlay: null, styleTab: 'dress', calendarInitialDay: null };
+  return {
+    activeTab: 'community',
+    overlay: null,
+    styleTab: 'dress',
+    calendarInitialDay: null,
+    wardrobeFocus: null,
+    agendaFocus: null,
+    thoughtDetailId: null,
+  };
 }
 
 function createInitialState(): AppState {
@@ -147,7 +161,7 @@ function createInitialState(): AppState {
     wishlist: [],
     community: { filter: 'For You', likes: [], follows: [], importedItems: [] },
     navigation: initialNavigation(),
-    ai: { credits: 5, unlocked: false },
+    ai: { credits: 5, unlocked: false, messages: [], history: [] },
   };
 }
 
@@ -221,6 +235,8 @@ export async function hydrateAppStore() {
             ? {
                 credits: typeof saved.ai.credits === 'number' ? saved.ai.credits : 5,
                 unlocked: Boolean(saved.ai.unlocked),
+                messages: Array.isArray(saved.ai.messages) ? saved.ai.messages : [],
+                history: Array.isArray(saved.ai.history) ? saved.ai.history : [],
               }
             : state.ai,
         };
@@ -269,13 +285,30 @@ export function dateKey(year: number, month: number, day: number): string {
 // ---------------------------------------------------------------------------
 
 export function setActiveTab(tab: TabKey) {
-  setState((s) => ({ ...s, navigation: { ...s.navigation, activeTab: tab, overlay: null } }));
+  setState((s) => ({
+    ...s,
+    navigation: {
+      ...s.navigation,
+      activeTab: tab,
+      overlay: null,
+      wardrobeFocus: null,
+      agendaFocus: null,
+      thoughtDetailId: null,
+    },
+  }));
 }
 
 export function setOverlay(overlay: OverlayKey, calendarInitialDay: number | null = null) {
   setState((s) => ({
     ...s,
-    navigation: { ...s.navigation, overlay, calendarInitialDay },
+    navigation: {
+      ...s.navigation,
+      overlay,
+      calendarInitialDay,
+      wardrobeFocus: null,
+      agendaFocus: null,
+      thoughtDetailId: null,
+    },
   }));
 }
 
@@ -303,6 +336,9 @@ export function navigateTo(destination: string, opts: { styleTab?: StyleTabKey; 
         overlay: null,
         calendarInitialDay: null,
         styleTab: opts.styleTab ?? s.navigation.styleTab,
+        wardrobeFocus: null,
+        agendaFocus: null,
+        thoughtDetailId: null,
       },
     }));
     return state.navigation;
@@ -316,9 +352,65 @@ export function navigateTo(destination: string, opts: { styleTab?: StyleTabKey; 
       styleTab: opts.styleTab ?? s.navigation.styleTab,
       overlay,
       calendarInitialDay: destination === 'calendar' ? opts.calendarDay ?? null : null,
+      wardrobeFocus: null,
+      agendaFocus: null,
+      thoughtDetailId: null,
     },
   }));
   return state.navigation;
+}
+
+let focusNonce = 0;
+
+export function focusWardrobeItem(focus: { itemId?: string; query?: string }) {
+  focusNonce += 1;
+  setState((s) => ({
+    ...s,
+    navigation: {
+      ...s.navigation,
+      activeTab: 'wardrobe',
+      overlay: null,
+      agendaFocus: null,
+      thoughtDetailId: null,
+      wardrobeFocus: { ...focus, nonce: focusNonce },
+    },
+  }));
+}
+
+export function focusOutfitInAgenda(outfitId: string) {
+  focusNonce += 1;
+  setState((s) => ({
+    ...s,
+    navigation: {
+      ...s.navigation,
+      activeTab: 'agenda',
+      overlay: null,
+      wardrobeFocus: null,
+      thoughtDetailId: null,
+      agendaFocus: { outfitId, nonce: focusNonce },
+    },
+  }));
+}
+
+export function openThoughtDetail(thoughtId: string) {
+  setState((s) => ({
+    ...s,
+    navigation: {
+      ...s.navigation,
+      activeTab: 'community',
+      overlay: null,
+      wardrobeFocus: null,
+      agendaFocus: null,
+      thoughtDetailId: thoughtId,
+    },
+  }));
+}
+
+export function closeThoughtDetail() {
+  setState((s) => ({
+    ...s,
+    navigation: { ...s.navigation, thoughtDetailId: null },
+  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -616,7 +708,61 @@ export function unlockAiFeatureWithCredits(packCredits: number): number {
   const newBalance = state.ai.credits + packCredits + bonus;
   setState((s) => ({
     ...s,
-    ai: { credits: newBalance, unlocked: true },
+    ai: { ...s.ai, credits: newBalance, unlocked: true },
   }));
   return newBalance;
+}
+
+// ---------------------------------------------------------------------------
+// AI conversation + tool-result actions
+// ---------------------------------------------------------------------------
+
+export function appendAiMessage(message: AiUiMessage) {
+  setState((s) => ({ ...s, ai: { ...s.ai, messages: [...s.ai.messages, message] } }));
+}
+
+export function setAiHistory(history: ChatMessage[]) {
+  setState((s) => ({ ...s, ai: { ...s.ai, history } }));
+}
+
+export function clearAiConversation() {
+  setState((s) => ({ ...s, ai: { ...s.ai, messages: [], history: [] } }));
+}
+
+export function replaceAiToolEvent(
+  messageId: string,
+  callId: string,
+  replacement: StoredToolEvent,
+) {
+  setState((s) => ({
+    ...s,
+    ai: {
+      ...s.ai,
+      messages: s.ai.messages.map((message) => {
+        if (message.id !== messageId || !message.toolEvents) return message;
+        return {
+          ...message,
+          toolEvents: message.toolEvents.map((event) =>
+            event.call_id === callId ? replacement : event,
+          ),
+        };
+      }),
+    },
+  }));
+}
+
+export function removeAiToolEvent(messageId: string, callId: string) {
+  setState((s) => ({
+    ...s,
+    ai: {
+      ...s.ai,
+      messages: s.ai.messages.map((message) => {
+        if (message.id !== messageId || !message.toolEvents) return message;
+        return {
+          ...message,
+          toolEvents: message.toolEvents.filter((event) => event.call_id !== callId),
+        };
+      }),
+    },
+  }));
 }

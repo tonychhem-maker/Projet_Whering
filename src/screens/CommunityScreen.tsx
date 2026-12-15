@@ -11,6 +11,8 @@ import { AnimatedMount } from '../components/ScreenTransition';
 import { THOUGHTS, THOUGHT_ARTICLE_BODY, type Thought } from '../data/fakeData';
 import {
   addCommunityItemToWardrobe,
+  closeThoughtDetail,
+  openThoughtDetail,
   setCommunityFilter,
   toggleCommunityFollow,
   toggleCommunityLike,
@@ -341,7 +343,9 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
   };
   const reactions = useToggleSet();
   const [showThoughtsList, setShowThoughtsList] = useState(false);
-  const [openThought, setOpenThought] = useState<Thought | null>(null);
+  const openThought = appState.navigation.thoughtDetailId
+    ? THOUGHTS.find((thought) => thought.id === appState.navigation.thoughtDetailId) ?? null
+    : null;
   const [openSubmission, setOpenSubmission] = useState<string | null>(null);
 
   const handleAction = (key: string) => {
@@ -465,7 +469,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thoughtsRow}>
               {THOUGHTS.map((thought) => (
-                <Pressable key={thought.id} style={styles.thoughtCard} onPress={() => setOpenThought(thought)}>
+                <Pressable key={thought.id} style={styles.thoughtCard} onPress={() => openThoughtDetail(thought.id)}>
                   <View style={styles.thoughtPhoto}>
                     <PhotoVisual image={thought.image} width="100%" height="100%" fit="cover" />
                     <LinearGradient
@@ -633,11 +637,11 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
       </ScrollView>
 
       {showThoughtsList && !openThought ? (
-        <ThoughtsListOverlay onClose={() => setShowThoughtsList(false)} onOpenThought={setOpenThought} />
+        <ThoughtsListOverlay onClose={() => setShowThoughtsList(false)} onOpenThought={(thought) => openThoughtDetail(thought.id)} />
       ) : null}
 
       {openThought ? (
-        <ThoughtDetailOverlay thought={openThought} onBack={() => setOpenThought(null)} />
+        <ThoughtDetailOverlay thought={openThought} onBack={closeThoughtDetail} />
       ) : null}
 
       {openSubmission ? (

@@ -1,6 +1,7 @@
 import { createChatCompletion, type ChatMessage } from './client';
 import { TOOL_DEFINITIONS } from './toolDefinitions';
-import { executeTool, type ToolResult } from './toolExecutor';
+import { executeTool } from './toolExecutor';
+import type { StoredToolEvent } from './types';
 
 export const SYSTEM_PROMPT = [
   "You are the AI Stylist inside Whering, a wardrobe and outfit-planning app.",
@@ -25,12 +26,7 @@ export function cleanAssistantText(text: string): string {
     .trim();
 }
 
-export type ToolEvent = {
-  call_id: string;
-  name: string;
-  arguments: unknown;
-  result: ToolResult;
-};
+export type ToolEvent = StoredToolEvent;
 
 export type AssistantTurnResult = {
   history: ChatMessage[];
@@ -46,7 +42,9 @@ export async function runAssistantTurn(options: {
   history: ChatMessage[];
   maxSteps?: number;
   signal?: AbortSignal;
+  onToolStart?: (name: string, args: unknown) => void;
   onToolEvent?: (event: ToolEvent) => void;
+  onStatus?: (status: string) => void;
 }): Promise<AssistantTurnResult> {
   const history = [...options.history];
   const toolEvents: ToolEvent[] = [];
@@ -72,6 +70,7 @@ export async function runAssistantTurn(options: {
       } catch {
         parsedArgs = {};
       }
+      options.onToolStart?.(toolCall.function.name, parsedArgs);
       const result = await executeTool(toolCall.function.name, parsedArgs);
       const event: ToolEvent = {
         call_id: toolCall.id,
@@ -88,6 +87,7 @@ export async function runAssistantTurn(options: {
         content: JSON.stringify(result),
       });
     }
+    options.onStatus?.('Writing the answer…');
     steps += 1;
   }
 

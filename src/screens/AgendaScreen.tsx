@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -99,15 +99,39 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
   const insets = useSafeAreaInsets();
   const appState = useAppState();
   const outfits = appState.outfits;
+  const looksRef = useRef<any>(null);
   const [selectedDay, setSelectedDay] = useState(15);
   const [lookFilter, setLookFilter] = useState('Lookbooks');
   const [lookFilterOpen, setLookFilterOpen] = useState(false);
   const [liked, setLiked] = useState(false);
   const [sheetOutfitId, setSheetOutfitId] = useState<string | null>(null);
+  const [focusedOutfitId, setFocusedOutfitId] = useState<string | null>(null);
   const [showSuggestion, setShowSuggestion] = useState(true);
   const selectedDate = `2026-12-${String(selectedDay).padStart(2, '0')}`;
   const plannedOutfitId = appState.plans.find((plan) => plan.date === selectedDate)?.outfitId;
   const sheetOutfit = outfits.find((outfit) => outfit.id === sheetOutfitId) ?? null;
+
+  useEffect(() => {
+    const focus = appState.navigation.agendaFocus;
+    if (!focus) return undefined;
+    const index = outfits.findIndex((outfit) => outfit.id === focus.outfitId);
+    if (index < 0) return undefined;
+    setFocusedOutfitId(focus.outfitId);
+    const scrollTimer = setTimeout(() => {
+      try {
+        looksRef.current?.scrollTo({ x: index * 316, animated: true });
+      } catch {
+        // list not mounted
+      }
+    }, 80);
+    const clearTimer = setTimeout(() => setFocusedOutfitId(null), 3000);
+    return () => {
+      clearTimeout(scrollTimer);
+      clearTimeout(clearTimer);
+    };
+    // Only react when the focus request changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appState.navigation.agendaFocus?.nonce]);
 
   return (
     <View style={styles.root}>
@@ -208,9 +232,9 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
         ) : null}
 
         {/* Look cards */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.looksRow}>
+        <ScrollView ref={looksRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.looksRow}>
           {outfits.map((outfit) => (
-            <View key={outfit.id} style={styles.lookCard}>
+            <View key={outfit.id} style={[styles.lookCard, focusedOutfitId === outfit.id && styles.lookCardHighlighted]}>
               <OutfitVisual image={outfit.cover} />
               <Text style={styles.lookName} numberOfLines={1}>{outfit.name}</Text>
               <View style={styles.lookActions}>
@@ -442,6 +466,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     padding: spacing.md,
     ...shadows.card,
+  },
+  lookCardHighlighted: {
+    borderWidth: 2,
+    borderColor: colors.primary,
+    padding: spacing.md - 2,
   },
   outfitVisual: {
     alignItems: 'center',

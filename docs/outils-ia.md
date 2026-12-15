@@ -36,6 +36,26 @@ Variables optionnelles dans `.env` : `AI_ENDPOINT`, `AI_MODEL` (défaut : `https
 
 **Divers** : `get_wardrobe_stats`, `get_credits`.
 
+## Résultats visuels (tiroir)
+
+Après une réponse qui déclenche des outils visuels, un tiroir « Stylist results » s'ouvre automatiquement
+en bas du chat (`src/screens/ai/AiResultsDrawer.tsx`). Les résultats sont dérivés des tool events stockés
+avec le message (`src/ai/resultCards.ts`) et présentés dans un carrousel horizontal de cartes :
+
+- tenue (collage des pièces, dates planifiées) : `View in agenda`, `Open day`, `Delete`
+- suggestion aléatoire : `Save outfit` (crée la tenue et remplace la carte par la tenue sauvegardée)
+- article de garde-robe : `View in wardrobe` (filtre + surlignage), `Favorite`, `Remove`
+- wishlist : `Open wishlist`, `Remove`
+- événement / selfie / planification : `Open day`, `Delete`
+- Thought : `Read article` (ouvre l'article dans Community)
+- posts community : `Open community`, `Like`, `Follow`, `Add to wardrobe` / `View in wardrobe`
+
+Les actions directes passent par les mêmes outils (`executeTool`) ou les actions du store, donc l'état
+de l'app reste cohérent. Les liens ciblés (`focusWardrobeItem`, `focusOutfitInAgenda`, `openThoughtDetail`)
+sont dans `src/store/appStore.ts`. La conversation (messages + tool events + historique API) est
+persistée dans le store et rechargée à l'ouverture du chat ; un bouton `View results · N` sous chaque
+réponse permet de rouvrir le tiroir.
+
 ## Crédits
 
 1 crédit est débité par requête utilisateur (quel que soit le nombre de tool calls internes).

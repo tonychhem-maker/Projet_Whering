@@ -1,23 +1,9 @@
 import Constants from 'expo-constants';
 
+import type { ChatMessage, ToolCall } from './types';
 import type { ToolDefinition } from './toolDefinitions';
 
-export type ToolCall = {
-  id: string;
-  type: 'function';
-  function: {
-    name: string;
-    arguments: string;
-  };
-};
-
-export type ChatMessage = {
-  role: 'system' | 'user' | 'assistant' | 'tool';
-  content: string | null;
-  tool_calls?: ToolCall[];
-  tool_call_id?: string;
-  name?: string;
-};
+export type { ChatMessage, ToolCall } from './types';
 
 export type AiConfig = {
   endpoint: string;

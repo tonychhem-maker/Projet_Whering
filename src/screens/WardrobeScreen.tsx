@@ -18,10 +18,12 @@ type Props = {
 function ItemCard({
   item,
   isFavorite,
+  highlighted = false,
   onToggleFavorite,
 }: {
   item: FakeItem;
   isFavorite: boolean;
+  highlighted?: boolean;
   onToggleFavorite: () => void;
 }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -38,7 +40,7 @@ function ItemCard({
   }, [isFavorite, scaleAnim]);
 
   return (
-    <View style={styles.itemCard}>
+    <View style={[styles.itemCard, highlighted && styles.itemCardHighlighted]}>
       <PhotoVisual image={item.image} width="100%" height="100%" fit="contain" style={styles.itemVisual} />
       {item.hidden ? (
         <View style={styles.hiddenBadge}>
@@ -64,12 +66,32 @@ function ItemCard({
 
 export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   const insets = useSafeAreaInsets();
-  const { items, outfits, selfies } = useAppState();
+  const { items, outfits, selfies, navigation } = useAppState();
   const [category, setCategory] = useState<string>('Tout');
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [hiddenOnly, setHiddenOnly] = useState(false);
   const [filtersOn, setFiltersOn] = useState(false);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const focus = navigation.wardrobeFocus;
+    if (!focus) return undefined;
+    setCategory('Tout');
+    setFavoritesOnly(false);
+    setHiddenOnly(false);
+    if (focus.query) {
+      setSearch(focus.query);
+    } else if (focus.itemId) {
+      const item = items.find((entry) => entry.id === focus.itemId);
+      setSearch(item?.name ?? '');
+    }
+    setHighlightId(focus.itemId ?? null);
+    const timer = setTimeout(() => setHighlightId(null), 2800);
+    return () => clearTimeout(timer);
+    // Only react when the focus request changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigation.wardrobeFocus?.nonce]);
 
   const stats = [
     { value: String(items.length), label: 'Articles' },
@@ -188,6 +210,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
               key={item.id}
               item={item}
               isFavorite={Boolean(item.favorite)}
+              highlighted={highlightId === item.id}
               onToggleFavorite={() => toggleWardrobeFavorite(item.id)}
             />
           ))}
@@ -359,6 +382,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     padding: 10,
     ...shadows.card,
+  },
+  itemCardHighlighted: {
+    borderWidth: 2,
+    borderColor: colors.primary,
+    padding: 8,
   },
   itemVisual: {
     width: '100%',
