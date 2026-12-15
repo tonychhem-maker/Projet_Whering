@@ -34,10 +34,10 @@
   --color-sparkle-lavender: #C4B5FD;
   --color-scrim: rgba(36, 36, 36, 0.45); /* sheet backdrop (estimated) */
 
-  /* Typography — font names are candidates to confirm (see design-system.md §3) */
-  --font-display: "Playfair Display", Georgia, serif;
-  --font-ui: "Poppins", Inter, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono-Regular", Menlo, monospace;
+  /* Typography — confirmed: Recoleta (display, local OTF licensed), Manrope (UI), Space Mono (mono accents) */
+  --font-display: "Recoleta", Georgia, serif;
+  --font-ui: "Manrope", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, Menlo, monospace;
 
   --text-display-lg: 36px;  --text-display-lg-lh: 1.15; /* serif screen title */
   --text-display-md: 30px;  --text-display-md-lh: 1.2;  /* serif greetings/hero */

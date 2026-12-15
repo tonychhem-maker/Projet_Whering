@@ -2,9 +2,11 @@
 
 Nouvelle fonctionnalité **« AI Stylist »** pour l'application Whering (dressing virtuel) :
 un styliste IA conversationnel (chat libre, planification de tenues, mode Vue live)
-accessible depuis l'onglet **Style**, avec un modèle à crédits (1 action = 1 crédit,
-essai gratuit de 5 crédits, achat unique de la feature puis recharges).
+accessible depuis l'onglet **Style** (l'onglet Moodboard est remplacé par cette entrée),
+avec un modèle à crédits (1 action = 1 crédit, essai gratuit de 5 crédits,
+achat unique de la feature = 20 crédits/mois inclus, puis recharges).
 Tous les textes de l'interface sont **en anglais**.
+Polices : **Recoleta** (titres display), **Manrope** (UI), **Space Mono** (accents).
 
 ## Documents
 
@@ -16,8 +18,9 @@ Tous les textes de l'interface sont **en anglais**.
 | [`design-system/tokens.json`](design-system/tokens.json) | Tokens réutilisables (couleurs, typo, espacements, rayons, ombres, tailles) |
 | [`design-system/tokens.css`](design-system/tokens.css) | Mêmes tokens en variables CSS |
 
-> Les screenshots de référence (`Screenshot/`) et l'export des maquettes (`maquette/`)
-> sont des captures personnelles : ils restent **en local** (dépôt public), voir `.gitignore`.
+> Les screenshots de référence (`Screenshot/`), l'export des maquettes (`maquette/`)
+> et les fichiers de polices sous licence (`font/`, Recoleta) restent **en local**
+> (dépôt public), voir `.gitignore`.
 
 ## État
 

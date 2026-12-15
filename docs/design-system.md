@@ -12,10 +12,13 @@
 1. Les fonctionnalités avancées (classement auto, essayage virtuel, valise, anti-doublons…)
    **n'ont pas d'écrans dédiés** : c'est un **chat IA**, elles correspondent à ce que l'IA
    sait faire en conversation.
-2. **Point d'entrée** : dans l'onglet **Style** de l'app actuelle, une section mène à la feature.
-3. **Crédits** : 1 action = **1 crédit** · essai gratuit = **5 crédits** · l'achat unique de la
-   feature donne **20 crédits/mois inclus** · recharges possibles pour les gros utilisateurs.
-   Les **deux** UI d'achat sont conservées (paywall d'activation + recharge).
+2. **Point d'entrée** : dans l'onglet **Style** de l'app actuelle, la section **Moodboard est
+   remplacée** par l'entrée vers le « Styliste IA » (les onglets Style deviennent
+   Habillez-moi / Toile / AI Stylist).
+3. **Crédits** *(modèle confirmé)* : 1 action = **1 crédit** · essai gratuit = **5 crédits** ·
+   l'achat unique de la feature débloque celle-ci et donne **20 crédits/mois inclus** ·
+   recharges possibles pour les gros utilisateurs. Les **deux** UI d'achat sont conservées
+   (paywall d'activation + recharge).
 4. **Vue live de référence** : la variante groupée avec les autres frames des maquettes
    (bulle IA noire + pilule de paramètres en haut à droite).
 5. **Tous les textes de l'interface en anglais** (microcopy corrigée, plus de FR/EN mélangé).
@@ -69,22 +72,25 @@ orange/cyan/rose/bleu = accents thématiques réservés (voir §1), jamais en co
 
 ## 3. Typographie
 
-> Les noms exacts des polices de l'app ne sont pas visibles dans les captures.
-> Familles ci-dessous = description fidèle de ce qui s'observe + candidats proches,
-> **à confirmer** (charte/police officielle) avant codage. Tailles en points (écran 402 pt).
+> **Polices confirmées** (décision produit) : **Recoleta** pour l'affichage (serif éditorial),
+> **Manrope** pour l'UI (sans), **Space Mono** pour les accents/sous-titres techniques.
+> Seuls les fichiers Recoleta sont fournis localement (`font/Recoleta/`, OTF, graisses
+> Thin→Black + variantes Alt) — dossier **non versionné** (police sous licence).
+> Manrope et Space Mono sont des Google Fonts : à importer au codage.
+> Tailles en points (écran 402 pt).
 
 | Token | Famille observée | Taille / interligne | Graisse | Usage observé |
 |---|---|---|---|---|
-| `font.display` | Serif éditorial élégant (type Didot/Playfair) — *candidat : Playfair Display* | 36 / 1.15 | Regular (jamais gras) | titre d'écran « Style » |
-| `font.display` | idem | 30 / 1.2 | Regular | salutation « Hé Tartar! », grands titres (« Tenues sélectionnées sans IA »), nom de profil (28) |
-| `font.ui` | Sans géométrique arrondie (type Poppins) — *candidat : Poppins/Inter* | 20 / 1.3 | Semibold | titres de section (« Tes looks » 18–20), titres d'états vides |
-| `font.ui` | idem | 17 / 1.35 | Medium | en-têtes de feuille, lignes de menu, boutons |
-| `font.ui` | idem | 16 / 1.45 | Regular/Medium | corps de texte, champs, cartes |
-| `font.ui` | idem | 14 / 1.4 | Regular | texte secondaire sur cartes |
-| `font.ui` | idem | 13 / 1.35 | Medium | légendes de catégories, sous-titres |
-| `font.ui` | idem, capitales, letter-spacing +12 % | 11–12 | Semibold | micro-labels (dates « 23 SEPTEMBER 2026 »), compteurs |
-| `font.mono` | Mono/machine à écrire | 14–16 | Regular | jours du calendrier, textes d'état vide (« Pas encore de selfie. » → « No selfie yet. ») |
-| `font.ui` | idem | 28–32 | Bold | chiffres statistiques (« 60 % », « 50 % ») |
+| `font.display` | **Recoleta** Regular/Medium (SemiBold en réserve) | 36 / 1.15 | Regular (jamais gras) | titre d'écran « Style » |
+| `font.display` | **Recoleta** Regular/Medium | 30 / 1.2 | Regular | salutation « Hé Tartar! », grands titres (« Tenues sélectionnées sans IA »), nom de profil (28) |
+| `font.ui` | **Manrope** | 20 / 1.3 | Semibold | titres de section (« Tes looks » 18–20), titres d'états vides |
+| `font.ui` | **Manrope** | 17 / 1.35 | Medium | en-têtes de feuille, lignes de menu, boutons |
+| `font.ui` | **Manrope** | 16 / 1.45 | Regular/Medium | corps de texte, champs, cartes |
+| `font.ui` | **Manrope** | 14 / 1.4 | Regular | texte secondaire sur cartes |
+| `font.ui` | **Manrope** | 13 / 1.35 | Medium | légendes de catégories, sous-titres |
+| `font.mono` | **Space Mono**, capitales, letter-spacing +12 % | 11–12 | Regular/Bold | micro-labels/sous-titres accents (dates « 23 SEPTEMBER 2026 »), compteurs |
+| `font.mono` | **Space Mono** | 14–16 | Regular | jours du calendrier, textes d'état vide (« Pas encore de selfie. » → « No selfie yet. ») |
+| `font.ui` | **Manrope** | 28–32 | Bold | chiffres statistiques (« 60 % », « 50 % ») |
 
 ## 4. Espacement, rayons, élévations
 
@@ -140,7 +146,8 @@ Base de tout le reste. Tous les libellés ci-dessous sont **en anglais** (décis
 16. **DonutChart** — piste `#DEDEDE`, arc orange, % central Bold encre, légende mono/gris dessous.
 17. **InfoBanner** — fond `info.bg`, rayon 16, padding 14, icône « i » (pastille noire texte blanc) + texte encre 15.
 18. **PromoCard** — fond encre rayon 18 padding 18, bouton lime, ✕ haut-droite ; variante tuile lavande + camembert (Unpacked).
-    **C'est ce patron qui servira à la carte d'entrée « AI Stylist » dans l'onglet Style** (décision n°2).
+    **C'est ce patron qui servira à la carte d'entrée « AI Stylist » dans l'onglet Style**,
+    à la place de l'onglet Moodboard (décision n°2).
 19. **EmptyState** — collage visuel centré, stickers étoiles, titre sans Semibold 20 centré,
     corps 15 encre atténué centré (2–3 lignes), aucun bouton sauf FAB éventuel.
 20. **CalendarDayCell** — blanc rayon 12, numéro mono 14 en haut, miniature en bas ;
@@ -171,8 +178,7 @@ micro/caméra/photos (avec bouton de réparation, absent de l'app actuelle sur l
 
 ## 8. Points ouverts (non bloquants pour le design system)
 
-- Noms exacts des polices de l'app (voir §3) — confirmer via la charte ou l'équipe app.
-- Interprétation des crédits (achat unique = feature + 20 crédits/mois ? durée/renouvellement ?) — à confirmer.
-- Emplacement exact de la carte « AI Stylist » dans l'onglet Style (haut de page ? entre Toile et Moodboard ?).
+- Recoleta standard vs **Alt** : les fichiers Alt sont fournis ; garder la standard par défaut
+  (conforme aux captures), réserver l'Alt aux accroches éditoriales ponctuelles si la charte le prévoit.
 - Mode sombre : inexistant dans les captures — hors périmètre v1 sauf demande explicite.
 - Animations/transitions : non observables sur captures statiques — à définir au codage (feuilles : slide-up 250–300 ms).
