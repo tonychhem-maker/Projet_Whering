@@ -114,6 +114,37 @@ function Waveform({ listening, light = false, compact = false }: { listening: bo
   );
 }
 
+function TranscriptionBubble({
+  role,
+  text,
+  exiting,
+  dimmed,
+}: {
+  role: 'user' | 'ai';
+  text: string;
+  exiting: boolean;
+  dimmed: boolean;
+}) {
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(anim, {
+      toValue: exiting ? 0 : dimmed ? 0.45 : 1,
+      duration: exiting ? 450 : 320,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [exiting, dimmed, anim]);
+  return (
+    <Animated.View
+      style={{ opacity: anim, alignSelf: role === 'user' ? 'flex-end' : 'flex-start' }}
+    >
+      <View style={role === 'user' ? styles.userBubble : styles.aiBubble}>
+        <Text style={role === 'user' ? styles.userBubbleText : styles.aiBubbleText}>{text}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
 function ThinkingText() {
   const opacity = useRef(new Animated.Value(0.45)).current;
   useEffect(() => {
@@ -210,13 +241,34 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   const [selectedPlanDay, setSelectedPlanDay] = useState(1);
   const [plannedDays, setPlannedDays] = useState<Set<number>>(() => new Set([1]));
   const [liveMuted, setLiveMuted] = useState(false);
-  const [liveRound, setLiveRound] = useState(0);
+  const [liveTranscripts, setLiveTranscripts] = useState<{ id: string; role: 'user' | 'ai'; text: string }[]>([]);
+  const [exitingId, setExitingId] = useState<string | null>(null);
+  const liveTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const player = useVideoPlayer(require('../../../assets/ai/sweater.mp4'), (p) => {
     p.loop = true;
     p.muted = true;
-    p.play();
+    p.pause();
   });
+
+  // Slow breathing pulse for the bottom lime glow (chat screens feel alive, not static).
+  const glowAnim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, { toValue: 1, duration: 2800, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(glowAnim, { toValue: 0, duration: 2800, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [glowAnim]);
+  const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] });
+  const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [8, -8] });
+
+  useEffect(() => () => {
+    liveTimers.current.forEach(clearTimeout);
+  }, []);
   const adviceCounter = useRef(0);
   const scrollRef = useRef<any>(null);
 
@@ -331,20 +383,58 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   const cycleAttach = () =>
     setAttachIndex((prev) => (prev === null ? 0 : prev < FAKE_ITEMS.length - 1 ? prev + 1 : null));
 
-  const toggleListening = () => {
-    if (listening) {
-      setListening(false);
-      if (tab === 'live') {
-        const round = liveRound % LIVE_USER_PROMPTS.length;
-        appendMessages([
-          { id: `${Date.now()}-lu`, role: 'user', text: LIVE_USER_PROMPTS[round] },
-          { id: `${Date.now()}-la`, role: 'ai', text: LIVE_AI_REPLIES[round] },
-        ]);
-        setLiveRound((r) => r + 1);
+  const clearLiveTimers = () => {
+    liveTimers.current.forEach(clearTimeout);
+    liveTimers.current = [];
+  };
+
+  const appendLiveTranscript = (role: 'user' | 'ai', text: string) => {
+    const entry = { id: `${Date.now()}-${Math.random()}`, role, text };
+    setLiveTranscripts((prev) => {
+      const next = [...prev, entry];
+      if (next.length > 3) {
+        const oldest = next[0];
+        setExitingId(oldest.id);
+        setTimeout(() => {
+          setLiveTranscripts((cur) => cur.filter((m) => m.id !== oldest.id));
+          setExitingId((cur) => (cur === oldest.id ? null : cur));
+        }, 480);
       }
-    } else {
-      setListening(true);
+      return next;
+    });
+  };
+
+  const startLiveConversation = () => {
+    player.replay();
+    const script: { role: 'user' | 'ai'; text: string }[] = [
+      { role: 'user', text: LIVE_USER_PROMPTS[0] },
+      { role: 'ai', text: LIVE_AI_REPLIES[0] },
+      { role: 'user', text: LIVE_USER_PROMPTS[1] },
+      { role: 'ai', text: LIVE_AI_REPLIES[1] },
+      { role: 'user', text: LIVE_USER_PROMPTS[2] },
+      { role: 'ai', text: LIVE_AI_REPLIES[2] },
+    ];
+    let delay = 350;
+    script.forEach((step) => {
+      const timer = setTimeout(() => appendLiveTranscript(step.role, step.text), delay);
+      liveTimers.current.push(timer);
+      delay += 1500;
+    });
+  };
+
+  const toggleListening = () => {
+    if (tab === 'live') {
+      if (listening) {
+        clearLiveTimers();
+        setListening(false);
+        player.pause();
+      } else {
+        setListening(true);
+        startLiveConversation();
+      }
+      return;
     }
+    setListening((v) => !v);
   };
 
   const planWeekday = WEEKDAYS[(4 + selectedPlanDay - 1) % 7];
@@ -505,26 +595,15 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       </View>
 
       <View style={styles.liveBubbles}>
-        <View style={styles.userRow}>
-          <View style={styles.userBubble}>
-            <Text style={styles.userBubbleText}>{LIVE_USER_PROMPTS[liveRound % LIVE_USER_PROMPTS.length]}</Text>
-          </View>
-        </View>
-        <View style={styles.aiRow}>
-          <View style={styles.aiBubble}>
-            <Text style={styles.aiBubbleText}>{LIVE_AI_REPLIES[liveRound % LIVE_AI_REPLIES.length]}</Text>
-          </View>
-        </View>
-        {messages
-          .filter((m) => m.role === 'user')
-          .slice(-2)
-          .map((m) => (
-            <View key={m.id} style={styles.userRow}>
-              <View style={styles.userBubble}>
-                <Text style={styles.userBubbleText}>{m.text}</Text>
-              </View>
-            </View>
-          ))}
+        {liveTranscripts.map((m, index) => (
+          <TranscriptionBubble
+            key={m.id}
+            role={m.role}
+            text={m.text}
+            exiting={m.id === exitingId}
+            dimmed={index === liveTranscripts.length - 3}
+          />
+        ))}
       </View>
     </View>
   );
@@ -547,7 +626,14 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       <SlidingTabs
         tabs={TABS}
         activeKey={tab}
-        onChange={(key) => setTab(key as TabKey)}
+        onChange={(key) => {
+          if (key !== 'live' && listening) {
+            clearLiveTimers();
+            setListening(false);
+            player.pause();
+          }
+          setTab(key as TabKey);
+        }}
         labelStyle={styles.tabLabel}
         activeLabelStyle={styles.tabLabelActive}
         containerStyle={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
@@ -558,11 +644,15 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       </View>
 
       {/* Lime glow behind the composer (mockup bottom gradient) */}
-      <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.22)']}
-        style={styles.bottomGlow}
+      <Animated.View
+        style={[styles.bottomGlow, { opacity: glowOpacity, transform: [{ translateY: glowTranslateY }] }]}
         pointerEvents="none"
-      />
+      >
+        <LinearGradient
+          colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.35)']}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
 
       {/* Composer */}
       <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>

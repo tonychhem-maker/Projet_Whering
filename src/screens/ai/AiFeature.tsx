@@ -262,29 +262,31 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   collage: {
-    height: 308,
-    marginTop: spacing.sm,
+    flex: 1,
     position: 'relative',
+    marginTop: spacing.sm,
+    width: '100%',
   },
   collageItem: {
     position: 'absolute',
   },
   collageCenter: {
-    height: 308,
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.sm,
+    width: '100%',
   },
   collagePhotoLeft: {
     position: 'absolute',
     left: '3%',
-    top: 8,
+    top: '2%',
     borderRadius: 18,
   },
   collagePhotoRight: {
     position: 'absolute',
     right: '2%',
-    top: 92,
+    top: '34%',
     borderRadius: 16,
   },
   onboardingTitle: {
