@@ -212,7 +212,7 @@ function Shell() {
         </View>
       ) : null}
       {overlay === 'ai' ? (
-        <View style={styles.overlayFill}>
+        <View style={[styles.overlayFill, Platform.OS === 'web' && styles.aiWebBottom]}>
           <ScreenTransition transitionKey="ai">
             <AiFeature onClose={() => setOverlay(null)} />
           </ScreenTransition>
@@ -270,6 +270,10 @@ const styles = StyleSheet.create({
   overlayFill: {
     ...StyleSheet.absoluteFill,
     zIndex: 20,
+  },
+  // Fill the preview frame's reserved home-indicator area for the AI screens.
+  aiWebBottom: {
+    bottom: -16,
   },
   scrim: {
     ...StyleSheet.absoluteFill,

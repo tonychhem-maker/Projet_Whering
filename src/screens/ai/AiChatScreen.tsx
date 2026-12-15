@@ -643,16 +643,18 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
         {tab === 'free' ? freeChatContent : tab === 'plan' ? planContent : liveContent}
       </View>
 
-      {/* Lime glow behind the composer (mockup bottom gradient) */}
-      <Animated.View
-        style={[styles.bottomGlow, { opacity: glowOpacity, transform: [{ translateY: glowTranslateY }] }]}
-        pointerEvents="none"
-      >
-        <LinearGradient
-          colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.4)']}
-          style={StyleSheet.absoluteFill}
-        />
-      </Animated.View>
+      {/* The live video remains untinted; only chat and planning have a glow. */}
+      {tab !== 'live' ? (
+        <Animated.View
+          style={[styles.bottomGlow, { opacity: glowOpacity, transform: [{ translateY: glowTranslateY }] }]}
+          pointerEvents="none"
+        >
+          <LinearGradient
+            colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.4)']}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
+      ) : null}
 
       {/* Composer */}
       <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
@@ -1011,8 +1013,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
-    height: 150,
+    // Overscan prevents a gap below the gradient during its vertical motion.
+    bottom: -20,
+    height: 170,
     zIndex: 0,
   },
   attachChip: {
