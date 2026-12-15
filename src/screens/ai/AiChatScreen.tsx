@@ -150,7 +150,13 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
 
   const appendMessages = (newMessages: Message[]) => {
     setMessages((prev) => [...prev, ...newMessages]);
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+    setTimeout(() => {
+      try {
+        scrollRef.current?.scrollToEnd({ animated: true });
+      } catch {
+        // ScrollView unmounted (tab switch) — nothing to scroll.
+      }
+    }, 120);
   };
 
   const buildResponses = (text: string, attach: FakeItem | null): Message[] => {
