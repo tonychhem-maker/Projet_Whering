@@ -91,8 +91,8 @@ function Waveform({ listening, light = false, compact = false }: { listening: bo
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 1.14, duration: 260, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0.9, duration: 260, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1.14, duration: 260, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(pulse, { toValue: 0.9, duration: 260, useNativeDriver: Platform.OS !== 'web' }),
       ]),
     );
     loop.start();
@@ -119,8 +119,8 @@ function ThinkingText() {
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(opacity, { toValue: 1, duration: 650, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.45, duration: 650, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(opacity, { toValue: 0.45, duration: 650, useNativeDriver: Platform.OS !== 'web' }),
       ]),
     );
     loop.start();

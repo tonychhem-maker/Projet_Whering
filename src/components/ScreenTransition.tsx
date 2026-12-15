@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, Easing, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, type StyleProp, type ViewStyle } from 'react-native';
 
 type ScreenTransitionProps = {
   transitionKey: string;
@@ -22,7 +22,7 @@ export function ScreenTransition({ transitionKey, children, style, fromScale = 0
       damping: 15,
       stiffness: 170,
       mass: 0.9,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     });
     spring.start();
     return () => spring.stop();
@@ -56,7 +56,7 @@ export function AnimatedMount({ children, style, pointerEvents, translateFrom = 
       toValue: 1,
       duration: 300,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     });
     animation.start();
     return () => animation.stop();

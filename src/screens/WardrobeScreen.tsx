@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
@@ -37,7 +37,7 @@ function ItemCard({
       toValue: 1,
       damping: 11,
       stiffness: 280,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     });
     spring.start();
     return () => spring.stop();
