@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import {
   KeyboardAvoidingView,
   Image,
@@ -50,12 +51,6 @@ const PLAN_GRID: (number | null)[] = [
   19, 20, 21, 22, 23, 24, 25,
   26, 27, 28, 29, 30, 31, null,
   1, 2, 3, 4, 5, 6, 7,
-];
-
-const LIVE_ITEMS = [
-  { icon: 'tshirt-crew' as const, bg: '#D9C7B2', label: 'Beige knit sweater' },
-  { icon: 'hanger' as const, bg: '#E4EAF2', label: 'Black dress' },
-  { icon: 'shoe-sneaker' as const, bg: '#F6E8EE', label: 'White sneakers' },
 ];
 
 const LIVE_USER_PROMPTS = [
@@ -139,9 +134,14 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   const [pending, setPending] = useState<{ text: string; attach: FakeItem | null } | null>(null);
   const [selectedPlanDay, setSelectedPlanDay] = useState(1);
   const [plannedDays, setPlannedDays] = useState<Set<number>>(() => new Set([1]));
-  const [liveItemIndex, setLiveItemIndex] = useState(0);
   const [liveMuted, setLiveMuted] = useState(false);
   const [liveRound, setLiveRound] = useState(0);
+
+  const player = useVideoPlayer(require('../../../assets/ai/sweater.mp4'), (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
   const adviceCounter = useRef(0);
   const scrollRef = useRef<any>(null);
 
@@ -332,8 +332,8 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
           <View style={styles.emptyCollage}>
             <Image
               source={require('../../../assets/ai/collage-spiral.png')}
-              style={{ width: 264, height: 264, borderRadius: 20 }}
-              resizeMode="cover"
+              style={{ width: 240, height: 265 }}
+              resizeMode="contain"
             />
           </View>
           <Text style={styles.emptyTitle}>Discover your AI stylist</Text>
@@ -399,21 +399,24 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   const liveContent = (
     <View style={styles.liveArea}>
       <View style={styles.livePhoto}>
-        <FakeVisual
-          bg={LIVE_ITEMS[liveItemIndex].bg}
-          icon={LIVE_ITEMS[liveItemIndex].icon}
-          size={260}
-          iconSize={148}
-          style={{ transform: [{ rotate: '-3deg' }] }}
+        <Image
+          source={require('../../../assets/ai/sweater.png')}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
         />
-        <Text style={styles.liveItemLabel}>{LIVE_ITEMS[liveItemIndex].label}</Text>
+        <VideoView
+          player={player}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          nativeControls={false}
+        />
       </View>
 
       <View style={styles.liveControls}>
         <Ionicons name="chevron-forward" size={20} color={colors.surface} />
         <Pressable
-          accessibilityLabel="Changer de caméra"
-          onPress={() => setLiveItemIndex((i) => (i + 1) % LIVE_ITEMS.length)}
+          accessibilityLabel="Rejouer la vidéo"
+          onPress={() => player.replay()}
         >
           <Ionicons name="camera-reverse-outline" size={21} color={colors.surface} />
         </Pressable>
@@ -541,7 +544,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
             )}
           </>
         ) : (
-          <VoiceBar listening={listening} onToggle={toggleListening} onCamera={() => setLiveItemIndex((i) => (i + 1) % LIVE_ITEMS.length)} />
+          <VoiceBar listening={listening} onToggle={toggleListening} onCamera={() => player.replay()} />
         )}
       </View>
 

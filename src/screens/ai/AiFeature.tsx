@@ -62,8 +62,8 @@ function OnboardingScreen({
         <View style={styles.collageCenter}>
           <Image
             source={require('../../../assets/ai/collage-spiral.png')}
-            style={{ width: 300, height: 300, borderRadius: 24 }}
-            resizeMode="cover"
+            style={{ width: 260, height: 287 }}
+            resizeMode="contain"
           />
         </View>
       ) : (
