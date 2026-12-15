@@ -495,10 +495,6 @@ export default function AiResultsDrawer({ message, cards, onClose }: Props) {
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>Stylist results</Text>
-            <Text style={styles.headerSub}>
-              {cards.length} {cards.length === 1 ? 'result' : 'results'}
-              {cards.length > 1 ? ' · swipe' : ''}
-            </Text>
           </View>
           <Pressable accessibilityLabel="Fermer les résultats" style={styles.closeButton} onPress={() => close(onClose)}>
             <Ionicons name="close" size={22} color={colors.ink} />
@@ -555,12 +551,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.uiBold,
     fontSize: 19,
     color: colors.ink,
-  },
-  headerSub: {
-    fontFamily: fontFamily.monoRegular,
-    fontSize: fontSize.micro,
-    color: colors.textSecondary,
-    marginTop: 2,
   },
   closeButton: {
     width: 36,

@@ -149,7 +149,6 @@ function AiEntryTab({ onOpen }: { onOpen: () => void }) {
           <Text style={styles.aiEntryButtonLabel}>Discover</Text>
         </Pressable>
       </View>
-      <Text style={styles.aiEntryCaption}>CHAT · PLAN · LIVE VIEW</Text>
     </View>
   );
 }
@@ -429,13 +428,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.uiSemiBold,
     fontSize: fontSize.body,
     color: colors.ink,
-  },
-  aiEntryCaption: {
-    fontFamily: fontFamily.monoRegular,
-    fontSize: fontSize.micro,
-    letterSpacing: 1.4,
-    color: colors.textSecondary,
-    marginTop: spacing.lg,
   },
   moodContent: {
     paddingHorizontal: spacing.screenPadding,

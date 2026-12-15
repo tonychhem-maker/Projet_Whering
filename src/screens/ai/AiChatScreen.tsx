@@ -336,10 +336,6 @@ export default function AiChatScreen({ onClose }: Props) {
       .map((plan) => Number(plan.date.slice(8, 10))),
   );
   const selectedPlanDate = `2026-12-${String(selectedPlanDay).padStart(2, '0')}`;
-  const selectedPlan = appState.plans.find((plan) => plan.date === selectedPlanDate);
-  const selectedPlanOutfit = selectedPlan
-    ? appState.outfits.find((outfit) => outfit.id === selectedPlan.outfitId)
-    : undefined;
 
   const player = useVideoPlayer(require('../../../assets/ai/sweater.mp4'), (p) => {
     p.loop = true;
@@ -678,26 +674,9 @@ export default function AiChatScreen({ onClose }: Props) {
               I've added the outfit created for {planWeekday} the {selectedPlanDay}
             </Text>
           </View>
-          <View style={styles.outfitThumbCard}>
-            {selectedPlanOutfit ? (
-              <PhotoVisual
-                image={selectedPlanOutfit.cover}
-                width={84}
-                height={112}
-                fit="cover"
-                style={{ borderRadius: radius.field }}
-              />
-            ) : (
-              <>
-                <PhotoVisual image="wardrobe-grey-hoodie" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
-                <PhotoVisual image="wardrobe-black-jeans" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
-                <PhotoVisual image="wardrobe-cream-sneakers" width={46} height={46} fit="contain" style={{ borderRadius: radius.field }} />
-              </>
-            )}
-          </View>
         </View>
       ) : (
-        <Text style={styles.planHint}>Tap a day, then ask me to create an outfit for it below.</Text>
+        <Text style={styles.planHint}>Ask in Free Chat to plan an outfit, then tap its day here.</Text>
       )}
       {thinking ? <ThinkingText label={thinkingStep} /> : null}
     </ScrollView>
@@ -794,9 +773,10 @@ export default function AiChatScreen({ onClose }: Props) {
         </Animated.View>
       ) : null}
 
-      {/* Composer */}
-      <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
-        {tab !== 'live' ? (
+      {/* Composer (not shown on the Plan tab) */}
+      {tab !== 'plan' ? (
+        <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
+          {tab !== 'live' ? (
           <>
             {attachment ? (
               <View style={styles.attachChip}>
@@ -852,7 +832,8 @@ export default function AiChatScreen({ onClose }: Props) {
         ) : (
           <VoiceBar listening={listening} onToggle={toggleListening} onCamera={() => player.replay()} />
         )}
-      </View>
+        </View>
+      ) : null}
 
       {/* Credits menu */}
       {menuOpen ? (
@@ -1078,16 +1059,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.sm,
   },
-  outfitThumbCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.xs,
-    alignItems: 'center',
-    gap: 4,
-    ...shadows.card,
-  },
   thinking: {
     fontFamily: fontFamily.monoRegular,
     fontSize: fontSize.bodySm,
@@ -1146,9 +1117,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   planBubbleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: spacing.sm,
     marginTop: spacing.xl,
   },
   planHint: {
