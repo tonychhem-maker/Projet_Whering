@@ -483,7 +483,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
 
       {/* Lime glow behind the composer (mockup bottom gradient) */}
       <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.35)']}
+        colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.22)']}
         style={styles.bottomGlow}
         pointerEvents="none"
       />
