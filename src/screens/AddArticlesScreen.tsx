@@ -16,10 +16,12 @@ type TabKey = 'gallery' | 'database' | 'web';
 
 const BASICS_CATEGORIES = ['Hauts', 'Bas', 'Chaussures', 'Vêtements', 'Robes', 'Accessoires'];
 
-function BasicsGrid({ query, expanded }: { query: string; expanded: boolean }) {
+function BasicsGrid({ query, expanded, category }: { query: string; expanded: boolean; category: string }) {
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const q = query.trim().toLowerCase();
-  const source = expanded ? FAKE_ITEMS : FAKE_ITEMS.slice(0, 4);
+  const byCategory =
+    category === 'Vêtements' ? FAKE_ITEMS : FAKE_ITEMS.filter((i) => i.category === category);
+  const source = expanded ? byCategory : byCategory.slice(0, 4);
   const items = q ? FAKE_ITEMS.filter((i) => i.name.toLowerCase().includes(q)) : source;
 
   const toggle = (id: string) =>
@@ -81,7 +83,7 @@ function DatabaseTab() {
             );
           })}
         </ScrollView>
-        <BasicsGrid query={query} expanded={expanded} />
+        <BasicsGrid query={query} expanded={expanded} category={category} />
         <Pressable style={styles.fullListButton} onPress={() => setExpanded((v) => !v)}>
           <Text style={styles.fullListLabel}>{expanded ? 'Réduire la liste' : 'Voir la liste complète'}</Text>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-forward'} size={17} color={colors.ink} />
@@ -282,7 +284,7 @@ const styles = StyleSheet.create({
   },
   tabLabel: {
     fontFamily: fontFamily.uiRegular,
-    fontSize: 15,
+    fontSize: 13,
     color: colors.ink,
     marginTop: spacing.xs,
   },
@@ -494,7 +496,7 @@ const styles = StyleSheet.create({
   webBody: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 72,
+    paddingTop: 44,
     paddingHorizontal: spacing.screenPadding,
   },
   googleLogo: {
@@ -528,7 +530,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgAlt,
     borderRadius: radius.card,
     padding: spacing.md,
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   capturedTitle: {
     flex: 1,
