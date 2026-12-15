@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     color: colors.ink,
-    maxWidth: '72%',
+    maxWidth: '60%',
     marginTop: spacing.sm,
   },
   promoButton: {
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   shareCardCell: {
-    width: '12.5%',
+    width: '13%',
     height: 34,
     backgroundColor: colors.surface,
     borderRadius: 6,

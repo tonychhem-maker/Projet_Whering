@@ -84,7 +84,7 @@ export default function EventFormScreen({ onClose }: Props) {
           </View>
           <View style={styles.divider} />
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Commence</Text>
+            <Text style={styles.dateRowLabel}>Commence</Text>
             <View style={styles.chipFieldWide}>
               <Text style={styles.chipFieldText}>10 déc. 2026</Text>
             </View>
@@ -93,7 +93,7 @@ export default function EventFormScreen({ onClose }: Props) {
             </View>
           </View>
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Fins</Text>
+            <Text style={styles.dateRowLabel}>Fins</Text>
             <View style={styles.chipFieldWide}>
               <Text style={styles.chipFieldText}>10 déc. 2026</Text>
             </View>
@@ -189,6 +189,12 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     flex: 1,
+    fontFamily: fontFamily.uiMedium,
+    fontSize: fontSize.body,
+    color: colors.ink,
+  },
+  dateRowLabel: {
+    width: 92,
     fontFamily: fontFamily.uiMedium,
     fontSize: fontSize.body,
     color: colors.ink,
