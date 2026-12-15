@@ -8,6 +8,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import BottomNav, { type TabKey } from './src/components/BottomNav';
 import WebPhoneFrame from './src/components/WebPhoneFrame';
+import AddArticlesScreen from './src/screens/AddArticlesScreen';
 import AgendaScreen from './src/screens/AgendaScreen';
 import CalendarScreen from './src/screens/CalendarScreen';
 import CommunityScreen, { type ActionSheetVariant } from './src/screens/CommunityScreen';
@@ -31,7 +32,7 @@ const SHEETS: Record<ActionSheetVariant, { title: string; options: string[]; pla
   read: { title: 'Lire', options: ['À définir'], placeholder: true },
 };
 
-type Overlay = 'wishlist' | 'stats' | 'calendar' | 'toile' | 'event' | 'lookbook' | null;
+type Overlay = 'wishlist' | 'stats' | 'calendar' | 'toile' | 'event' | 'lookbook' | 'addArticles' | null;
 type StyleTabKey = 'dress' | 'canvas' | 'moodboard';
 
 function ActionSheet({
@@ -114,7 +115,7 @@ function Shell() {
       else if (option === 'Selfie tenue') openCalendar(15);
       else if (option === 'Événement') setOverlay('event');
     } else if (variant === 'download') {
-      if (option === 'Articles') setActiveTab('wardrobe');
+      if (option === 'Articles') setOverlay('addArticles');
       else if (option === 'Selfie tenue') openCalendar(15);
       else if (option === 'Article de wishlist') setOverlay('wishlist');
       else if (option === 'Image du moodboard') openStyleTab('moodboard');
@@ -186,6 +187,11 @@ function Shell() {
         </View>
       ) : null}
       {overlay === 'event' ? <EventFormScreen onClose={() => setOverlay(null)} /> : null}
+      {overlay === 'addArticles' ? (
+        <View style={styles.overlayFill}>
+          <AddArticlesScreen onClose={() => setOverlay(null)} />
+        </View>
+      ) : null}
     </View>
   );
 }

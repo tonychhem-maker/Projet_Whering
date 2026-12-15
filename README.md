@@ -37,7 +37,7 @@ Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
   - [x] P2 — Communauté approfondie (feeds Outfits/Items/Style Submissions/Outfit Selfies/Moodboard Images, détail de soumission, Thoughts liste + article)
   - [x] P3 — Calendrier (Mois/Aperçu, widget, feuilles jour, partage) + formulaire événement ; feuille « Look programmé ! » déjà en place depuis P1
   - [x] P4 — Création : feuilles Créer/Planifier/Télécharger du « + » et des actions Communauté (Réviser/Lire en placeholders « À définir »), éditeur Toile de tenue plein écran, création de lookbook (inventée, aucune capture)
-  - [ ] P5 — Ajout d'articles & stats complètes
+  - [x] P5 — Ajout d'articles (Galerie refusée / Base de données basiques / Web Capturer) + Statistiques complètes (Aperçu/Déballé)
 - [ ] Feature AI Stylist (entrée Style à la place de Moodboard, onboarding → Chat libre → Planifier → Vue live → crédits)
 
 ## Lancer le squelette
