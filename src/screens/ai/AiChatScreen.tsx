@@ -73,8 +73,14 @@ const ADVICE_TIPS = [
   'For a polished look, repeat one color at least twice: shoes and bag in the same tone instantly ties an outfit together.',
 ];
 
-function Waveform({ listening, light = false }: { listening: boolean; light?: boolean }) {
-  const heights = listening ? [10, 20, 30, 16, 26, 12, 20] : [7, 12, 16, 9, 14, 8, 12];
+function Waveform({ listening, light = false, compact = false }: { listening: boolean; light?: boolean; compact?: boolean }) {
+  const heights = compact
+    ? listening
+      ? [8, 16, 22, 12]
+      : [6, 11, 15, 8]
+    : listening
+      ? [10, 20, 30, 16, 26, 12, 20]
+      : [7, 12, 16, 9, 14, 8, 12];
   return (
     <View style={styles.waveform}>
       {heights.map((h, i) => (
@@ -510,7 +516,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
                       style={styles.voiceCircle}
                       onPress={() => setVoiceMode(true)}
                     >
-                      <Waveform listening={false} light />
+                      <Waveform listening={false} light compact />
                     </Pressable>
                   </>
                 )}
@@ -864,9 +870,9 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   voiceCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',

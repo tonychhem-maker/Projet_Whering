@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   collage: {
-    height: 340,
+    height: 308,
     marginTop: spacing.sm,
     position: 'relative',
   },
