@@ -1,0 +1,85 @@
+/*
+ * Whering design tokens v1 — derived from the current app screenshots only
+ * (not from the AI Stylist mockups). Blueprints: docs/design-system.md + tokens.json.
+ * Keep the three files in sync.
+ */
+:root {
+  /* Colors (measured in app screenshots unless noted) */
+  --color-primary: #C7FF00;          /* lime — primary CTA, selection, active day */
+  --color-primary-pressed: #B5E800;  /* derived pressed shade (to validate) */
+  --color-ink: #242424;              /* main text, central +, selected chip */
+  --color-ink-soft: #37363B;         /* dark menu sheet rows */
+  --color-lavender-light: #E6D7FF;   /* light headers */
+  --color-lavender-mid: #D3C7F2;     /* secondary lavender backgrounds */
+  --color-lavender-strong: #CEB4FE;  /* wardrobe/profile header */
+  --color-lavender-text: #A693DB;    /* dark-sheet title on ink (approx.) */
+  --color-bg: #F6F6F6;               /* screen background */
+  --color-bg-alt: #F5F5F5;           /* field / recessed backgrounds */
+  --color-surface: #FFFFFF;          /* cards, fields, sheets, tab bar */
+  --color-surface-alt: #F1F1F1;      /* icon circles, neutral chips (estimated) */
+  --color-accent-orange: #FF7415;    /* statistics only */
+  --color-accent-orange-soft: #FF7D37; /* donut arc */
+  --color-accent-cyan: #01C3FF;      /* add-to-wardrobe, avatar ring */
+  --color-accent-pink: #E177C9;      /* form "Add" text action */
+  --color-info-bg: #B3E7FF;          /* info banner */
+  --color-text-secondary: #8A8A8E;   /* placeholder, inactive (estimated) */
+  --color-text-disabled: #B9B9BD;    /* disabled text (estimated) */
+  --color-border: #E8E8E8;           /* separators (estimated) */
+  --color-disabled-bg: #ECECEC;      /* disabled button (estimated) */
+  --color-heart-inactive: #DCDCDC;   /* inactive favorite heart (estimated) */
+  --color-chart-track: #DEDEDE;      /* donut track (estimated); slider track: #E3E3E3 */
+  --color-sparkle-cyan: #38BDF8;     /* decorative stickers, empty states only (estimated) */
+  --color-sparkle-orange: #FF8A3D;
+  --color-sparkle-pink: #F05CA8;
+  --color-sparkle-lavender: #C4B5FD;
+  --color-scrim: rgba(36, 36, 36, 0.45); /* sheet backdrop (estimated) */
+
+  /* Typography — font names are candidates to confirm (see design-system.md §3) */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-ui: "Poppins", Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono-Regular", Menlo, monospace;
+
+  --text-display-lg: 36px;  --text-display-lg-lh: 1.15; /* serif screen title */
+  --text-display-md: 30px;  --text-display-md-lh: 1.2;  /* serif greetings/hero */
+  --text-display-sm: 28px;  --text-display-sm-lh: 1.25; /* serif profile name */
+  --text-heading: 20px;     --text-heading-lh: 1.3;     /* sans semibold sections */
+  --text-sheet-title: 17px; --text-sheet-title-lh: 1.35;
+  --text-body: 16px;        --text-body-lh: 1.45;
+  --text-body-sm: 14px;     --text-body-sm-lh: 1.4;
+  --text-caption: 13px;     --text-caption-lh: 1.35;
+  --text-micro: 12px;       --text-micro-lh: 1.3;       /* uppercase, letter-spacing .12em */
+  --text-mono: 14px;        --text-mono-lh: 1.4;
+  --text-stat: 30px;        --text-stat-lh: 1.1;        /* sans bold figures */
+
+  /* Spacing (base 4) */
+  --space-xxs: 4px;  --space-xs: 8px;   --space-sm: 12px; --space-md: 16px;
+  --space-lg: 20px;  --space-xl: 24px;  --space-xxl: 32px;
+  --screen-padding: 20px;
+  --card-padding: 16px;
+  --grid-gutter: 12px;
+
+  /* Radii */
+  --radius-field: 12px;
+  --radius-button: 12px;
+  --radius-card: 18px;
+  --radius-card-lg: 24px;
+  --radius-sheet-top: 24px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  /* Shadows */
+  --shadow-card: 0 2px 10px rgba(36, 36, 36, 0.05);
+  --shadow-sheet: 0 -6px 24px rgba(36, 36, 36, 0.12);
+  --shadow-fab-halo: 0 0 0 10px rgba(36, 36, 36, 0.08);
+
+  /* Sizes */
+  --size-icon-button-circle: 48px;
+  --size-icon-button-square: 56px;
+  --size-central-button: 64px;
+  --size-category-circle: 64px;
+  --size-toggle-width: 56px;
+  --size-toggle-height: 32px;
+  --size-button-height: 50px;
+  --size-chip-height: 38px;
+  --size-min-touch-target: 44px;
+}

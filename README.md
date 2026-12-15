@@ -1,7 +1,28 @@
 # Projet_Whering
 
-Projet en cours de développement.
+Nouvelle fonctionnalité **« AI Stylist »** pour l'application Whering (dressing virtuel) :
+un styliste IA conversationnel (chat libre, planification de tenues, mode Vue live)
+accessible depuis l'onglet **Style**, avec un modèle à crédits (1 action = 1 crédit,
+essai gratuit de 5 crédits, achat unique de la feature puis recharges).
+Tous les textes de l'interface sont **en anglais**.
 
-## Démarrage
+## Documents
 
-À compléter au démarrage du projet.
+| Document | Contenu |
+|---|---|
+| [`docs/analyse-app-actuelle.md`](docs/analyse-app-actuelle.md) | Analyse de l'app actuelle (parcours, écrans, design observé) à partir de 29 screenshots |
+| [`docs/maquettes-figma-analyse.md`](docs/maquettes-figma-analyse.md) | Analyse des maquettes Figma « Styliste IA » et couverture du brief |
+| [`docs/design-system.md`](docs/design-system.md) | **Design system v1** — dérivé de l'app actuelle uniquement (couleurs mesurées, typo, composants) |
+| [`design-system/tokens.json`](design-system/tokens.json) | Tokens réutilisables (couleurs, typo, espacements, rayons, ombres, tailles) |
+| [`design-system/tokens.css`](design-system/tokens.css) | Mêmes tokens en variables CSS |
+
+> Les screenshots de référence (`Screenshot/`) et l'export des maquettes (`maquette/`)
+> sont des captures personnelles : ils restent **en local** (dépôt public), voir `.gitignore`.
+
+## État
+
+- [x] Dépôt GitHub créé (public)
+- [x] Analyse de l'app actuelle
+- [x] Analyse des maquettes Figma
+- [x] Design system v1
+- [ ] Codage de la feature (point d'entrée dans Style, écrans Styliste IA, crédits)
