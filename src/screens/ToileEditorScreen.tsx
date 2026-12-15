@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PhotoVisual from '../components/PhotoVisual';
 import { AnimatedMount } from '../components/ScreenTransition';
-import { FAKE_ITEMS, type FakeItem } from '../data/fakeData';
+import { createOutfit, useAppState, type WardrobeItem } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
 
 type PlacedItem = {
   uid: string;
-  item: FakeItem;
+  item: WardrobeItem;
   rotate: string;
 };
 
@@ -23,13 +23,14 @@ const ROTATIONS = ['-4deg', '3deg', '-2deg', '5deg', '-6deg', '2deg'];
 
 export default function ToileEditorScreen({ onClose }: Props) {
   const insets = useSafeAreaInsets();
+  const { items } = useAppState();
   const [placed, setPlaced] = useState<PlacedItem[]>([]);
   const [redoStack, setRedoStack] = useState<PlacedItem[]>([]);
   const [selectedUid, setSelectedUid] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const addItem = (item: FakeItem) => {
+  const addItem = (item: WardrobeItem) => {
     const entry: PlacedItem = {
       uid: `${item.id}-${Date.now()}-${placed.length}`,
       item,
@@ -65,6 +66,12 @@ export default function ToileEditorScreen({ onClose }: Props) {
 
   const save = () => {
     if (placed.length === 0) return;
+    const itemIds = Array.from(new Set(placed.map((entry) => entry.item.id)));
+    createOutfit({
+      name: `Tenue toile ${itemIds.length}`,
+      itemIds,
+      cover: placed[0].item.image,
+    });
     setSaved(true);
     setTimeout(() => setSaved(false), 1600);
   };
@@ -128,7 +135,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
         {drawerOpen ? (
           <AnimatedMount style={styles.drawer} translateFrom={10}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.drawerRow}>
-              {FAKE_ITEMS.map((item) => (
+              {items.map((item) => (
                 <Pressable key={item.id} style={styles.drawerTile} onPress={() => addItem(item)}>
                   <PhotoVisual image={item.image} width={76} height={76} fit="contain" style={{ borderRadius: radius.field }} />
                   <Text style={styles.drawerTileLabel} numberOfLines={1}>{item.name}</Text>

@@ -20,3 +20,8 @@ expo-env.d.ts
 
 # Originaux deposes dans assets/images/ (copies integrees dans assets/ai/)
 assets/images/
+
+# Secrets locaux (cle API) - ne jamais pousser
+.env
+.env.*
+

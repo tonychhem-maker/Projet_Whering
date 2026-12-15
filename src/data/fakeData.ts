@@ -12,6 +12,8 @@ export type FakeItem = {
   image: AppImageKey;
   hidden?: boolean;
   favorite?: boolean;
+  /** Set when the item was imported from a community post. */
+  source?: string;
 };
 
 export const CATEGORIES = ['Tout', 'Accessoires', 'Sacs', 'Bas', 'Chaussures', 'Hauts', 'Robes'] as const;
@@ -80,6 +82,13 @@ export const THOUGHTS: Thought[] = [
     author: 'Zoey Marchand',
     image: 'style-moodboard-collage',
   },
+];
+
+export const THOUGHT_ARTICLE_BODY = [
+  'Entre les taxis noirs de Soho et les escaliers de Somerset House, la London Fashion Week a encore une fois transformé la rue en podium. Notre photographe Cameron Hendry a passé quatre jours à traquer les silhouettes qui ont vraiment fait tourner les têtes.',
+  'Côté tendances, trois mouvements se détachent : les superpositions de matières (dentelle sur denim, maille sur cuir), les jupes courtes portées avec des chaussettes montantes imprimées, et un retour assumé des accessoires seventies — gros sacs structurés, lunettes fines, bijoux XXL.',
+  'Ce qui frappe surtout, c’est la liberté : les looks les plus photographiés mélangent les époques sans complexe. Une robe à fleurs des années 90 avec des Dr. Martens, un tailleur oversize croisé avec des sneakers de running, des imprimés graphiques portés en total look.',
+  'Notre sélection complète — des robes en dentelle aux assemblages les plus improbables — est à retrouver dans le lookbook de la saison. Et vous, vous portez quoi cette année ?',
 ];
 
 export const OCCASIONS = [

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PhotoVisual from '../components/PhotoVisual';
-import { FAKE_ITEMS } from '../data/fakeData';
+import { useAppState } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type Props = {
@@ -17,12 +17,13 @@ type TabKey = 'gallery' | 'database' | 'web';
 const BASICS_CATEGORIES = ['Hauts', 'Bas', 'Chaussures', 'Vêtements', 'Robes', 'Accessoires'];
 
 function BasicsGrid({ query, expanded, category }: { query: string; expanded: boolean; category: string }) {
+  const { items: allItems } = useAppState();
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const q = query.trim().toLowerCase();
   const byCategory =
-    category === 'Vêtements' ? FAKE_ITEMS : FAKE_ITEMS.filter((i) => i.category === category);
+    category === 'Vêtements' ? allItems : allItems.filter((i) => i.category === category);
   const source = expanded ? byCategory : byCategory.slice(0, 4);
-  const items = q ? FAKE_ITEMS.filter((i) => i.name.toLowerCase().includes(q)) : source;
+  const items = q ? allItems.filter((i) => i.name.toLowerCase().includes(q)) : source;
 
   const toggle = (id: string) =>
     setAddedIds((prev) => {

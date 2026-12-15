@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
 import SlidingTabs from '../components/SlidingTabs';
 import { useSheetAnimation } from '../components/ScreenTransition';
+import { dateKey, useAppState, type AppState } from '../store/appStore';
 import DaySheet from './DaySheet';
 import EventFormScreen from './EventFormScreen';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -18,16 +19,25 @@ type Props = {
 
 type Thumb = { image: AppImageKey };
 
-const MONTH_THUMBS: Record<number, Thumb> = {
-  1: { image: 'wardrobe-grey-hoodie' },
-  2: { image: 'wardrobe-red-floral-dress' },
-  3: { image: 'wardrobe-beige-tank' },
-};
+function thumbForDate(state: AppState, date: string): Thumb | null {
+  const plan = state.plans.find((entry) => entry.date === date);
+  if (plan) {
+    const outfit = state.outfits.find((entry) => entry.id === plan.outfitId);
+    if (outfit) return { image: outfit.cover };
+  }
+  const selfie = state.selfies.find((entry) => entry.date === date);
+  if (selfie) return { image: selfie.image };
+  return null;
+}
 
-const NOV_THUMBS: Record<number, Thumb> = {
-  3: { image: 'wardrobe-grey-zip-hoodie' },
-  30: { image: 'thoughts-london-fashion' },
-};
+function thumbsForMonth(state: AppState, year: number, monthIndex: number, days: number): Record<number, Thumb> {
+  const result: Record<number, Thumb> = {};
+  for (let day = 1; day <= days; day += 1) {
+    const thumb = thumbForDate(state, dateKey(year, monthIndex, day));
+    if (thumb) result[day] = thumb;
+  }
+  return result;
+}
 
 const SHARE_COLORS = [
   { id: 'white', bg: '#FFFFFF' },
@@ -109,10 +119,12 @@ function ShareSheet({
   colorId,
   onSelectColor,
   onClose,
+  thumbs,
 }: {
   colorId: string;
   onSelectColor: (id: string) => void;
   onClose: () => void;
+  thumbs: Record<number, Thumb>;
 }) {
   const selectedBg = SHARE_COLORS.find((c) => c.id === colorId)?.bg ?? '#E6D7FF';
   const darkCard = colorId === 'ink';
@@ -135,13 +147,13 @@ function ShareSheet({
                 key={day}
                 style={[
                   styles.shareCardCell,
-                  NOV_THUMBS[day] && styles.shareCardCellThumb,
+                  thumbs[day] && styles.shareCardCellThumb,
                 ]}
               >
                 <Text style={[styles.shareCardDay, darkCard && styles.shareCardTitleDark]}>{day}</Text>
-                {NOV_THUMBS[day] ? (
+                {thumbs[day] ? (
                   <PhotoVisual
-                    image={NOV_THUMBS[day].image}
+                    image={thumbs[day].image}
                     width={22}
                     height={22}
                     fit="cover"
@@ -203,6 +215,7 @@ function ShareSheet({
 
 export default function CalendarScreen({ onClose, initialOpenDay = null }: Props) {
   const insets = useSafeAreaInsets();
+  const appState = useAppState();
   const [tab, setTab] = useState<'apercu' | 'mois'>('mois');
   const [showSelfies, setShowSelfies] = useState(true);
   const [promoVisible, setPromoVisible] = useState(true);
@@ -211,6 +224,13 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
   const [shareOpen, setShareOpen] = useState(false);
   const [shareColor, setShareColor] = useState<string>('lavender');
   const [eventFormOpen, setEventFormOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialOpenDay !== null) setOpenDay(initialOpenDay);
+  }, [initialOpenDay]);
+
+  const decThumbs = useMemo(() => thumbsForMonth(appState, 2026, 11, 31), [appState]);
+  const novThumbs = useMemo(() => thumbsForMonth(appState, 2026, 10, 30), [appState]);
 
   const decOffset = (new Date(2026, 11, 1).getDay() + 6) % 7;
 
@@ -284,7 +304,7 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
             <MiniMonth
               days={31}
               offset={decOffset}
-              thumbs={MONTH_THUMBS}
+              thumbs={decThumbs}
               selectedDay={selectedDay}
               onSelectDay={(day) => {
                 setSelectedDay(day);
@@ -299,7 +319,7 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
                 Mon novembre sur <Text style={styles.apercuLogo}>WHERING</Text>
               </Text>
               <Text style={styles.apercuHandle}>@zaiiira78</Text>
-              <MiniMonth days={30} offset={6} thumbs={NOV_THUMBS} compact />
+              <MiniMonth days={30} offset={6} thumbs={novThumbs} compact />
             </View>
             <Pressable style={styles.shareButton} onPress={() => setShareOpen(true)}>
               <Ionicons name="paper-plane-outline" size={19} color={colors.surface} />
@@ -317,11 +337,11 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
       ) : null}
 
       {openDay !== null ? (
-        <DaySheet day={openDay} hasOutfit={openDay === 2 || openDay === 11} onClose={() => setOpenDay(null)} />
+        <DaySheet day={openDay} onClose={() => setOpenDay(null)} />
       ) : null}
 
       {shareOpen ? (
-        <ShareSheet colorId={shareColor} onSelectColor={setShareColor} onClose={() => setShareOpen(false)} />
+        <ShareSheet colorId={shareColor} onSelectColor={setShareColor} onClose={() => setShareOpen(false)} thumbs={novThumbs} />
       ) : null}
 
       {eventFormOpen ? <EventFormScreen onClose={() => setEventFormOpen(false)} /> : null}

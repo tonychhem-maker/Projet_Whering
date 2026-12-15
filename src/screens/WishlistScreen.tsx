@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PhotoVisual from '../components/PhotoVisual';
-import { colors, fontFamily, fontSize, spacing } from '../theme/tokens';
+import { removeWishlistItem, useAppState } from '../store/appStore';
+import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type Props = {
   onBack: () => void;
@@ -15,6 +16,7 @@ const COLLAGE_HEIGHT = 320;
 
 export default function WishlistScreen({ onBack }: Props) {
   const insets = useSafeAreaInsets();
+  const { wishlist } = useAppState();
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
@@ -28,25 +30,61 @@ export default function WishlistScreen({ onBack }: Props) {
         </View>
       </View>
 
-      <View style={styles.collage}>
-        <PhotoVisual
-          image="wishlist-leather-bag"
-          width={COLLAGE_WIDTH}
-          height={COLLAGE_HEIGHT}
-          fit="cover"
-          style={styles.collagePhoto}
-        />
-        <MaterialCommunityIcons name="star-four-points" size={22} color="#38BDF8" style={[styles.sparkle, { top: 18, left: '13%' }]} />
-        <MaterialCommunityIcons name="star-four-points" size={18} color="#FF8A3D" style={[styles.sparkle, { top: 54, right: '12%' }]} />
-        <MaterialCommunityIcons name="star-four-points" size={20} color="#F05CA8" style={[styles.sparkle, { bottom: 62, left: '14%' }]} />
-        <MaterialCommunityIcons name="star-four-points" size={16} color="#C4B5FD" style={[styles.sparkle, { bottom: 24, right: '15%' }]} />
-      </View>
+      {wishlist.length === 0 ? (
+        <>
+          <View style={styles.collage}>
+            <PhotoVisual
+              image="wishlist-leather-bag"
+              width={COLLAGE_WIDTH}
+              height={COLLAGE_HEIGHT}
+              fit="cover"
+              style={styles.collagePhoto}
+            />
+            <MaterialCommunityIcons name="star-four-points" size={22} color="#38BDF8" style={[styles.sparkle, { top: 18, left: '13%' }]} />
+            <MaterialCommunityIcons name="star-four-points" size={18} color="#FF8A3D" style={[styles.sparkle, { top: 54, right: '12%' }]} />
+            <MaterialCommunityIcons name="star-four-points" size={20} color="#F05CA8" style={[styles.sparkle, { bottom: 62, left: '14%' }]} />
+            <MaterialCommunityIcons name="star-four-points" size={16} color="#C4B5FD" style={[styles.sparkle, { bottom: 24, right: '15%' }]} />
+          </View>
 
-      <Text style={styles.title}>Vos onglets d’achats en un seul endroit</Text>
-      <Text style={styles.body}>
-        Créez une liste de souhaits avec des photos ou des liens vers des sites Web ci-dessous, et si
-        vous avez envie de partager, qui sait, vos souhaits se réaliseront peut-être…
-      </Text>
+          <Text style={styles.title}>Vos onglets d’achats en un seul endroit</Text>
+          <Text style={styles.body}>
+            Créez une liste de souhaits avec des photos ou des liens vers des sites Web ci-dessous, et si
+            vous avez envie de partager, qui sait, vos souhaits se réaliseront peut-être…
+          </Text>
+        </>
+      ) : (
+        <ScrollView
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {wishlist.map((item) => (
+            <View key={item.id} style={styles.wishCard}>
+              <PhotoVisual
+                image={item.image}
+                width={72}
+                height={72}
+                fit="contain"
+                style={{ borderRadius: radius.field }}
+              />
+              <View style={styles.wishInfo}>
+                <Text style={styles.wishName}>{item.name}</Text>
+                {item.price ? <Text style={styles.wishPrice}>{item.price}</Text> : null}
+                {item.url ? (
+                  <Text style={styles.wishUrl} numberOfLines={1}>{item.url}</Text>
+                ) : null}
+              </View>
+              <Pressable
+                accessibilityLabel="Retirer de la liste d'envies"
+                style={styles.wishRemove}
+                onPress={() => removeWishlistItem(item.id)}
+              >
+                <Ionicons name="close" size={18} color={colors.ink} />
+              </Pressable>
+            </View>
+          ))}
+        </ScrollView>
+      )}
 
       <Pressable accessibilityLabel="Ajouter un souhait" style={styles.fabOuter}>
         <View style={styles.fab}>
@@ -110,6 +148,49 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.sm,
     paddingHorizontal: spacing.xl,
+  },
+  list: {
+    marginTop: spacing.lg,
+  },
+  listContent: {
+    gap: spacing.sm,
+    paddingBottom: 140,
+  },
+  wishCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.bgAlt,
+    borderRadius: radius.card,
+    padding: spacing.sm,
+  },
+  wishInfo: {
+    flex: 1,
+  },
+  wishName: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: 15,
+    color: colors.ink,
+  },
+  wishPrice: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 14,
+    color: colors.ink,
+    marginTop: 2,
+  },
+  wishUrl: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: fontSize.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  wishRemove: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   fabOuter: {
     position: 'absolute',

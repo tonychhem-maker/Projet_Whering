@@ -2,11 +2,12 @@ import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import BottomNav, { type TabKey } from './src/components/BottomNav';
+import { installToolDebugBridge } from './src/ai/toolExecutor';
+import BottomNav from './src/components/BottomNav';
 import { ScreenTransition, useSheetAnimation } from './src/components/ScreenTransition';
 import WebPhoneFrame from './src/components/WebPhoneFrame';
 import AddArticlesScreen from './src/screens/AddArticlesScreen';
@@ -21,6 +22,13 @@ import StyleScreen from './src/screens/StyleScreen';
 import ToileEditorScreen from './src/screens/ToileEditorScreen';
 import WardrobeScreen from './src/screens/WardrobeScreen';
 import WishlistScreen from './src/screens/WishlistScreen';
+import {
+  hydrateAppStore,
+  setActiveTab,
+  setOverlay,
+  useAppState,
+  type TabKey,
+} from './src/store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from './src/theme/tokens';
 
 const SHEETS: Record<ActionSheetVariant, { title: string; options: string[]; placeholder?: boolean }> = {
@@ -33,9 +41,6 @@ const SHEETS: Record<ActionSheetVariant, { title: string; options: string[]; pla
   review: { title: 'Réviser', options: ['À définir'], placeholder: true },
   read: { title: 'Lire', options: ['À définir'], placeholder: true },
 };
-
-type Overlay = 'wishlist' | 'stats' | 'calendar' | 'toile' | 'event' | 'lookbook' | 'addArticles' | 'ai' | null;
-type StyleTabKey = 'dress' | 'canvas' | 'ai';
 
 function ActionSheet({
   variant,
@@ -78,24 +83,17 @@ function ActionSheet({
 
 function Shell() {
   const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<TabKey>('community');
-  const [overlay, setOverlay] = useState<Overlay>(null);
+  const state = useAppState();
+  const { activeTab, overlay, calendarInitialDay } = state.navigation;
   const [sheetVariant, setSheetVariant] = useState<ActionSheetVariant | null>(null);
-  const [calendarInitialDay, setCalendarInitialDay] = useState<number | null>(null);
-  const [styleRequest, setStyleRequest] = useState<{ tab: StyleTabKey; nonce: number }>({
-    tab: 'dress',
-    nonce: 0,
-  });
 
   const openCalendar = (day: number | null) => {
-    setCalendarInitialDay(day);
-    setOverlay('calendar');
+    setOverlay('calendar', day);
     setSheetVariant(null);
   };
 
   const handleTabPress = (tab: TabKey) => {
     setActiveTab(tab);
-    setOverlay(null);
     setSheetVariant(null);
   };
 
@@ -126,26 +124,24 @@ function Shell() {
     <View style={styles.root}>
       <StatusBar style="dark" />
       <ScreenTransition transitionKey={activeTab}>
-      {activeTab === 'community' ? (
-        <CommunityScreen
-          onOpenStats={() => setOverlay('stats')}
-          onOpenActionSheet={(variant) => setSheetVariant(variant)}
-        />
-      ) : activeTab === 'agenda' ? (
-        <AgendaScreen onOpenCalendar={() => openCalendar(null)} />
-      ) : activeTab === 'style' ? (
-        <StyleScreen
-          key={`style-${styleRequest.nonce}`}
-          initialTab={styleRequest.tab}
-          onOpenToileEditor={() => setOverlay('toile')}
-          onOpenAiFeature={() => setOverlay('ai')}
-        />
-      ) : (
-        <WardrobeScreen
-          onOpenWishlist={() => setOverlay('wishlist')}
-          onOpenStats={() => setOverlay('stats')}
-        />
-      )}
+        {activeTab === 'community' ? (
+          <CommunityScreen
+            onOpenStats={() => setOverlay('stats')}
+            onOpenActionSheet={(variant) => setSheetVariant(variant)}
+          />
+        ) : activeTab === 'agenda' ? (
+          <AgendaScreen onOpenCalendar={() => openCalendar(null)} />
+        ) : activeTab === 'style' ? (
+          <StyleScreen
+            onOpenToileEditor={() => setOverlay('toile')}
+            onOpenAiFeature={() => setOverlay('ai')}
+          />
+        ) : (
+          <WardrobeScreen
+            onOpenWishlist={() => setOverlay('wishlist')}
+            onOpenStats={() => setOverlay('stats')}
+          />
+        )}
       </ScreenTransition>
 
       <BottomNav
@@ -223,6 +219,7 @@ function Shell() {
 }
 
 export default function App() {
+  const [storeReady, setStoreReady] = useState(false);
   const [loaded, error] = useFonts({
     'Recoleta-Regular': require('./font/Recoleta/Recoleta Regular.otf'),
     'Recoleta-Medium': require('./font/Recoleta/Recoleta Medium.otf'),
@@ -235,7 +232,12 @@ export default function App() {
     SpaceMono_700Bold,
   });
 
-  if (!loaded && !error) {
+  useEffect(() => {
+    installToolDebugBridge();
+    hydrateAppStore().finally(() => setStoreReady(true));
+  }, []);
+
+  if ((!loaded && !error) || !storeReady) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator color={colors.ink} />

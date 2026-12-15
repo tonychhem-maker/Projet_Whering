@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
 import SlidingTabs from '../components/SlidingTabs';
+import { setStyleTab, useAppState } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type StyleTab = 'dress' | 'canvas' | 'ai';
@@ -154,16 +155,14 @@ function AiEntryTab({ onOpen }: { onOpen: () => void }) {
 }
 
 export default function StyleScreen({
-  initialTab = 'dress',
   onOpenToileEditor,
   onOpenAiFeature,
 }: {
-  initialTab?: StyleTab;
   onOpenToileEditor: () => void;
   onOpenAiFeature: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<StyleTab>(initialTab);
+  const tab = useAppState().navigation.styleTab;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.xs }]}>
@@ -171,7 +170,7 @@ export default function StyleScreen({
       <SlidingTabs
         tabs={TABS}
         activeKey={tab}
-        onChange={(key) => setTab(key as StyleTab)}
+        onChange={(key) => setStyleTab(key as StyleTab)}
         labelStyle={styles.tabLabel}
         activeLabelStyle={styles.tabLabelActive}
         containerStyle={{ borderBottomWidth: 1, borderBottomColor: colors.border }}

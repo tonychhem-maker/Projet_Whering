@@ -8,7 +8,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AvatarBadge from '../components/AvatarBadge';
 import PhotoVisual from '../components/PhotoVisual';
 import { AnimatedMount } from '../components/ScreenTransition';
-import { THOUGHTS, type Thought } from '../data/fakeData';
+import { THOUGHTS, THOUGHT_ARTICLE_BODY, type Thought } from '../data/fakeData';
+import {
+  addCommunityItemToWardrobe,
+  setCommunityFilter,
+  toggleCommunityFollow,
+  toggleCommunityLike,
+  useAppState,
+  type CommunityFilter,
+} from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 export type ActionSheetVariant = 'download' | 'create' | 'plan' | 'review' | 'read';
@@ -42,13 +50,6 @@ const PROMO_TILES = [
   { bg: '#01C3FF', icon: 'bag-personal' as const, rotate: '14deg', fg: colors.surface },
   { bg: '#FF7415', icon: 'heart' as const, rotate: '-14deg', fg: colors.ink },
   { bg: '#F5C6E8', icon: 'watch' as const, rotate: '10deg', fg: colors.ink },
-];
-
-const ARTICLE_BODY = [
-  'Entre les taxis noirs de Soho et les escaliers de Somerset House, la London Fashion Week a encore une fois transformé la rue en podium. Notre photographe Cameron Hendry a passé quatre jours à traquer les silhouettes qui ont vraiment fait tourner les têtes.',
-  'Côté tendances, trois mouvements se détachent : les superpositions de matières (dentelle sur denim, maille sur cuir), les jupes courtes portées avec des chaussettes montantes imprimées, et un retour assumé des accessoires seventies — gros sacs structurés, lunettes fines, bijoux XXL.',
-  'Ce qui frappe surtout, c’est la liberté : les looks les plus photographiés mélangent les époques sans complexe. Une robe à fleurs des années 90 avec des Dr. Martens, un tailleur oversize croisé avec des sneakers de running, des imprimés graphiques portés en total look.',
-  'Notre sélection complète — des robes en dentelle aux assemblages les plus improbables — est à retrouver dans le lookbook de la saison. Et vous, vous portez quoi cette année ?',
 ];
 
 function useToggleSet(initial: string[] = []) {
@@ -251,7 +252,7 @@ function ThoughtDetailOverlay({
             </View>
             <Text style={styles.authorName}>{thought.author}</Text>
           </View>
-          {ARTICLE_BODY.map((paragraph, index) => (
+          {THOUGHT_ARTICLE_BODY.map((paragraph, index) => (
             <Text key={index} style={styles.articleParagraph}>{paragraph}</Text>
           ))}
         </View>
@@ -315,13 +316,29 @@ function SubmissionDetailOverlay({
 
 export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Props) {
   const insets = useSafeAreaInsets();
-  const [filter, setFilter] = useState('For You');
+  const appState = useAppState();
+  const filter = appState.community.filter;
   const [openMenu, setOpenMenu] = useState<'submissions' | 'items' | null>(null);
   const [subOption, setSubOption] = useState('All submissions');
   const [itemOption, setItemOption] = useState('All items');
-  const follows = useToggleSet();
-  const likes = useToggleSet();
-  const addedItems = useToggleSet();
+  const follows = {
+    has: (id: string) => appState.community.follows.includes(id),
+    toggle: (id: string) => {
+      toggleCommunityFollow(id);
+    },
+  };
+  const likes = {
+    has: (id: string) => appState.community.likes.includes(id),
+    toggle: (id: string) => {
+      toggleCommunityLike(id);
+    },
+  };
+  const addedItems = {
+    has: (id: string) => appState.community.importedItems.includes(id),
+    toggle: (id: string) => {
+      addCommunityItemToWardrobe(id);
+    },
+  };
   const reactions = useToggleSet();
   const [showThoughtsList, setShowThoughtsList] = useState(false);
   const [openThought, setOpenThought] = useState<Thought | null>(null);
@@ -368,7 +385,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
                 key={item}
                 style={[styles.filterChip, isActive && styles.filterChipActive]}
                 onPress={() => {
-                  setFilter(item);
+                  setCommunityFilter(item as CommunityFilter);
                   if (item === 'Style Submissions: All') {
                     setOpenMenu((v) => (v === 'submissions' ? null : 'submissions'));
                   } else if (item === 'Items: All') {

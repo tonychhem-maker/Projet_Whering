@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { addCalendarEvent } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type Props = {
@@ -125,7 +126,19 @@ export default function EventFormScreen({ onClose }: Props) {
         <Pressable
           accessibilityState={{ disabled: !canSave }}
           style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
-          onPress={canSave ? onClose : undefined}
+          onPress={
+            canSave
+              ? () => {
+                  addCalendarEvent({
+                    date: '2026-12-10',
+                    title: name,
+                    time: allDay ? undefined : '11:28',
+                    note: notes.trim() || undefined,
+                  });
+                  onClose();
+                }
+              : undefined
+          }
         >
           <Text style={[styles.saveLabel, !canSave && styles.saveLabelDisabled]}>Sauvegarder</Text>
         </Pressable>

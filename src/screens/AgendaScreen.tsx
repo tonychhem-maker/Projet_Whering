@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import PhotoVisual from '../components/PhotoVisual';
+import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
 import { AnimatedMount, useSheetAnimation } from '../components/ScreenTransition';
 import { OCCASIONS } from '../data/fakeData';
+import { planOutfit, useAppState } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 const DAYS = [
@@ -20,18 +21,18 @@ const DAYS = [
 ];
 
 function OutfitVisual({
+  image,
   compact = false,
-  variant = 'stack',
 }: {
+  image: AppImageKey;
   compact?: boolean;
-  variant?: 'stack' | 'flatlay';
 }) {
   const width = compact ? 90 : 196;
   const height = compact ? 132 : 288;
   return (
     <View style={styles.outfitVisual}>
       <PhotoVisual
-        image={variant === 'flatlay' ? 'community-outfit-flatlay' : 'community-outfit-stack'}
+        image={image}
         width={width}
         height={height}
         fit="cover"
@@ -42,11 +43,13 @@ function OutfitVisual({
 }
 
 function OccasionSheet({
+  cover,
   onClose,
   onSave,
 }: {
+  cover: AppImageKey;
   onClose: () => void;
-  onSave: () => void;
+  onSave: (occasion: string | null) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const { opacity, translateY, close } = useSheetAnimation();
@@ -59,7 +62,7 @@ function OccasionSheet({
       >
         <Text style={styles.sheetTitle}>Look programmé !</Text>
         <View style={styles.sheetPreview}>
-          <OutfitVisual compact />
+          <OutfitVisual image={cover} compact />
         </View>
         <Text style={styles.sheetQuestion}>C’est pour quelle occasion ?</Text>
         <View style={styles.chipsWrap}>
@@ -83,7 +86,7 @@ function OccasionSheet({
           <Pressable style={styles.rejectButton} onPress={() => close(onClose)}>
             <Text style={styles.rejectLabel}>Rejeter</Text>
           </Pressable>
-          <Pressable style={styles.saveButton} onPress={() => close(onSave)}>
+          <Pressable style={styles.saveButton} onPress={() => close(() => onSave(selected))}>
             <Text style={styles.saveLabel}>Sauvegarder</Text>
           </Pressable>
         </View>
@@ -94,13 +97,17 @@ function OccasionSheet({
 
 export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () => void }) {
   const insets = useSafeAreaInsets();
+  const appState = useAppState();
+  const outfits = appState.outfits;
   const [selectedDay, setSelectedDay] = useState(15);
   const [lookFilter, setLookFilter] = useState('Lookbooks');
   const [lookFilterOpen, setLookFilterOpen] = useState(false);
   const [liked, setLiked] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetOutfitId, setSheetOutfitId] = useState<string | null>(null);
   const [showSuggestion, setShowSuggestion] = useState(true);
-  const [programmed, setProgrammed] = useState(false);
+  const selectedDate = `2026-12-${String(selectedDay).padStart(2, '0')}`;
+  const plannedOutfitId = appState.plans.find((plan) => plan.date === selectedDate)?.outfitId;
+  const sheetOutfit = outfits.find((outfit) => outfit.id === sheetOutfitId) ?? null;
 
   return (
     <View style={styles.root}>
@@ -202,17 +209,20 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
 
         {/* Look cards */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.looksRow}>
-          {[0, 1].map((card) => (
-            <View key={card} style={styles.lookCard}>
-              <OutfitVisual variant={card === 0 ? 'stack' : 'flatlay'} />
+          {outfits.map((outfit) => (
+            <View key={outfit.id} style={styles.lookCard}>
+              <OutfitVisual image={outfit.cover} />
+              <Text style={styles.lookName} numberOfLines={1}>{outfit.name}</Text>
               <View style={styles.lookActions}>
                 <Ionicons name="pencil-outline" size={22} color={colors.ink} />
                 <MaterialCommunityIcons name="content-copy" size={22} color={colors.ink} />
                 <Pressable onPress={() => setLiked((v) => !v)}>
                   <Ionicons name="heart" size={23} color={liked ? colors.ink : colors.textSecondary} />
                 </Pressable>
-                <Pressable style={styles.programButton} onPress={() => setSheetOpen(true)}>
-                  <Text style={styles.programLabel}>{programmed && card === 0 ? 'Programmé ✓' : 'Programmer'}</Text>
+                <Pressable style={styles.programButton} onPress={() => setSheetOutfitId(outfit.id)}>
+                  <Text style={styles.programLabel}>
+                    {plannedOutfitId === outfit.id ? 'Programmé ✓' : 'Programmer'}
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -239,12 +249,13 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
         ) : null}
       </ScrollView>
 
-      {sheetOpen ? (
+      {sheetOutfit ? (
         <OccasionSheet
-          onClose={() => setSheetOpen(false)}
-          onSave={() => {
-            setProgrammed(true);
-            setSheetOpen(false);
+          cover={sheetOutfit.cover}
+          onClose={() => setSheetOutfitId(null)}
+          onSave={(occasion) => {
+            planOutfit(selectedDate, sheetOutfit.id, occasion ?? undefined);
+            setSheetOutfitId(null);
           }}
         />
       ) : null}
@@ -436,6 +447,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
+  },
+  lookName: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: 15,
+    color: colors.ink,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
   },
   lookActions: {
     flexDirection: 'row',

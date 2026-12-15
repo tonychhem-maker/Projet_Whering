@@ -5,7 +5,12 @@ import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 
 import PhotoVisual from '../components/PhotoVisual';
 import { useSheetAnimation } from '../components/ScreenTransition';
-import { FAKE_ITEMS } from '../data/fakeData';
+import {
+  addDaySelfie,
+  dateKey,
+  toggleWardrobeFavorite,
+  useAppState,
+} from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 const WEEKDAYS_FR = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -18,22 +23,26 @@ export function formatDayFr(day: number, month = 11, year = 2026): string {
 
 type Props = {
   day: number;
-  hasOutfit: boolean;
   onClose: () => void;
 };
 
-export default function DaySheet({ day, hasOutfit, onClose }: Props) {
+export default function DaySheet({ day, onClose }: Props) {
   const { opacity, translateY, close } = useSheetAnimation();
+  const appState = useAppState();
   const [category, setCategory] = useState('Tout');
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [hiddenOnly, setHiddenOnly] = useState(false);
-  const [addedSelfie, setAddedSelfie] = useState(false);
   const [createdOutfit, setCreatedOutfit] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(
-    () => new Set(FAKE_ITEMS.filter((i) => i.favorite).map((i) => i.id)),
-  );
+
+  const dayKey = dateKey(2026, 11, day);
+  const plan = appState.plans.find((entry) => entry.date === dayKey);
+  const plannedOutfit = plan
+    ? appState.outfits.find((outfit) => outfit.id === plan.outfitId)
+    : undefined;
+  const selfie = appState.selfies.find((entry) => entry.date === dayKey);
+  const dayEvents = appState.events.filter((event) => event.date === dayKey);
 
   const toggleIn = (setter: React.Dispatch<React.SetStateAction<Set<string>>>, id: string) =>
     setter((prev) => {
@@ -45,9 +54,9 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
 
   const categories = ['Tout', 'Accessoires', 'Sacs', 'Bas', 'Chaussures', 'Hauts', 'Robes'];
   const q = search.trim().toLowerCase();
-  const visibleItems = FAKE_ITEMS.filter((item) => {
+  const visibleItems = appState.items.filter((item) => {
     if (category !== 'Tout' && item.category !== category) return false;
-    if (favoritesOnly && !favoriteIds.has(item.id)) return false;
+    if (favoritesOnly && !item.favorite) return false;
     if (hiddenOnly && !item.hidden) return false;
     if (q && !item.name.toLowerCase().includes(q)) return false;
     return true;
@@ -71,11 +80,11 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
 
         <ScrollView style={styles.sheetBody} showsVerticalScrollIndicator={false}>
           {/* Selfie zone */}
-          {addedSelfie ? (
-            <PhotoVisual image="thoughts-london-fashion" width="100%" height={130} fit="cover" style={styles.selfieAdded} />
+          {selfie ? (
+            <PhotoVisual image={selfie.image} width="100%" height={130} fit="cover" style={styles.selfieAdded} />
           ) : (
             <>
-              <Pressable style={styles.addSelfieRow} onPress={() => setAddedSelfie(true)}>
+              <Pressable style={styles.addSelfieRow} onPress={() => addDaySelfie(dayKey, 'thoughts-london-fashion')}>
                 <View style={styles.addSelfieCircle}>
                   <Ionicons name="add" size={20} color={colors.surface} />
                 </View>
@@ -86,10 +95,31 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
           )}
 
           {/* Existing / created outfit */}
-          {hasOutfit || createdOutfit ? (
+          {plannedOutfit || createdOutfit ? (
             <View style={styles.outfitRow}>
-              <PhotoVisual image="community-outfit-flatlay" width={64} height={64} fit="cover" style={{ borderRadius: radius.field }} />
-              <Text style={styles.outfitLabel}>{createdOutfit && !hasOutfit ? 'Nouvelle tenue' : 'Tenue du jour'}</Text>
+              <PhotoVisual
+                image={plannedOutfit?.cover ?? 'community-outfit-flatlay'}
+                width={64}
+                height={64}
+                fit="cover"
+                style={{ borderRadius: radius.field }}
+              />
+              <Text style={styles.outfitLabel}>
+                {plannedOutfit ? 'Tenue du jour' : 'Nouvelle tenue'}
+              </Text>
+            </View>
+          ) : null}
+
+          {dayEvents.length > 0 ? (
+            <View style={styles.eventsBlock}>
+              <Text style={styles.eventsBlockTitle}>Événements</Text>
+              {dayEvents.map((event) => (
+                <View key={event.id} style={styles.eventRow}>
+                  <Ionicons name="calendar-outline" size={16} color={colors.ink} />
+                  <Text style={styles.eventTitle}>{event.title}</Text>
+                  {event.time ? <Text style={styles.eventTime}>{event.time}</Text> : null}
+                </View>
+              ))}
             </View>
           ) : null}
 
@@ -149,7 +179,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
           <View style={styles.grid}>
             {visibleItems.map((item) => {
               const isSelected = selectedIds.has(item.id);
-              const isFavorite = favoriteIds.has(item.id);
+              const isFavorite = Boolean(item.favorite);
               return (
                 <Pressable
                   key={item.id}
@@ -165,7 +195,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
                   <Pressable
                     accessibilityLabel="Favori"
                     style={styles.heartButton}
-                    onPress={() => toggleIn(setFavoriteIds, item.id)}
+                    onPress={() => toggleWardrobeFavorite(item.id)}
                   >
                     <Ionicons name="heart" size={19} color={isFavorite ? colors.ink : colors.heartInactive} />
                   </Pressable>
@@ -266,6 +296,35 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.uiSemiBold,
     fontSize: fontSize.body,
     color: colors.ink,
+  },
+  eventsBlock: {
+    backgroundColor: colors.bgAlt,
+    borderRadius: radius.card,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+    gap: spacing.xs,
+  },
+  eventsBlockTitle: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: 15,
+    color: colors.ink,
+    marginBottom: 2,
+  },
+  eventRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  eventTitle: {
+    flex: 1,
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 14,
+    color: colors.ink,
+  },
+  eventTime: {
+    fontFamily: fontFamily.monoRegular,
+    fontSize: fontSize.caption,
+    color: colors.textSecondary,
   },
   createOutfitRow: {
     flexDirection: 'row',

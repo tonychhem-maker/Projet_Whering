@@ -199,7 +199,7 @@ export default function AiFeature({ onClose }: Props) {
   if (step === 'chat') {
     return (
       <Animated.View style={[styles.fill, { opacity: uiOpacity, transform: [{ translateY: dropY }] }]}>
-        <AiChatScreen initialCredits={5} onClose={handleExit} />
+        <AiChatScreen onClose={handleExit} />
       </Animated.View>
     );
   }
@@ -223,7 +223,7 @@ export default function AiFeature({ onClose }: Props) {
       )}
       {skipCross ? (
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: chatOpacity }]}>
-          <AiChatScreen initialCredits={5} onClose={handleExit} />
+          <AiChatScreen onClose={handleExit} />
         </Animated.View>
       ) : null}
     </Animated.View>

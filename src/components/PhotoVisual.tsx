@@ -42,6 +42,12 @@ const PHOTOS: Record<AppImageKey, ImageSourcePropType> = {
   'wishlist-leather-bag': require('../../assets/images_app/wishlist-leather-bag.jpg'),
 };
 
+export const APP_IMAGE_KEYS = Object.keys(PHOTOS) as AppImageKey[];
+
+export function isAppImageKey(value: unknown): value is AppImageKey {
+  return typeof value === 'string' && value in PHOTOS;
+}
+
 /** Neutral studio backdrop matching the product photos. */
 export const PHOTO_BG = '#F2F0ED';
 

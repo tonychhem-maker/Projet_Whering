@@ -1,0 +1,622 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+
+import type { AppImageKey } from '../components/PhotoVisual';
+import { FAKE_ITEMS, type FakeItem } from '../data/fakeData';
+
+export type WardrobeItem = FakeItem;
+
+export type Outfit = {
+  id: string;
+  name: string;
+  itemIds: string[];
+  cover: AppImageKey;
+  createdAt: number;
+};
+
+export type CalendarPlan = {
+  date: string; // YYYY-MM-DD
+  outfitId: string;
+  occasion?: string;
+};
+
+export type CalendarEvent = {
+  id: string;
+  date: string; // YYYY-MM-DD
+  title: string;
+  time?: string;
+  note?: string;
+};
+
+export type DaySelfie = {
+  date: string; // YYYY-MM-DD
+  image: AppImageKey;
+};
+
+export type WishlistItem = {
+  id: string;
+  name: string;
+  url?: string;
+  price?: string;
+  image: AppImageKey;
+};
+
+export type CommunityFilter =
+  | 'For You'
+  | 'Outfit Selfies'
+  | 'Style Submissions: All'
+  | 'Outfits'
+  | 'Moodboard Images'
+  | 'Items: All';
+
+export type CommunityState = {
+  filter: CommunityFilter;
+  likes: string[];
+  follows: string[];
+  importedItems: string[];
+};
+
+export type TabKey = 'community' | 'agenda' | 'style' | 'wardrobe';
+export type StyleTabKey = 'dress' | 'canvas' | 'ai';
+export type OverlayKey =
+  | 'wishlist'
+  | 'stats'
+  | 'calendar'
+  | 'toile'
+  | 'event'
+  | 'lookbook'
+  | 'addArticles'
+  | 'ai'
+  | null;
+
+export type NavigationState = {
+  activeTab: TabKey;
+  overlay: OverlayKey;
+  styleTab: StyleTabKey;
+  calendarInitialDay: number | null;
+};
+
+export type AiState = {
+  credits: number;
+  unlocked: boolean;
+};
+
+export type AppState = {
+  version: number;
+  items: WardrobeItem[];
+  outfits: Outfit[];
+  plans: CalendarPlan[];
+  events: CalendarEvent[];
+  selfies: DaySelfie[];
+  wishlist: WishlistItem[];
+  community: CommunityState;
+  navigation: NavigationState;
+  ai: AiState;
+};
+
+export const STORE_VERSION = 1;
+const STORAGE_KEY = 'whering.appState.v1';
+const COMMUNITY_ITEM_TEMPLATE = {
+  id: 'community-fox-tee',
+  name: 'T-shirt graphique Foxhound',
+  category: 'Hauts',
+  image: 'wardrobe-white-graphic-tee' as AppImageKey,
+  source: 'fox-tee',
+};
+
+const DEFAULT_IMAGE_BY_CATEGORY: Record<string, AppImageKey> = {
+  Hauts: 'wardrobe-white-graphic-tee',
+  Bas: 'wardrobe-black-jeans',
+  Robes: 'wardrobe-burgundy-dress',
+  Chaussures: 'wardrobe-cream-sneakers',
+  Sacs: 'wishlist-leather-bag',
+  Accessoires: 'wishlist-leather-bag',
+};
+
+function initialNavigation(): NavigationState {
+  return { activeTab: 'community', overlay: null, styleTab: 'dress', calendarInitialDay: null };
+}
+
+function createInitialState(): AppState {
+  return {
+    version: STORE_VERSION,
+    items: FAKE_ITEMS.map((item) => ({ ...item })),
+    outfits: [
+      {
+        id: 'outfit-street',
+        name: 'Look streetwear',
+        itemIds: ['i3', 'i5', 'i7', 'i8'],
+        cover: 'community-outfit-stack',
+        createdAt: 1,
+      },
+      {
+        id: 'outfit-flatlay',
+        name: 'Look casual chic',
+        itemIds: ['i9', 'i10', 'i13', 'i6'],
+        cover: 'community-outfit-flatlay',
+        createdAt: 2,
+      },
+    ],
+    plans: [
+      { date: '2026-11-03', outfitId: 'outfit-street', occasion: 'Travail' },
+      { date: '2026-12-02', outfitId: 'outfit-street', occasion: 'Décontracté' },
+      { date: '2026-12-11', outfitId: 'outfit-flatlay', occasion: 'Rendez-vous' },
+    ],
+    events: [],
+    selfies: [{ date: '2026-11-30', image: 'thoughts-london-fashion' }],
+    wishlist: [],
+    community: { filter: 'For You', likes: [], follows: [], importedItems: [] },
+    navigation: initialNavigation(),
+    ai: { credits: 5, unlocked: false },
+  };
+}
+
+let state: AppState = createInitialState();
+let hydrated = false;
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const listener of listeners) listener();
+}
+
+function schedulePersist() {
+  if (!hydrated) return;
+  if (persistTimer) clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    const { navigation: _navigation, ...persisted } = state;
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(persisted)).catch(() => {
+      // Local persistence is best-effort; the in-memory store keeps working.
+    });
+  }, 120);
+}
+
+function setState(updater: (current: AppState) => AppState) {
+  const next = updater(state);
+  if (next === state) return;
+  state = next;
+  emit();
+  schedulePersist();
+}
+
+export function getAppState(): AppState {
+  return state;
+}
+
+export function subscribeAppState(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribeAppState, getAppState, getAppState);
+}
+
+export async function hydrateAppStore() {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<AppState>;
+      if (saved && saved.version === STORE_VERSION) {
+        state = {
+          version: STORE_VERSION,
+          items: Array.isArray(saved.items) ? saved.items : state.items,
+          outfits: Array.isArray(saved.outfits) ? saved.outfits : state.outfits,
+          plans: Array.isArray(saved.plans) ? saved.plans : state.plans,
+          events: Array.isArray(saved.events) ? saved.events : state.events,
+          selfies: Array.isArray(saved.selfies) ? saved.selfies : state.selfies,
+          wishlist: Array.isArray(saved.wishlist) ? saved.wishlist : state.wishlist,
+          community: saved.community
+            ? {
+                filter: saved.community.filter ?? 'For You',
+                likes: Array.isArray(saved.community.likes) ? saved.community.likes : [],
+                follows: Array.isArray(saved.community.follows) ? saved.community.follows : [],
+                importedItems: Array.isArray(saved.community.importedItems)
+                  ? saved.community.importedItems
+                  : [],
+              }
+            : state.community,
+          navigation: initialNavigation(),
+          ai: saved.ai
+            ? {
+                credits: typeof saved.ai.credits === 'number' ? saved.ai.credits : 5,
+                unlocked: Boolean(saved.ai.unlocked),
+              }
+            : state.ai,
+        };
+        emit();
+      }
+    }
+  } catch {
+    // Corrupted or unavailable storage: keep the seeded prototype state.
+  } finally {
+    hydrated = true;
+  }
+}
+
+/** Debug/test helper: restore seed data and clear local persistence. */
+export async function resetAppStore() {
+  state = createInitialState();
+  emit();
+  if (hydrated) {
+    try {
+      await AsyncStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+let idCounter = 0;
+export function makeId(prefix: string): string {
+  idCounter += 1;
+  return `${prefix}-${Date.now().toString(36)}-${idCounter}`;
+}
+
+export function isDateKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+}
+
+export function dateKey(year: number, month: number, day: number): string {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+// ---------------------------------------------------------------------------
+// Navigation actions
+// ---------------------------------------------------------------------------
+
+export function setActiveTab(tab: TabKey) {
+  setState((s) => ({ ...s, navigation: { ...s.navigation, activeTab: tab, overlay: null } }));
+}
+
+export function setOverlay(overlay: OverlayKey, calendarInitialDay: number | null = null) {
+  setState((s) => ({
+    ...s,
+    navigation: { ...s.navigation, overlay, calendarInitialDay },
+  }));
+}
+
+export function setStyleTab(styleTab: StyleTabKey) {
+  setState((s) => ({ ...s, navigation: { ...s.navigation, styleTab } }));
+}
+
+export function navigateTo(destination: string, opts: { styleTab?: StyleTabKey; calendarDay?: number } = {}) {
+  const overlayMap: Record<string, Exclude<OverlayKey, null>> = {
+    wishlist: 'wishlist',
+    stats: 'stats',
+    calendar: 'calendar',
+    toile: 'toile',
+    lookbook: 'lookbook',
+    add_articles: 'addArticles',
+    ai: 'ai',
+    event: 'event',
+  };
+  if (destination === 'community' || destination === 'agenda' || destination === 'style' || destination === 'wardrobe') {
+    setState((s) => ({
+      ...s,
+      navigation: {
+        ...s.navigation,
+        activeTab: destination,
+        overlay: null,
+        calendarInitialDay: null,
+        styleTab: opts.styleTab ?? s.navigation.styleTab,
+      },
+    }));
+    return state.navigation;
+  }
+  const overlay = overlayMap[destination];
+  if (!overlay) throw new Error(`Unknown destination: ${destination}`);
+  setState((s) => ({
+    ...s,
+    navigation: {
+      ...s.navigation,
+      styleTab: opts.styleTab ?? s.navigation.styleTab,
+      overlay,
+      calendarInitialDay: destination === 'calendar' ? opts.calendarDay ?? null : null,
+    },
+  }));
+  return state.navigation;
+}
+
+// ---------------------------------------------------------------------------
+// Wardrobe actions
+// ---------------------------------------------------------------------------
+
+export type WardrobeItemInput = {
+  name: string;
+  category: string;
+  image?: AppImageKey;
+  favorite?: boolean;
+  hidden?: boolean;
+  source?: string;
+};
+
+export function addWardrobeItem(input: WardrobeItemInput): WardrobeItem {
+  const category = input.category.trim();
+  const name = input.name.trim();
+  if (!name) throw new Error('Item name is required.');
+  if (!category) throw new Error('Item category is required.');
+  const item: WardrobeItem = {
+    id: makeId('item'),
+    name,
+    category,
+    image: input.image ?? DEFAULT_IMAGE_BY_CATEGORY[category] ?? 'wardrobe-white-graphic-tee',
+    ...(input.favorite !== undefined ? { favorite: input.favorite } : {}),
+    ...(input.hidden !== undefined ? { hidden: input.hidden } : {}),
+    ...(input.source ? { source: input.source } : {}),
+  };
+  setState((s) => ({ ...s, items: [...s.items, item] }));
+  return item;
+}
+
+export function updateWardrobeItem(
+  id: string,
+  patch: Partial<Pick<WardrobeItem, 'name' | 'category' | 'image' | 'favorite' | 'hidden'>>,
+): WardrobeItem | null {
+  const existing = state.items.find((item) => item.id === id);
+  if (!existing) return null;
+  const updated: WardrobeItem = { ...existing, ...patch };
+  setState((s) => ({
+    ...s,
+    items: s.items.map((item) => (item.id === id ? updated : item)),
+  }));
+  return updated;
+}
+
+export function deleteWardrobeItem(id: string): { deleted: boolean; removedFromOutfits: string[] } {
+  if (!state.items.some((item) => item.id === id)) return { deleted: false, removedFromOutfits: [] };
+  const removedFromOutfits: string[] = [];
+  setState((s) => {
+    const nextOutfits = s.outfits
+      .map((outfit) => {
+        if (!outfit.itemIds.includes(id)) return outfit;
+        removedFromOutfits.push(outfit.id);
+        return { ...outfit, itemIds: outfit.itemIds.filter((itemId) => itemId !== id) };
+      })
+      .filter((outfit) => outfit.itemIds.length > 0);
+    const validOutfitIds = new Set(nextOutfits.map((outfit) => outfit.id));
+    return {
+      ...s,
+      items: s.items.filter((item) => item.id !== id),
+      outfits: nextOutfits,
+      plans: s.plans.filter((plan) => validOutfitIds.has(plan.outfitId)),
+    };
+  });
+  return { deleted: true, removedFromOutfits };
+}
+
+export function toggleWardrobeFavorite(id: string): WardrobeItem | null {
+  const existing = state.items.find((item) => item.id === id);
+  if (!existing) return null;
+  return updateWardrobeItem(id, { favorite: !existing.favorite });
+}
+
+// ---------------------------------------------------------------------------
+// Outfit actions
+// ---------------------------------------------------------------------------
+
+export type OutfitInput = {
+  name?: string;
+  itemIds: string[];
+  cover?: AppImageKey;
+};
+
+export function createOutfit(input: OutfitInput): Outfit {
+  const uniqueIds = Array.from(new Set(input.itemIds));
+  if (uniqueIds.length === 0) throw new Error('An outfit needs at least one item.');
+  const invalid = uniqueIds.filter((id) => !state.items.some((item) => item.id === id));
+  if (invalid.length > 0) throw new Error(`Unknown item id(s): ${invalid.join(', ')}`);
+  const outfit: Outfit = {
+    id: makeId('outfit'),
+    name: input.name?.trim() || `Tenue ${state.outfits.length + 1}`,
+    itemIds: uniqueIds,
+    cover: input.cover ?? 'community-outfit-stack',
+    createdAt: Date.now(),
+  };
+  setState((s) => ({ ...s, outfits: [...s.outfits, outfit] }));
+  return outfit;
+}
+
+export function updateOutfit(
+  id: string,
+  patch: Partial<Pick<Outfit, 'name' | 'itemIds' | 'cover'>>,
+): Outfit | null {
+  const existing = state.outfits.find((outfit) => outfit.id === id);
+  if (!existing) return null;
+  if (patch.itemIds) {
+    const uniqueIds = Array.from(new Set(patch.itemIds));
+    if (uniqueIds.length === 0) throw new Error('An outfit needs at least one item.');
+    const invalid = uniqueIds.filter((itemId) => !state.items.some((item) => item.id === itemId));
+    if (invalid.length > 0) throw new Error(`Unknown item id(s): ${invalid.join(', ')}`);
+    patch = { ...patch, itemIds: uniqueIds };
+  }
+  const updated: Outfit = { ...existing, ...patch };
+  setState((s) => ({
+    ...s,
+    outfits: s.outfits.map((outfit) => (outfit.id === id ? updated : outfit)),
+  }));
+  return updated;
+}
+
+export function deleteOutfit(id: string): boolean {
+  if (!state.outfits.some((outfit) => outfit.id === id)) return false;
+  setState((s) => ({
+    ...s,
+    outfits: s.outfits.filter((outfit) => outfit.id !== id),
+    plans: s.plans.filter((plan) => plan.outfitId !== id),
+  }));
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Calendar / planning actions
+// ---------------------------------------------------------------------------
+
+export function planOutfit(date: string, outfitId: string, occasion?: string): CalendarPlan {
+  if (!isDateKey(date)) throw new Error('Invalid date, expected YYYY-MM-DD.');
+  if (!state.outfits.some((outfit) => outfit.id === outfitId)) {
+    throw new Error(`Unknown outfit id: ${outfitId}`);
+  }
+  const plan: CalendarPlan = { date, outfitId, ...(occasion ? { occasion } : {}) };
+  setState((s) => ({
+    ...s,
+    plans: [...s.plans.filter((existing) => existing.date !== date), plan],
+  }));
+  return plan;
+}
+
+export function unplanOutfit(date: string): boolean {
+  const existed = state.plans.some((plan) => plan.date === date);
+  if (existed) setState((s) => ({ ...s, plans: s.plans.filter((plan) => plan.date !== date) }));
+  return existed;
+}
+
+export function addCalendarEvent(input: {
+  date: string;
+  title: string;
+  time?: string;
+  note?: string;
+}): CalendarEvent {
+  if (!isDateKey(input.date)) throw new Error('Invalid date, expected YYYY-MM-DD.');
+  const title = input.title.trim();
+  if (!title) throw new Error('Event title is required.');
+  const event: CalendarEvent = {
+    id: makeId('event'),
+    date: input.date,
+    title,
+    ...(input.time ? { time: input.time } : {}),
+    ...(input.note ? { note: input.note } : {}),
+  };
+  setState((s) => ({ ...s, events: [...s.events, event] }));
+  return event;
+}
+
+export function deleteCalendarEvent(id: string): boolean {
+  const existed = state.events.some((event) => event.id === id);
+  if (existed) setState((s) => ({ ...s, events: s.events.filter((event) => event.id !== id) }));
+  return existed;
+}
+
+export function addDaySelfie(date: string, image: AppImageKey = 'thoughts-london-fashion'): DaySelfie {
+  if (!isDateKey(date)) throw new Error('Invalid date, expected YYYY-MM-DD.');
+  const selfie: DaySelfie = { date, image };
+  setState((s) => ({
+    ...s,
+    selfies: [...s.selfies.filter((existing) => existing.date !== date), selfie],
+  }));
+  return selfie;
+}
+
+// ---------------------------------------------------------------------------
+// Wishlist actions
+// ---------------------------------------------------------------------------
+
+export function addWishlistItem(input: {
+  name: string;
+  url?: string;
+  price?: string;
+  image?: AppImageKey;
+}): WishlistItem {
+  const name = input.name.trim();
+  if (!name) throw new Error('Wishlist item name is required.');
+  const item: WishlistItem = {
+    id: makeId('wish'),
+    name,
+    image: input.image ?? 'wishlist-leather-bag',
+    ...(input.url ? { url: input.url } : {}),
+    ...(input.price ? { price: input.price } : {}),
+  };
+  setState((s) => ({ ...s, wishlist: [...s.wishlist, item] }));
+  return item;
+}
+
+export function removeWishlistItem(id: string): boolean {
+  const existed = state.wishlist.some((item) => item.id === id);
+  if (existed) setState((s) => ({ ...s, wishlist: s.wishlist.filter((item) => item.id !== id) }));
+  return existed;
+}
+
+// ---------------------------------------------------------------------------
+// Community actions
+// ---------------------------------------------------------------------------
+
+export function setCommunityFilter(filter: CommunityFilter) {
+  setState((s) => ({
+    ...s,
+    community: { ...s.community, filter },
+    navigation: { ...s.navigation, activeTab: 'community', overlay: null },
+  }));
+}
+
+export function toggleCommunityLike(postId: string): boolean {
+  const liked = state.community.likes.includes(postId);
+  setState((s) => ({
+    ...s,
+    community: {
+      ...s.community,
+      likes: liked
+        ? s.community.likes.filter((id) => id !== postId)
+        : [...s.community.likes, postId],
+    },
+  }));
+  return !liked;
+}
+
+export function toggleCommunityFollow(accountId: string): boolean {
+  const followed = state.community.follows.includes(accountId);
+  setState((s) => ({
+    ...s,
+    community: {
+      ...s.community,
+      follows: followed
+        ? s.community.follows.filter((id) => id !== accountId)
+        : [...s.community.follows, accountId],
+    },
+  }));
+  return !followed;
+}
+
+export function addCommunityItemToWardrobe(communityItemId = 'fox-tee'): {
+  item: WardrobeItem;
+  alreadyImported: boolean;
+} {
+  if (communityItemId !== 'fox-tee') throw new Error(`Unknown community item: ${communityItemId}`);
+  const existing = state.items.find((item) => item.source === communityItemId);
+  if (existing) return { item: existing, alreadyImported: true };
+  const item = addWardrobeItem({ ...COMMUNITY_ITEM_TEMPLATE });
+  setState((s) => ({
+    ...s,
+    community: {
+      ...s.community,
+      importedItems: Array.from(new Set([...s.community.importedItems, communityItemId])),
+    },
+  }));
+  return { item, alreadyImported: false };
+}
+
+// ---------------------------------------------------------------------------
+// AI credits actions
+// ---------------------------------------------------------------------------
+
+export function consumeAiCredit(): boolean {
+  if (state.ai.credits <= 0) return false;
+  setState((s) => ({ ...s, ai: { ...s.ai, credits: s.ai.credits - 1 } }));
+  return true;
+}
+
+export function addAiCredits(amount: number) {
+  setState((s) => ({ ...s, ai: { ...s.ai, credits: s.ai.credits + amount } }));
+}
+
+export function unlockAiFeatureWithCredits(packCredits: number): number {
+  const bonus = state.ai.unlocked ? 0 : 20;
+  const newBalance = state.ai.credits + packCredits + bonus;
+  setState((s) => ({
+    ...s,
+    ai: { credits: newBalance, unlocked: true },
+  }));
+  return newBalance;
+}

@@ -6,20 +6,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
 import PhotoVisual from '../components/PhotoVisual';
-import { CATEGORIES, CATEGORY_ICONS, FAKE_ITEMS, type FakeItem } from '../data/fakeData';
+import { CATEGORIES, CATEGORY_ICONS, type FakeItem } from '../data/fakeData';
+import { toggleWardrobeFavorite, useAppState } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 type Props = {
   onOpenWishlist: () => void;
   onOpenStats: () => void;
 };
-
-const STATS = [
-  { value: '30', label: 'Articles' },
-  { value: '6', label: 'Looks' },
-  { value: '0', label: 'Selfies' },
-  { value: '1', label: 'Lookbook' },
-];
 
 function ItemCard({
   item,
@@ -70,33 +64,30 @@ function ItemCard({
 
 export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   const insets = useSafeAreaInsets();
+  const { items, outfits, selfies } = useAppState();
   const [category, setCategory] = useState<string>('Tout');
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [hiddenOnly, setHiddenOnly] = useState(false);
   const [filtersOn, setFiltersOn] = useState(false);
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(
-    () => new Set(FAKE_ITEMS.filter((i) => i.favorite).map((i) => i.id)),
-  );
+
+  const stats = [
+    { value: String(items.length), label: 'Articles' },
+    { value: String(outfits.length), label: 'Looks' },
+    { value: String(selfies.length), label: 'Selfies' },
+    { value: '1', label: 'Lookbook' },
+  ];
 
   const visibleItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return FAKE_ITEMS.filter((item) => {
+    return items.filter((item) => {
       if (category !== 'Tout' && item.category !== category) return false;
-      if (favoritesOnly && !favoriteIds.has(item.id)) return false;
+      if (favoritesOnly && !item.favorite) return false;
       if (hiddenOnly && !item.hidden) return false;
       if (q && !`${item.name} ${item.category}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [category, search, favoritesOnly, hiddenOnly, favoriteIds]);
-
-  const toggleFavorite = (id: string) =>
-    setFavoriteIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  }, [items, category, search, favoritesOnly, hiddenOnly]);
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
@@ -125,7 +116,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
           <Text style={styles.name}>Tartar</Text>
           <Text style={styles.handle}>@zaiiira78</Text>
           <View style={styles.statsRow}>
-            {STATS.map((stat, index) => (
+            {stats.map((stat, index) => (
               <View key={stat.label} style={[styles.statCol, index === 0 && styles.statColActive]}>
                 <Text style={styles.statValue}>{stat.value}</Text>
                 <Text style={[styles.statLabel, index === 0 && styles.statLabelActive]}>{stat.label}</Text>
@@ -196,8 +187,8 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
             <ItemCard
               key={item.id}
               item={item}
-              isFavorite={favoriteIds.has(item.id)}
-              onToggleFavorite={() => toggleFavorite(item.id)}
+              isFavorite={Boolean(item.favorite)}
+              onToggleFavorite={() => toggleWardrobeFavorite(item.id)}
             />
           ))}
         </View>

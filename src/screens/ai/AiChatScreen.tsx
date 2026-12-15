@@ -18,15 +18,22 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { createInitialHistory, runAssistantTurn } from '../../ai/orchestrator';
+import type { ChatMessage } from '../../ai/client';
 import PhotoVisual from '../../components/PhotoVisual';
 import SlidingTabs from '../../components/SlidingTabs';
 import { AnimatedMount, useSheetAnimation } from '../../components/ScreenTransition';
-import { FAKE_ITEMS, type FakeItem } from '../../data/fakeData';
+import {
+  addAiCredits,
+  consumeAiCredit,
+  unlockAiFeatureWithCredits,
+  useAppState,
+  type WardrobeItem,
+} from '../../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
 import { PaywallScreen, RechargeModal } from './AiPaywall';
 
 type Props = {
-  initialCredits: number;
   onClose: () => void;
 };
 
@@ -66,12 +73,6 @@ const LIVE_AI_REPLIES = [
   'With your blue jeans.',
   'White sneakers would be perfect — they brighten the whole look.',
   'Earthy tones like beige and ecru suit it beautifully.',
-];
-
-const ADVICE_TIPS = [
-  'Based on your wardrobe, I suggest balancing light and dark pieces: try your cream hoodie with the black pants and white sneakers for an effortless everyday look.',
-  'You already own three very similar blue tops — before buying another one, let’s style the ones you have in a new way.',
-  'For a polished look, repeat one color at least twice: shoes and bag in the same tone instantly ties an outfit together.',
 ];
 
 function Waveform({ listening, light = false, compact = false }: { listening: boolean; light?: boolean; compact?: boolean }) {
@@ -223,11 +224,13 @@ function AiMenuSheet({
   );
 }
 
-export default function AiChatScreen({ initialCredits, onClose }: Props) {
+export default function AiChatScreen({ onClose }: Props) {
   const insets = useSafeAreaInsets();
+  const appState = useAppState();
+  const credits = appState.ai.credits;
+  const unlocked = appState.ai.unlocked;
+  const items = appState.items;
   const [tab, setTab] = useState<TabKey>('free');
-  const [credits, setCredits] = useState(initialCredits);
-  const [unlocked, setUnlocked] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
   const [input, setInput] = useState('');
@@ -237,13 +240,24 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [rechargeOpen, setRechargeOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
-  const [pending, setPending] = useState<{ text: string; attach: FakeItem | null } | null>(null);
-  const [selectedPlanDay, setSelectedPlanDay] = useState(1);
-  const [plannedDays, setPlannedDays] = useState<Set<number>>(() => new Set([1]));
+  const [pending, setPending] = useState<{ text: string; attach: WardrobeItem | null } | null>(null);
+  const [selectedPlanDay, setSelectedPlanDay] = useState(2);
   const [liveMuted, setLiveMuted] = useState(false);
   const [liveTranscripts, setLiveTranscripts] = useState<{ id: string; role: 'user' | 'ai'; text: string }[]>([]);
   const [exitingId, setExitingId] = useState<string | null>(null);
   const liveTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const historyRef = useRef<ChatMessage[]>(createInitialHistory());
+
+  const plannedDays = new Set(
+    appState.plans
+      .filter((plan) => plan.date.startsWith('2026-12-'))
+      .map((plan) => Number(plan.date.slice(8, 10))),
+  );
+  const selectedPlanDate = `2026-12-${String(selectedPlanDay).padStart(2, '0')}`;
+  const selectedPlan = appState.plans.find((plan) => plan.date === selectedPlanDate);
+  const selectedPlanOutfit = selectedPlan
+    ? appState.outfits.find((outfit) => outfit.id === selectedPlan.outfitId)
+    : undefined;
 
   const player = useVideoPlayer(require('../../../assets/ai/sweater.mp4'), (p) => {
     p.loop = true;
@@ -269,11 +283,10 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   useEffect(() => () => {
     liveTimers.current.forEach(clearTimeout);
   }, []);
-  const adviceCounter = useRef(0);
   const scrollRef = useRef<any>(null);
 
-  const attachedItem: FakeItem | null =
-    attachIndex !== null ? FAKE_ITEMS[attachIndex % FAKE_ITEMS.length] : null;
+  const attachedItem: WardrobeItem | null =
+    attachIndex !== null && items.length > 0 ? items[attachIndex % items.length] : null;
 
   const appendMessages = (newMessages: Message[]) => {
     setMessages((prev) => [...prev, ...newMessages]);
@@ -286,90 +299,73 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
     }, 120);
   };
 
-  const buildResponses = (text: string, attach: FakeItem | null): Message[] => {
-    const lower = text.toLowerCase();
-    const id = () => `${Date.now()}-${Math.random()}`;
-
-    if (attach || /outfit|wear|piece|style/.test(lower)) {
-      const weekday = WEEKDAYS[(4 + selectedPlanDay - 1) % 7];
-      setPlannedDays((prev) => new Set(prev).add(selectedPlanDay));
-      return [
-        {
-          id: id(),
-          role: 'ai',
-          text: `I've added the outfit created for ${weekday} the ${selectedPlanDay}`,
-          outfitCard: true,
-        },
-      ];
-    }
-
-    if (/import|gallery|upload|photo|clothes|wardrobe/.test(lower)) {
-      return [
-        { id: id(), role: 'ai', text: 'Of course!' },
-        {
-          id: id(),
-          role: 'aiText',
-          text: 'I can import your clothes straight from your gallery. Every photo is cleaned up to look like a product sheet, then sorted automatically by category, color, season and pattern — no manual work.',
-          importLink: true,
-          productRow: true,
-        },
-      ];
-    }
-
-    if (/weather|tomorrow|week|plan|calendar|rain|cold|hot/.test(lower)) {
-      return [
-        {
-          id: id(),
-          role: 'ai',
-          text: `Based on the weather and your calendar, I've planned this week's outfits around your favorites. Tomorrow looks mild — perfect for layers.`,
-        },
-      ];
-    }
-
-    const tip = ADVICE_TIPS[adviceCounter.current % ADVICE_TIPS.length];
-    adviceCounter.current += 1;
-    return [{ id: id(), role: 'ai', text: tip }];
-  };
-
-  const doSend = (rawText: string, attach: FakeItem | null) => {
+  const doSend = async (rawText: string, attach: WardrobeItem | null) => {
     const text = rawText.trim();
     if (!text && !attach) return;
-    setCredits((c) => c - 1);
+    if (!consumeAiCredit()) {
+      setPending({ text: rawText, attach });
+      setRechargeOpen(true);
+      return;
+    }
     const userText = text || 'Create an outfit with this piece';
     appendMessages([{ id: `${Date.now()}-u`, role: 'user', text: userText }]);
     setInput('');
     setAttachIndex(null);
     setThinking(true);
-    setTimeout(() => {
+
+    const attachContext = attach
+      ? `\n\n(Attached wardrobe item: ${attach.name}, id: ${attach.id}, category: ${attach.category})`
+      : '';
+    const planContext =
+      tab === 'plan' ? `\n\n(Currently selected day in the Plan tab: ${selectedPlanDate})` : '';
+    const nextHistory: ChatMessage[] = [
+      ...historyRef.current,
+      { role: 'user', content: `${userText}${attachContext}${planContext}` },
+    ];
+
+    try {
+      const result = await runAssistantTurn({ history: nextHistory });
+      historyRef.current = result.history;
       setThinking(false);
-      appendMessages(buildResponses(text, attach));
-    }, 900);
+      appendMessages([{ id: `${Date.now()}-a`, role: 'ai', text: result.reply }]);
+    } catch (error) {
+      setThinking(false);
+      addAiCredits(1);
+      const detail = error instanceof Error ? error.message : 'Unknown error';
+      appendMessages([
+        {
+          id: `${Date.now()}-err`,
+          role: 'ai',
+          text: `Sorry, I couldn't complete that request. ${detail}`,
+        },
+      ]);
+    }
   };
 
-  const sendPrompt = (rawText: string, attach: FakeItem | null) => {
+  const sendPrompt = (rawText: string, attach: WardrobeItem | null) => {
+    if (thinking) return;
     if (credits <= 0) {
       setPending({ text: rawText, attach });
       setRechargeOpen(true);
       return;
     }
-    doSend(rawText, attach);
+    void doSend(rawText, attach);
   };
 
   const handleRechargeContinue = (packCredits: number) => {
-    setCredits((c) => c + packCredits);
+    addAiCredits(packCredits);
     setRechargeOpen(false);
     if (pending) {
       const p = pending;
       setPending(null);
-      setTimeout(() => doSend(p.text, p.attach), 150);
+      setTimeout(() => {
+        void doSend(p.text, p.attach);
+      }, 150);
     }
   };
 
   const handlePurchase = (packCredits: number) => {
-    const bonus = unlocked ? 0 : 20;
-    const newBalance = credits + packCredits + bonus;
-    setCredits(newBalance);
-    setUnlocked(true);
+    const newBalance = unlockAiFeatureWithCredits(packCredits);
     setPaywallOpen(false);
     appendMessages([
       {
@@ -381,7 +377,9 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   };
 
   const cycleAttach = () =>
-    setAttachIndex((prev) => (prev === null ? 0 : prev < FAKE_ITEMS.length - 1 ? prev + 1 : null));
+    setAttachIndex((prev) =>
+      items.length === 0 ? null : prev === null ? 0 : prev < items.length - 1 ? prev + 1 : null,
+    );
 
   const clearLiveTimers = () => {
     liveTimers.current.forEach(clearTimeout);
@@ -547,9 +545,21 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
             </Text>
           </View>
           <View style={styles.outfitThumbCard}>
-            <PhotoVisual image="wardrobe-grey-hoodie" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
-            <PhotoVisual image="wardrobe-black-jeans" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
-            <PhotoVisual image="wardrobe-cream-sneakers" width={46} height={46} fit="contain" style={{ borderRadius: radius.field }} />
+            {selectedPlanOutfit ? (
+              <PhotoVisual
+                image={selectedPlanOutfit.cover}
+                width={84}
+                height={112}
+                fit="cover"
+                style={{ borderRadius: radius.field }}
+              />
+            ) : (
+              <>
+                <PhotoVisual image="wardrobe-grey-hoodie" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
+                <PhotoVisual image="wardrobe-black-jeans" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
+                <PhotoVisual image="wardrobe-cream-sneakers" width={46} height={46} fit="contain" style={{ borderRadius: radius.field }} />
+              </>
+            )}
           </View>
         </View>
       ) : (
