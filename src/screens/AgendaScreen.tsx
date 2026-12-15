@@ -75,7 +75,7 @@ function OccasionSheet({
   );
 }
 
-export default function AgendaScreen() {
+export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () => void }) {
   const insets = useSafeAreaInsets();
   const [selectedDay, setSelectedDay] = useState(15);
   const [liked, setLiked] = useState(false);
@@ -94,9 +94,9 @@ export default function AgendaScreen() {
           <View style={styles.locationPill}>
             <Text style={styles.locationLabel}>Définir l’emplacement</Text>
           </View>
-          <View style={styles.topIconButton}>
+          <Pressable accessibilityLabel="Calendrier" style={styles.topIconButton} onPress={onOpenCalendar}>
             <Ionicons name="calendar-outline" size={22} color={colors.ink} />
-          </View>
+          </Pressable>
           <View style={styles.creditPill}>
             <Ionicons name="flash" size={16} color={colors.ink} />
             <Text style={styles.creditLabel}>0</Text>

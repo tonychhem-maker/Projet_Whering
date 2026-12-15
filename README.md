@@ -35,7 +35,8 @@ Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
 - [ ] **Recréation de l'app actuelle** (prototype iPhone fidèle aux screenshots) — avant la feature, voir [`docs/plan-recreation-app.md`](docs/plan-recreation-app.md)
   - [x] P1 — 4 onglets principaux (Communauté, Agenda, Style, Garde-robe) + Liste d'envies, prototype cliquable, visuels factices (blocs + icônes)
   - [x] P2 — Communauté approfondie (feeds Outfits/Items/Style Submissions/Outfit Selfies/Moodboard Images, détail de soumission, Thoughts liste + article)
-  - [ ] P3 — Agenda & calendrier · P4 — Création · P5 — Ajout d'articles & stats complètes
+  - [x] P3 — Calendrier (Mois/Aperçu, widget, feuilles jour, partage) + formulaire événement ; feuille « Look programmé ! » déjà en place depuis P1
+  - [ ] P4 — Création · P5 — Ajout d'articles & stats complètes
 - [ ] Feature AI Stylist (entrée Style à la place de Moodboard, onboarding → Chat libre → Planifier → Vue live → crédits)
 
 ## Lancer le squelette

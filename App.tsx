@@ -9,6 +9,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import BottomNav, { type TabKey } from './src/components/BottomNav';
 import WebPhoneFrame from './src/components/WebPhoneFrame';
 import AgendaScreen from './src/screens/AgendaScreen';
+import CalendarScreen from './src/screens/CalendarScreen';
 import CommunityScreen from './src/screens/CommunityScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import StyleScreen from './src/screens/StyleScreen';
@@ -18,7 +19,7 @@ import { colors, fontFamily, fontSize, radius, shadows, spacing } from './src/th
 
 const CREATE_OPTIONS = ['Tenue', 'Lookbook', 'Liste de souhaits', 'Moodboard'];
 
-type Overlay = 'wishlist' | 'stats' | null;
+type Overlay = 'wishlist' | 'stats' | 'calendar' | null;
 
 function CreateMenuSheet({ bottom, onClose }: { bottom: number; onClose: () => void }) {
   return (
@@ -73,6 +74,15 @@ function Shell() {
     );
   }
 
+  if (overlay === 'calendar') {
+    return (
+      <View style={styles.root}>
+        <StatusBar style="dark" />
+        <CalendarScreen onClose={() => setOverlay(null)} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
@@ -84,7 +94,7 @@ function Shell() {
           onOpenCreateMenu={openCreateMenu}
         />
       ) : activeTab === 'agenda' ? (
-        <AgendaScreen />
+        <AgendaScreen onOpenCalendar={() => setOverlay('calendar')} />
       ) : activeTab === 'style' ? (
         <StyleScreen />
       ) : (
