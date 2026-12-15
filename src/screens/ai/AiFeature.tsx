@@ -78,7 +78,7 @@ function OnboardingScreen({
         <FloatView style={styles.collageCenter}>
           <Image
             source={require('../../../assets/ai/collage-spiral.png')}
-            style={{ width: 260, height: 287 }}
+            style={{ width: 240, height: 265 }}
             resizeMode="contain"
           />
         </FloatView>
@@ -262,16 +262,16 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   collage: {
-    flex: 1,
-    position: 'relative',
+    height: 270,
     marginTop: spacing.sm,
+    position: 'relative',
     width: '100%',
   },
   collageItem: {
     position: 'absolute',
   },
   collageCenter: {
-    flex: 1,
+    height: 270,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.sm,
@@ -280,13 +280,13 @@ const styles = StyleSheet.create({
   collagePhotoLeft: {
     position: 'absolute',
     left: '3%',
-    top: '2%',
+    top: 2,
     borderRadius: 18,
   },
   collagePhotoRight: {
     position: 'absolute',
     right: '2%',
-    top: '34%',
+    top: 74,
     borderRadius: 16,
   },
   onboardingTitle: {
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     lineHeight: 42,
     color: colors.ink,
     textAlign: 'center',
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
     paddingHorizontal: spacing.lg,
   },
   onboardingBody: {
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.ink,
     textAlign: 'center',
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
     paddingHorizontal: spacing.xl,
   },
   ctaButton: {
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     height: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   ctaLabel: {
     fontFamily: fontFamily.uiSemiBold,

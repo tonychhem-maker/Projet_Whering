@@ -256,15 +256,15 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(glowAnim, { toValue: 1, duration: 2800, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
-        Animated.timing(glowAnim, { toValue: 0, duration: 2800, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(glowAnim, { toValue: 1, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(glowAnim, { toValue: 0, duration: 2400, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
       ]),
     );
     loop.start();
     return () => loop.stop();
   }, [glowAnim]);
-  const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] });
-  const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [8, -8] });
+  const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
+  const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [18, -18] });
 
   useEffect(() => () => {
     liveTimers.current.forEach(clearTimeout);
@@ -649,7 +649,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
         pointerEvents="none"
       >
         <LinearGradient
-          colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.35)']}
+          colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.4)']}
           style={StyleSheet.absoluteFill}
         />
       </Animated.View>
