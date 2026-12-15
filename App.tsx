@@ -3,10 +3,11 @@ import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/spac
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BottomNav, { type TabKey } from './src/components/BottomNav';
+import WebPhoneFrame from './src/components/WebPhoneFrame';
 import AgendaScreen from './src/screens/AgendaScreen';
 import CommunityScreen from './src/screens/CommunityScreen';
 import StatsScreen from './src/screens/StatsScreen';
@@ -130,7 +131,13 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <Shell />
+      {Platform.OS === 'web' ? (
+        <WebPhoneFrame>
+          <Shell />
+        </WebPhoneFrame>
+      ) : (
+        <Shell />
+      )}
     </SafeAreaProvider>
   );
 }

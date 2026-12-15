@@ -44,5 +44,8 @@ npm install
 npx expo start
 ```
 
+En web (`npm run web`), l'app s'affiche dans un **cadre iPhone intégré**
+(Dynamic Island, barre de statut, fond blanc) — aucun réglage navigateur requis.
+
 > Les fichiers Recoleta (`font/Recoleta/*.otf`, sous licence) sont requis en local
 > et ne sont pas versionnés : sans eux, le chargement des polices échoue.
