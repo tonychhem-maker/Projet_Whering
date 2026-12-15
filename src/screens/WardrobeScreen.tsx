@@ -45,7 +45,7 @@ function ItemCard({
 
   return (
     <View style={styles.itemCard}>
-      <FakeVisual bg={item.bg} icon={item.icon} size={132} iconSize={62} style={styles.itemVisual} />
+      <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={132} iconSize={62} style={styles.itemVisual} />
       {item.hidden ? (
         <View style={styles.hiddenBadge}>
           <Ionicons name="eye-off-outline" size={18} color={colors.ink} />

@@ -136,7 +136,7 @@ export default function StatsScreen({ onBack }: Props) {
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newRow}>
               {FAKE_ITEMS.slice(0, 5).map((item) => (
-                <FakeVisual key={item.id} bg={item.bg} icon={item.icon} size={92} iconSize={46} />
+                <FakeVisual key={item.id} bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={92} iconSize={46} />
               ))}
             </ScrollView>
           </View>

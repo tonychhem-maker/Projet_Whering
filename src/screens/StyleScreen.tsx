@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
+import CroppedVisual from '../components/CroppedVisual';
 import SlidingTabs from '../components/SlidingTabs';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
@@ -23,22 +24,23 @@ type CanvasItem = {
   piece: string;
   rotate: string;
   pinned?: boolean;
+  atlasAsset?: 'wardrobe-beige-tank' | 'wardrobe-black-velvet-dress' | 'wardrobe-hiking-boots' | 'wardrobe-grey-hoodie' | 'wardrobe-red-floral-dress';
 };
 
 const DRESS_LAYOUTS: CanvasItem[][] = [
   [
-    { id: 'a', icon: 'tshirt-v', bg: '#F2F0EB', piece: 'haut', rotate: '-3deg' },
-    { id: 'b', icon: 'hanger', bg: '#F6E8EE', piece: 'robe', rotate: '4deg', pinned: true },
-    { id: 'c', icon: 'shoe-sneaker', bg: '#EEF0EA', piece: 'chaussures', rotate: '-6deg', pinned: true },
+    { id: 'a', icon: 'tshirt-v', bg: '#F2F0EB', piece: 'haut', rotate: '-3deg', atlasAsset: 'wardrobe-beige-tank' },
+    { id: 'b', icon: 'hanger', bg: '#F6E8EE', piece: 'robe', rotate: '4deg', pinned: true, atlasAsset: 'wardrobe-black-velvet-dress' },
+    { id: 'c', icon: 'shoe-sneaker', bg: '#EEF0EA', piece: 'chaussures', rotate: '-6deg', pinned: true, atlasAsset: 'wardrobe-hiking-boots' },
   ],
   [
-    { id: 'a', icon: 'tshirt-v', bg: '#F2F0EB', piece: 'haut', rotate: '5deg' },
-    { id: 'b', icon: 'hanger', bg: '#F6E8EE', piece: 'robe', rotate: '-4deg', pinned: true },
+    { id: 'a', icon: 'tshirt-v', bg: '#F2F0EB', piece: 'haut', rotate: '5deg', atlasAsset: 'wardrobe-grey-hoodie' },
+    { id: 'b', icon: 'hanger', bg: '#F6E8EE', piece: 'robe', rotate: '-4deg', pinned: true, atlasAsset: 'wardrobe-red-floral-dress' },
     { id: 'c', icon: 'shoe-sneaker', bg: '#EEF0EA', piece: 'chaussures', rotate: '7deg' },
   ],
   [
-    { id: 'a', icon: 'tshirt-v', bg: '#F2F0EB', piece: 'haut', rotate: '0deg', pinned: true },
-    { id: 'b', icon: 'hanger', bg: '#F6E8EE', piece: 'robe', rotate: '6deg' },
+    { id: 'a', icon: 'tshirt-v', bg: '#F2F0EB', piece: 'haut', rotate: '0deg', pinned: true, atlasAsset: 'wardrobe-beige-tank' },
+    { id: 'b', icon: 'hanger', bg: '#F6E8EE', piece: 'robe', rotate: '6deg', atlasAsset: 'wardrobe-black-velvet-dress' },
     { id: 'c', icon: 'shoe-sneaker', bg: '#EEF0EA', piece: 'chaussures', rotate: '-3deg', pinned: true },
   ],
 ];
@@ -68,7 +70,7 @@ function DressMeTab() {
             ]}
             onPress={() => setSelectedId(selectedId === item.id ? null : item.id)}
           >
-            <FakeVisual bg={item.bg} icon={item.icon} size={104} iconSize={56} />
+            {item.atlasAsset ? <CroppedVisual asset={item.atlasAsset} width={104} height={104} /> : <FakeVisual bg={item.bg} icon={item.icon} size={104} iconSize={56} />}
             {item.pinned ? (
               <MaterialCommunityIcons name="pin" size={18} color={colors.ink} style={styles.pin} />
             ) : null}
@@ -125,18 +127,7 @@ function MoodboardTab() {
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.moodContent}>
       <View style={styles.moodCollage}>
-        <FakeVisual bg="#F2D8C9" icon="account-outline" size={128} iconSize={64} style={[styles.moodBlock, { top: 60, left: 0, transform: [{ rotate: '-3deg' }] }]} />
-        <FakeVisual bg="#DCE8D8" icon="sunglasses" size={104} iconSize={52} style={[styles.moodBlock, { top: 6, right: 24, transform: [{ rotate: '4deg' }] }]} />
-        <FakeVisual bg="#F6E8EE" icon="tshirt-crew" size={116} iconSize={58} style={[styles.moodBlock, { top: 150, left: 90, transform: [{ rotate: '2deg' }] }]} />
-        <FakeVisual bg="#ECEEF0" icon="shoe-sneaker" size={92} iconSize={46} style={[styles.moodBlock, { top: 210, right: 0, transform: [{ rotate: '-5deg' }] }]} />
-        <View style={[styles.sticker, styles.stickerOrange, { top: 46, left: 18 }]}>
-          <Text style={styles.stickerOrangeText}>CELEB INSPO</Text>
-        </View>
-        <View style={[styles.sticker, styles.stickerLavender, { bottom: 54, right: 30 }]}>
-          <Text style={styles.stickerLavenderText}>LISBON GIRLS TRIP</Text>
-        </View>
-        <MaterialCommunityIcons name="star-four-points" size={20} color="#38BDF8" style={[styles.moodSparkle, { top: 36, left: '42%' }]} />
-        <MaterialCommunityIcons name="star-four-points" size={16} color="#C4B5FD" style={[styles.moodSparkle, { top: 44, left: '50%' }]} />
+        <CroppedVisual asset="style-moodboard-collage" width={320} height={300} />
       </View>
       <Text style={styles.moodTitle}>Toute votre inspiration en un seul endroit</Text>
       <Text style={styles.moodBody}>

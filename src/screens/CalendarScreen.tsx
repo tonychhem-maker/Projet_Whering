@@ -16,15 +16,15 @@ type Props = {
   initialOpenDay?: number | null;
 };
 
-const MONTH_THUMBS: Record<number, { icon: ClothingIconName; bg: string }> = {
-  1: { icon: 'tshirt-crew', bg: '#ECECEC' },
-  2: { icon: 'hanger', bg: '#F6E8EE' },
-  3: { icon: 'tshirt-v', bg: '#FAE7E7' },
+const MONTH_THUMBS: Record<number, { icon: ClothingIconName; bg: string; atlasAsset?: import('../components/CroppedVisual').AtlasAssetKey }> = {
+  1: { icon: 'tshirt-crew', bg: '#ECECEC', atlasAsset: 'wardrobe-grey-hoodie' },
+  2: { icon: 'hanger', bg: '#F6E8EE', atlasAsset: 'wardrobe-red-floral-dress' },
+  3: { icon: 'tshirt-v', bg: '#FAE7E7', atlasAsset: 'wardrobe-beige-tank' },
 };
 
-const NOV_THUMBS: Record<number, { icon: ClothingIconName; bg: string }> = {
-  3: { icon: 'tshirt-crew', bg: '#ECECEC' },
-  30: { icon: 'account-outline', bg: '#D8C3E8' },
+const NOV_THUMBS: Record<number, { icon: ClothingIconName; bg: string; atlasAsset?: import('../components/CroppedVisual').AtlasAssetKey }> = {
+  3: { icon: 'tshirt-crew', bg: '#ECECEC', atlasAsset: 'wardrobe-grey-hoodie' },
+  30: { icon: 'account-outline', bg: '#D8C3E8', atlasAsset: 'thoughts-london-fashion' },
 };
 
 const SHARE_COLORS = [
@@ -58,7 +58,7 @@ function MiniMonth({
 }: {
   days: number;
   offset: number;
-  thumbs: Record<number, { icon: ClothingIconName; bg: string }>;
+  thumbs: Record<number, { icon: ClothingIconName; bg: string; atlasAsset?: import('../components/CroppedVisual').AtlasAssetKey }>;
   selectedDay?: number;
   onSelectDay?: (day: number) => void;
   compact?: boolean;
@@ -88,7 +88,7 @@ function MiniMonth({
           >
             <Text style={[styles.miniDayNumber, isSelected && styles.miniDayNumberSelected]}>{day}</Text>
             {thumb ? (
-              <FakeVisual bg={thumb.bg} icon={thumb.icon} size={compact ? 20 : 36} iconSize={compact ? 11 : 20} />
+              <FakeVisual bg={thumb.bg} icon={thumb.icon} atlasAsset={thumb.atlasAsset} size={compact ? 20 : 36} iconSize={compact ? 11 : 20} />
             ) : null}
           </Pressable>
         );
@@ -132,7 +132,7 @@ function ShareSheet({
               >
                 <Text style={[styles.shareCardDay, darkCard && styles.shareCardTitleDark]}>{day}</Text>
                 {NOV_THUMBS[day] ? (
-                  <FakeVisual bg={NOV_THUMBS[day].bg} icon={NOV_THUMBS[day].icon} size={22} iconSize={12} />
+                  <FakeVisual bg={NOV_THUMBS[day].bg} icon={NOV_THUMBS[day].icon} atlasAsset={NOV_THUMBS[day].atlasAsset} size={22} iconSize={12} />
                 ) : null}
               </View>
             ))}

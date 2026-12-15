@@ -156,7 +156,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
                   style={[styles.gridCard, isSelected && styles.gridCardSelected]}
                   onPress={() => toggleIn(setSelectedIds, item.id)}
                 >
-                  <FakeVisual bg={item.bg} icon={item.icon} size={104} iconSize={52} style={styles.gridVisual} />
+                  <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={104} iconSize={52} style={styles.gridVisual} />
                   {item.hidden ? (
                     <View style={styles.hiddenBadge}>
                       <Ionicons name="eye-off-outline" size={16} color={colors.ink} />

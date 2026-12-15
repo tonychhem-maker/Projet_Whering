@@ -11,9 +11,9 @@ type Props = {
 };
 
 const COVERS = [
-  { icon: 'tshirt-crew' as const, bg: '#F2F0EB' },
-  { icon: 'hanger' as const, bg: '#F6E8EE' },
-  { icon: 'shoe-sneaker' as const, bg: '#EEF0EA' },
+  { icon: 'tshirt-crew' as const, bg: '#F2F0EB', atlasAsset: 'wardrobe-beige-tank' as const },
+  { icon: 'hanger' as const, bg: '#F6E8EE', atlasAsset: 'wardrobe-black-velvet-dress' as const },
+  { icon: 'shoe-sneaker' as const, bg: '#EEF0EA', atlasAsset: 'wardrobe-hiking-boots' as const },
 ];
 
 /** Minimal invented creation form (no capture of Lookbook creation in the app). */
@@ -49,7 +49,7 @@ export default function LookbookCreateScreen({ onClose }: Props) {
               style={[styles.coverButton, index === cover && styles.coverButtonSelected]}
               onPress={() => setCover(index)}
             >
-              <FakeVisual bg={item.bg} icon={item.icon} size={88} iconSize={46} />
+              <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={88} iconSize={46} />
             </Pressable>
           ))}
         </View>

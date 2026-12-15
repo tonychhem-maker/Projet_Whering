@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../components/FakeVisual';
+import CroppedVisual from '../components/CroppedVisual';
 import { AnimatedMount, useSheetAnimation } from '../components/ScreenTransition';
 import { OCCASIONS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -20,12 +20,10 @@ const DAYS = [
 ];
 
 function OutfitVisual({ compact = false }: { compact?: boolean }) {
-  const size = compact ? 64 : 86;
+  const size = compact ? 132 : 190;
   return (
     <View style={styles.outfitVisual}>
-      <FakeVisual bg="#ECECEC" icon="tshirt-crew" size={size} iconSize={size * 0.52} />
-      <FakeVisual bg="#E9E8DF" icon="hanger" size={size} iconSize={size * 0.52} />
-      <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={size} iconSize={size * 0.52} />
+      <CroppedVisual asset="community-outfit-stack" width={size} height={size} />
     </View>
   );
 }

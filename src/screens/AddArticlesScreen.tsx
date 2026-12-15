@@ -42,7 +42,7 @@ function BasicsGrid({ query, expanded, category }: { query: string; expanded: bo
         const isAdded = addedIds.has(item.id);
         return (
           <View key={item.id} style={styles.basicItem}>
-            <FakeVisual bg={item.bg} icon={item.icon} size={120} iconSize={58} style={styles.basicVisual} />
+            <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={120} iconSize={58} style={styles.basicVisual} />
             <Pressable
               accessibilityLabel={isAdded ? 'Ajouté' : `Ajouter ${item.name}`}
               style={[styles.addButton, isAdded && styles.addButtonDone]}

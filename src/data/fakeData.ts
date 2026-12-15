@@ -1,4 +1,5 @@
 import type { ClothingIconName } from '../components/FakeVisual';
+import type { AtlasAssetKey } from '../components/CroppedVisual';
 
 export type FakeItem = {
   id: string;
@@ -6,6 +7,7 @@ export type FakeItem = {
   category: string;
   icon: ClothingIconName;
   bg: string;
+  atlasAsset?: AtlasAssetKey;
   hidden?: boolean;
   favorite?: boolean;
 };
@@ -23,13 +25,13 @@ export const CATEGORY_ICONS: Record<string, ClothingIconName> = {
 };
 
 export const FAKE_ITEMS: FakeItem[] = [
-  { id: 'i1', name: 'Bottines de randonnée', category: 'Chaussures', icon: 'shoe-formal', bg: '#E9E4D8', hidden: true },
-  { id: 'i2', name: 'Robe rouge à fleurs', category: 'Robes', icon: 'hanger', bg: '#FAE7E7', hidden: true },
-  { id: 'i3', name: 'Hoodie gris', category: 'Hauts', icon: 'tshirt-crew', bg: '#ECECEC', hidden: true },
-  { id: 'i4', name: 'Robe bordeaux à pois', category: 'Robes', icon: 'hanger', bg: '#F4E3E3', hidden: true },
+  { id: 'i1', name: 'Bottines de randonnée', category: 'Chaussures', icon: 'shoe-formal', bg: '#E9E4D8', atlasAsset: 'wardrobe-hiking-boots', hidden: true },
+  { id: 'i2', name: 'Robe rouge à fleurs', category: 'Robes', icon: 'hanger', bg: '#FAE7E7', atlasAsset: 'wardrobe-red-floral-dress', hidden: true },
+  { id: 'i3', name: 'Hoodie gris', category: 'Hauts', icon: 'tshirt-crew', bg: '#ECECEC', atlasAsset: 'wardrobe-grey-hoodie', hidden: true },
+  { id: 'i4', name: 'Robe bordeaux à pois', category: 'Robes', icon: 'hanger', bg: '#F4E3E3', atlasAsset: 'wardrobe-burgundy-dress', hidden: true },
   { id: 'i5', name: 'T-shirt blanc graphique', category: 'Hauts', icon: 'tshirt-v', bg: '#F2F0EB' },
   { id: 'i6', name: 'Sac bandoulière bleu', category: 'Sacs', icon: 'bag-personal', bg: '#E4EAF2', favorite: true },
-  { id: 'i7', name: 'Pantalon cargo', category: 'Bas', icon: 'hanger', bg: '#E9E8DF' },
+  { id: 'i7', name: 'Pantalon cargo', category: 'Bas', icon: 'hanger', bg: '#E9E8DF', atlasAsset: 'wardrobe-cargo-pants' },
   { id: 'i8', name: 'Sneakers blanches', category: 'Chaussures', icon: 'shoe-sneaker', bg: '#EEF0EA', favorite: true },
   { id: 'i9', name: 'Lunettes de soleil', category: 'Accessoires', icon: 'sunglasses', bg: '#F7ECD8', hidden: true },
   { id: 'i10', name: 'Montre argentée', category: 'Accessoires', icon: 'watch', bg: '#ECEEF0' },
@@ -47,6 +49,7 @@ export type Thought = {
   excerpt: string;
   author: string;
   bg: string;
+  atlasAsset?: AtlasAssetKey;
 };
 
 export const THOUGHTS: Thought[] = [
@@ -58,6 +61,7 @@ export const THOUGHTS: Thought[] = [
     excerpt: 'Photographer Cameron Hendry captures standout looks from the streets of London fashion week',
     author: 'Cameron Hendry',
     bg: '#D8C3E8',
+    atlasAsset: 'thoughts-london-fashion',
   },
   {
     id: 't2',

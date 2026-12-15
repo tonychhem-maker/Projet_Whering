@@ -94,7 +94,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
               ]}
               onPress={() => setSelectedUid(isSelected ? null : entry.uid)}
             >
-              <FakeVisual bg={entry.item.bg} icon={entry.item.icon} size={96} iconSize={52} />
+              <FakeVisual bg={entry.item.bg} icon={entry.item.icon} atlasAsset={entry.item.atlasAsset} size={96} iconSize={52} />
             </Pressable>
           );
         })}
@@ -130,7 +130,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.drawerRow}>
               {FAKE_ITEMS.map((item) => (
                 <Pressable key={item.id} style={styles.drawerTile} onPress={() => addItem(item)}>
-                  <FakeVisual bg={item.bg} icon={item.icon} size={76} iconSize={40} />
+                  <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={76} iconSize={40} />
                   <Text style={styles.drawerTileLabel} numberOfLines={1}>{item.name}</Text>
                 </Pressable>
               ))}

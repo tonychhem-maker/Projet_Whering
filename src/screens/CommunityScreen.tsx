@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
 import FakeVisual from '../components/FakeVisual';
+import CroppedVisual from '../components/CroppedVisual';
 import { AnimatedMount } from '../components/ScreenTransition';
 import { THOUGHTS, type Thought } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -104,12 +105,7 @@ function CardActions({
 function OutfitStack() {
   return (
     <View style={styles.outfitVisual}>
-      <View style={styles.outfitTopRow}>
-        <FakeVisual bg="#ECECEC" icon="tshirt-crew" size={86} style={{ transform: [{ rotate: '-4deg' }] }} />
-        <FakeVisual bg="#F2F0EB" icon="tshirt-v" size={96} style={{ marginLeft: -18, transform: [{ rotate: '3deg' }] }} />
-      </View>
-      <FakeVisual bg="#E9E8DF" icon="hanger" size={92} iconSize={46} />
-      <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={84} iconSize={44} />
+      <CroppedVisual asset="community-outfit-stack" width={220} height={220} />
     </View>
   );
 }
@@ -119,7 +115,7 @@ function SubmissionVisual({ variant }: { variant: 'shoes' | 'bag' }) {
     <View style={styles.submissionVisual}>
       {variant === 'shoes' ? (
         <>
-          <FakeVisual bg="#FDECEC" icon="shoe-sneaker" size={150} iconSize={80} style={{ transform: [{ rotate: '-8deg' }] }} />
+          <CroppedVisual asset="community-style-submission" width={220} height={220} />
           <FakeVisual bg="#E4EAF2" icon="bag-personal" size={104} iconSize={56} style={[styles.submissionOverlap, { transform: [{ rotate: '7deg' }] }]} />
           <FakeVisual bg="#FAF0E4" icon="sunglasses" size={88} iconSize={46} style={[styles.submissionOverlap2, { transform: [{ rotate: '-13deg' }] }]} />
         </>
@@ -169,7 +165,7 @@ function ThoughtsListOverlay({
         {visible.map((thought) => (
           <Pressable key={thought.id} style={styles.thoughtListCard} onPress={() => onOpenThought(thought)}>
             <View style={[styles.thoughtListPhoto, { backgroundColor: thought.bg }]}>
-              <MaterialCommunityIcons name="account-outline" size={110} color="rgba(255,255,255,0.75)" />
+              {thought.atlasAsset ? <CroppedVisual asset={thought.atlasAsset} width={320} height={230} fit="cover" /> : <MaterialCommunityIcons name="account-outline" size={110} color="rgba(255,255,255,0.75)" />}
               <Text style={styles.thoughtHeadline}>{thought.headline}</Text>
             </View>
             <View style={styles.thoughtMeta}>
@@ -199,7 +195,7 @@ function ThoughtDetailOverlay({
     <View style={styles.overlay}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         <View style={[styles.thoughtDetailHero, { backgroundColor: thought.bg, marginTop: insets.top }]}>
-          <MaterialCommunityIcons name="account-outline" size={150} color="rgba(255,255,255,0.8)" />
+          {thought.atlasAsset ? <CroppedVisual asset={thought.atlasAsset} width={390} height={340} fit="cover" /> : <MaterialCommunityIcons name="account-outline" size={150} color="rgba(255,255,255,0.8)" />}
           <Pressable
             accessibilityLabel="Retour aux articles"
             style={[styles.detailBackButton, { top: insets.top + spacing.sm }]}
@@ -420,7 +416,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
               {THOUGHTS.map((thought) => (
                 <Pressable key={thought.id} style={styles.thoughtCard} onPress={() => setOpenThought(thought)}>
                   <View style={[styles.thoughtPhoto, { backgroundColor: thought.bg }]}>
-                    <MaterialCommunityIcons name="account-outline" size={84} color="rgba(255,255,255,0.75)" />
+                    {thought.atlasAsset ? <CroppedVisual asset={thought.atlasAsset} width={280} height={170} fit="cover" /> : <MaterialCommunityIcons name="account-outline" size={84} color="rgba(255,255,255,0.75)" />}
                     <Text style={styles.thoughtHeadline}>{thought.headline}</Text>
                   </View>
                   <View style={styles.thoughtMeta}>
@@ -484,8 +480,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
               <FollowButton followed={follows.has('liam')} onPress={() => follows.toggle('liam')} />
             </View>
             <View style={styles.itemVisualArea}>
-              <FakeVisual bg="#F5F1EA" icon="tshirt-crew" size={190} iconSize={104} />
-              <Text style={styles.itemGraphicLabel}>FOX HOUND</Text>
+              <CroppedVisual asset="community-foxhound-tee" width={220} height={190} />
               <Pressable
                 accessibilityLabel="Ajouter à ma garde-robe"
                 style={[styles.addToWardrobeButton, addedItems.has('fox-tee') && styles.addToWardrobeButtonDone]}
@@ -576,23 +571,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
 
         {filter === 'Moodboard Images' ? (
           <View style={styles.moodboardGrid}>
-            {[
-              { icon: 'sunglasses' as const, bg: '#F7ECD8', h: 170 },
-              { icon: 'tshirt-crew' as const, bg: '#F3E2E2', h: 210 },
-              { icon: 'shoe-sneaker' as const, bg: '#EEF0EA', h: 150 },
-              { icon: 'bag-personal' as const, bg: '#E4EAF2', h: 190 },
-              { icon: 'watch' as const, bg: '#ECEEF0', h: 160 },
-              { icon: 'hanger' as const, bg: '#F6E8EE', h: 200 },
-            ].map((image, index) => (
-              <FakeVisual
-                key={index}
-                bg={image.bg}
-                icon={image.icon}
-                size={150}
-                iconSize={62}
-                style={[styles.moodboardTile, { height: image.h }]}
-              />
-            ))}
+            <CroppedVisual asset="style-moodboard-collage" width={320} height={420} />
           </View>
         ) : null}
       </ScrollView>
