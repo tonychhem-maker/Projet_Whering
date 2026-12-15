@@ -122,6 +122,8 @@ export default function AiFeature({ onClose }: Props) {
   const [step, setStep] = useState<1 | 2 | 'chat'>(1);
   const [transitioning, setTransitioning] = useState(false);
   const slideAnim = useRef(new Animated.Value(0)).current;
+  const chatOpacity = useRef(new Animated.Value(0)).current;
+  const [skipCross, setSkipCross] = useState(false);
   const uiOpacity = useRef(new Animated.Value(1)).current;
   const dropY = useRef(new Animated.Value(0)).current;
   const busy = useRef(false);
@@ -157,20 +159,33 @@ export default function AiFeature({ onClose }: Props) {
     ]).start(() => onClose());
   };
 
-  // Skip intro: smooth fade out, then fade in on the chat.
-  const handleSkip = () =>
-    fadeOutTo(() => {
-      setStep('chat');
-      dropY.setValue(0);
+  // Skip intro: crossfade — chat mounts underneath while onboarding fades out.
+  const handleSkip = () => {
+    if (busy.current) return;
+    busy.current = true;
+    setSkipCross(true);
+    chatOpacity.setValue(0);
+    Animated.parallel([
       Animated.timing(uiOpacity, {
+        toValue: 0,
+        duration: 320,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      Animated.timing(chatOpacity, {
         toValue: 1,
         duration: 320,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: Platform.OS !== 'web',
-      }).start(() => {
-        busy.current = false;
-      });
+      }),
+    ]).start(() => {
+      setStep('chat');
+      setSkipCross(false);
+      uiOpacity.setValue(1);
+      dropY.setValue(0);
+      busy.current = false;
     });
+  };
 
   // Next onboarding page: left-to-right slide (outgoing exits left, incoming arrives from right).
   const goNext = () => {
@@ -205,9 +220,8 @@ export default function AiFeature({ onClose }: Props) {
             style={[
               StyleSheet.absoluteFill,
               {
-                opacity: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.15] }),
                 transform: [
-                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -90] }) },
+                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -140] }) },
                 ],
               },
             ]}
@@ -219,9 +233,8 @@ export default function AiFeature({ onClose }: Props) {
             style={[
               StyleSheet.absoluteFill,
               {
-                opacity: slideAnim,
                 transform: [
-                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }) },
+                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [140, 0] }) },
                 ],
               },
             ]}
@@ -237,6 +250,11 @@ export default function AiFeature({ onClose }: Props) {
           onNext={step === 1 ? goNext : handleSkip}
         />
       )}
+      {skipCross ? (
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: chatOpacity }]}>
+          <AiChatScreen initialCredits={5} onClose={handleExit} />
+        </Animated.View>
+      ) : null}
     </Animated.View>
   );
 }
