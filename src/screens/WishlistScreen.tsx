@@ -21,10 +21,10 @@ export default function WishlistScreen({ onBack }: Props) {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.header}>
-        <Pressable accessibilityLabel="Retour" style={styles.headerButton} onPress={onBack}>
+        <Pressable accessibilityLabel="Back" style={styles.headerButton} onPress={onBack}>
           <Ionicons name="chevron-back" size={26} color={colors.ink} />
         </Pressable>
-        <Text style={styles.headerTitle}>Ma liste d’envies</Text>
+        <Text style={styles.headerTitle}>My wishlist</Text>
         <View style={styles.headerButton}>
           <Ionicons name="ellipsis-vertical" size={22} color={colors.ink} />
         </View>
@@ -46,10 +46,10 @@ export default function WishlistScreen({ onBack }: Props) {
             <MaterialCommunityIcons name="star-four-points" size={16} color="#C4B5FD" style={[styles.sparkle, { bottom: 24, right: '15%' }]} />
           </View>
 
-          <Text style={styles.title}>Vos onglets d’achats en un seul endroit</Text>
+          <Text style={styles.title}>Your shopping tabs in one place</Text>
           <Text style={styles.body}>
-            Créez une liste de souhaits avec des photos ou des liens vers des sites Web ci-dessous, et si
-            vous avez envie de partager, qui sait, vos souhaits se réaliseront peut-être…
+            Create a wishlist with photos or links to websites below, and if
+            you feel like sharing, who knows, your wishes might come true…
           </Text>
         </>
       ) : (
@@ -75,7 +75,7 @@ export default function WishlistScreen({ onBack }: Props) {
                 ) : null}
               </View>
               <Pressable
-                accessibilityLabel="Retirer de la liste d'envies"
+                accessibilityLabel="Remove from wishlist"
                 style={styles.wishRemove}
                 onPress={() => removeWishlistItem(item.id)}
               >
@@ -86,7 +86,7 @@ export default function WishlistScreen({ onBack }: Props) {
         </ScrollView>
       )}
 
-      <Pressable accessibilityLabel="Ajouter un souhait" style={styles.fabOuter}>
+      <Pressable accessibilityLabel="Add a wish" style={styles.fabOuter}>
         <View style={styles.fab}>
           <Ionicons name="add" size={34} color={colors.surface} />
         </View>

@@ -12,8 +12,8 @@ import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 type StyleTab = 'dress' | 'canvas' | 'ai';
 
 const TABS: { key: StyleTab; label: string }[] = [
-  { key: 'dress', label: 'Habillez-moi' },
-  { key: 'canvas', label: 'Toile' },
+  { key: 'dress', label: 'Dress me' },
+  { key: 'canvas', label: 'Canvas' },
   { key: 'ai', label: 'AI Stylist' },
 ];
 
@@ -27,19 +27,19 @@ type CanvasItem = {
 
 const DRESS_LAYOUTS: CanvasItem[][] = [
   [
-    { id: 'a', image: 'wardrobe-beige-tank', piece: 'haut', rotate: '-3deg' },
-    { id: 'b', image: 'wardrobe-black-velvet-dress', piece: 'robe', rotate: '4deg', pinned: true },
-    { id: 'c', image: 'wardrobe-hiking-boots', piece: 'chaussures', rotate: '-6deg', pinned: true },
+    { id: 'a', image: 'wardrobe-beige-tank', piece: 'top', rotate: '-3deg' },
+    { id: 'b', image: 'wardrobe-black-velvet-dress', piece: 'dress', rotate: '4deg', pinned: true },
+    { id: 'c', image: 'wardrobe-hiking-boots', piece: 'shoes', rotate: '-6deg', pinned: true },
   ],
   [
-    { id: 'a', image: 'wardrobe-grey-hoodie', piece: 'haut', rotate: '5deg' },
-    { id: 'b', image: 'wardrobe-red-floral-dress', piece: 'robe', rotate: '-4deg', pinned: true },
-    { id: 'c', image: 'wardrobe-cream-sneakers', piece: 'chaussures', rotate: '7deg' },
+    { id: 'a', image: 'wardrobe-grey-hoodie', piece: 'top', rotate: '5deg' },
+    { id: 'b', image: 'wardrobe-red-floral-dress', piece: 'dress', rotate: '-4deg', pinned: true },
+    { id: 'c', image: 'wardrobe-cream-sneakers', piece: 'shoes', rotate: '7deg' },
   ],
   [
-    { id: 'a', image: 'wardrobe-beige-tank', piece: 'haut', rotate: '0deg', pinned: true },
-    { id: 'b', image: 'wardrobe-black-velvet-dress', piece: 'robe', rotate: '6deg' },
-    { id: 'c', image: 'wardrobe-beige-sneakers', piece: 'chaussures', rotate: '-3deg', pinned: true },
+    { id: 'a', image: 'wardrobe-beige-tank', piece: 'top', rotate: '0deg', pinned: true },
+    { id: 'b', image: 'wardrobe-black-velvet-dress', piece: 'dress', rotate: '6deg' },
+    { id: 'c', image: 'wardrobe-beige-sneakers', piece: 'shoes', rotate: '-3deg', pinned: true },
   ],
 ];
 
@@ -50,11 +50,11 @@ function DressMeTab() {
 
   return (
     <View style={styles.canvasArea}>
-      <Pressable accessibilityLabel="Filtres" style={styles.blackSquareButton}>
+      <Pressable accessibilityLabel="Filters" style={styles.blackSquareButton}>
         <MaterialCommunityIcons name="tune-variant" size={24} color={colors.surface} />
       </Pressable>
       <Pressable style={styles.savePill}>
-        <Text style={styles.savePillLabel}>Sauvegarder</Text>
+        <Text style={styles.savePillLabel}>Save</Text>
       </Pressable>
 
       <View style={styles.dressItems}>
@@ -85,7 +85,7 @@ function DressMeTab() {
           <Ionicons name="reorder-three-outline" size={22} color={colors.ink} />
         </View>
         <Pressable
-          accessibilityLabel="Tenue aléatoire"
+          accessibilityLabel="Random outfit"
           style={styles.diceButton}
           onPress={() => setLayoutIndex((v) => (v + 1) % DRESS_LAYOUTS.length)}
         >
@@ -104,7 +104,7 @@ function CanvasTab({ onOpenEditor }: { onOpenEditor: () => void }) {
           <MaterialCommunityIcons name="undo-variant" size={24} color={colors.surface} />
         </View>
         <Pressable style={styles.canvasSave} onPress={onOpenEditor}>
-          <Text style={styles.canvasSaveLabel}>Sauvegarder</Text>
+          <Text style={styles.canvasSaveLabel}>Save</Text>
         </Pressable>
         <View style={styles.blackCircleButton}>
           <MaterialCommunityIcons name="redo-variant" size={24} color={colors.surface} />
@@ -115,7 +115,7 @@ function CanvasTab({ onOpenEditor }: { onOpenEditor: () => void }) {
         <View style={styles.addBarHandle}>
           <Ionicons name="chevron-up" size={20} color={colors.surface} />
         </View>
-        <Text style={styles.addBarLabel}>Ajouter des articles</Text>
+        <Text style={styles.addBarLabel}>Add items</Text>
       </Pressable>
     </View>
   );
@@ -127,10 +127,10 @@ function MoodboardTab() {
       <View style={styles.moodCollage}>
         <PhotoVisual image="style-moodboard-collage" width={320} height={300} fit="cover" style={styles.moodPhoto} />
       </View>
-      <Text style={styles.moodTitle}>Toute votre inspiration en un seul endroit</Text>
+      <Text style={styles.moodTitle}>All your inspiration in one place</Text>
       <Text style={styles.moodBody}>
-        Crée un moodboard avec le bouton plus pour épingler tes inspis sur le canvas pendant que tu
-        composes un look.
+        Create a moodboard with the plus button to pin your inspiration on the canvas while you
+        put together a look.
       </Text>
     </ScrollView>
   );

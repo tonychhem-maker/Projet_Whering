@@ -14,14 +14,14 @@ type Props = {
 
 type TabKey = 'gallery' | 'database' | 'web';
 
-const BASICS_CATEGORIES = ['Hauts', 'Bas', 'Chaussures', 'Vêtements', 'Robes', 'Accessoires'];
+const BASICS_CATEGORIES = ['Tops', 'Bottoms', 'Shoes', 'Clothing', 'Dresses', 'Accessories'];
 
 function BasicsGrid({ query, expanded, category }: { query: string; expanded: boolean; category: string }) {
   const { items: allItems } = useAppState();
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
   const q = query.trim().toLowerCase();
   const byCategory =
-    category === 'Vêtements' ? allItems : allItems.filter((i) => i.category === category);
+    category === 'Clothing' ? allItems : allItems.filter((i) => i.category === category);
   const source = expanded ? byCategory : byCategory.slice(0, 4);
   const items = q ? allItems.filter((i) => i.name.toLowerCase().includes(q)) : source;
 
@@ -34,7 +34,7 @@ function BasicsGrid({ query, expanded, category }: { query: string; expanded: bo
     });
 
   if (items.length === 0) {
-    return <Text style={styles.emptySearch}>Aucun article trouvé.</Text>;
+    return <Text style={styles.emptySearch}>No items found.</Text>;
   }
 
   return (
@@ -45,7 +45,7 @@ function BasicsGrid({ query, expanded, category }: { query: string; expanded: bo
           <View key={item.id} style={styles.basicItem}>
             <PhotoVisual image={item.image} uri={item.customImageUri} width="100%" height={140} fit="contain" style={styles.basicVisual} />
             <Pressable
-              accessibilityLabel={isAdded ? 'Ajouté' : `Ajouter ${item.name}`}
+              accessibilityLabel={isAdded ? 'Added' : `Add ${item.name}`}
               style={[styles.addButton, isAdded && styles.addButtonDone]}
               onPress={() => toggle(item.id)}
             >
@@ -59,16 +59,16 @@ function BasicsGrid({ query, expanded, category }: { query: string; expanded: bo
 }
 
 function DatabaseTab() {
-  const [category, setCategory] = useState('Hauts');
+  const [category, setCategory] = useState('Tops');
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.tabScroll}>
       <View style={styles.basicsCard}>
-        <Text style={styles.basicsTitle}>Ajoutez vos basiques</Text>
+        <Text style={styles.basicsTitle}>Add your basics</Text>
         <Text style={styles.basicsSub}>
-          Ajoutez rapidement des articles basiques clés que vous portez souvent.
+          Quickly add classic basics you wear often.
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.basicsChips}>
           {BASICS_CATEGORIES.map((cat) => {
@@ -86,18 +86,18 @@ function DatabaseTab() {
         </ScrollView>
         <BasicsGrid query={query} expanded={expanded} category={category} />
         <Pressable style={styles.fullListButton} onPress={() => setExpanded((v) => !v)}>
-          <Text style={styles.fullListLabel}>{expanded ? 'Réduire la liste' : 'Voir la liste complète'}</Text>
+          <Text style={styles.fullListLabel}>{expanded ? 'Collapse list' : 'See full list'}</Text>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-forward'} size={17} color={colors.ink} />
         </Pressable>
       </View>
 
-      <Text style={styles.searchIntro}>Effectuer une recherche à partir des articles de la communauté</Text>
+      <Text style={styles.searchIntro}>Search from community items</Text>
       <View style={styles.searchField}>
         <Ionicons name="search-outline" size={20} color={colors.textSecondary} />
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Rechercher"
+          placeholder="Search"
           placeholderTextColor={colors.textSecondary}
           style={styles.searchInput}
         />
@@ -114,7 +114,7 @@ function GalleryTab() {
           <Ionicons name="camera-outline" size={40} color={colors.ink} />
         </View>
       </View>
-      <Text style={styles.galleryDenied}>Autorisation de photothèque refusée</Text>
+      <Text style={styles.galleryDenied}>Photo library access denied</Text>
     </View>
   );
 }
@@ -126,11 +126,11 @@ function WebTab() {
     <View style={styles.webTab}>
       <View style={styles.webTopBar}>
         <Ionicons name="menu" size={24} color={colors.ink} />
-        <Text style={styles.webTous}>TOUS</Text>
+        <Text style={styles.webTous}>ALL</Text>
         <View style={{ flex: 1 }} />
         <Ionicons name="grid-outline" size={22} color={colors.ink} />
         <View style={styles.webLoginPill}>
-          <Text style={styles.webLoginLabel}>Connexion</Text>
+          <Text style={styles.webLoginLabel}>Log in</Text>
         </View>
       </View>
 
@@ -159,8 +159,8 @@ function WebTab() {
           <View style={styles.capturedRow}>
             <PhotoVisual image="wardrobe-grey-hoodie" width={56} height={56} fit="contain" style={{ borderRadius: radius.field }} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.capturedTitle}>Article capturé</Text>
-              <Text style={styles.capturedSub}>Prêt à être ajouté à ta garde-robe</Text>
+              <Text style={styles.capturedTitle}>Captured item</Text>
+              <Text style={styles.capturedSub}>Ready to be added to your wardrobe</Text>
             </View>
             <Ionicons name="checkmark-circle" size={24} color="#34A853" />
           </View>
@@ -168,10 +168,10 @@ function WebTab() {
       </View>
 
       <View style={styles.webFooterLinks}>
-        <Text style={styles.webFooterText}>Thème sombre : désactivé</Text>
-        <Text style={styles.webFooterText}>Paramètres</Text>
-        <Text style={styles.webFooterText}>Confidentialité</Text>
-        <Text style={styles.webFooterText}>Conditions</Text>
+        <Text style={styles.webFooterText}>Dark mode: off</Text>
+        <Text style={styles.webFooterText}>Settings</Text>
+        <Text style={styles.webFooterText}>Privacy</Text>
+        <Text style={styles.webFooterText}>Terms</Text>
       </View>
 
       <View style={styles.captureBar}>
@@ -181,7 +181,7 @@ function WebTab() {
           <View style={styles.captureFrame}>
             <MaterialCommunityIcons name="tshirt-crew-outline" size={22} color={colors.ink} />
           </View>
-          <Text style={styles.captureLabel}>{captured ? 'Capturé ✓' : 'Capturer'}</Text>
+          <Text style={styles.captureLabel}>{captured ? 'Captured ✓' : 'Capture'}</Text>
         </Pressable>
         <View style={{ width: 48 }} />
       </View>
@@ -194,18 +194,18 @@ export default function AddArticlesScreen({ onClose }: Props) {
   const [tab, setTab] = useState<TabKey>('gallery');
 
   const tabs: { key: TabKey; label: string }[] = [
-    { key: 'gallery', label: 'Gallerie' },
-    { key: 'database', label: 'Base de données' },
+    { key: 'gallery', label: 'Gallery' },
+    { key: 'database', label: 'Database' },
     { key: 'web', label: 'Web' },
   ];
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.header}>
-        <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
-        <Text style={styles.title}>Ajouter des articles</Text>
+        <Text style={styles.title}>Add items</Text>
         <View style={styles.headerButton} />
       </View>
 

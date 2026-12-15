@@ -139,7 +139,7 @@ function ShareSheet({
       >
         <View style={[styles.shareCard, { backgroundColor: selectedBg }]}>
           <Text style={[styles.shareCardTitle, darkCard && styles.shareCardTitleDark]}>
-            Mon novembre sur <Text style={styles.shareCardLogo}>WHERING</Text>
+            My November on <Text style={styles.shareCardLogo}>WHERING</Text>
           </Text>
           <Text style={[styles.shareCardHandle, darkCard && styles.shareCardTitleDark]}>@zaiiira78</Text>
           <View style={styles.shareCardGrid}>
@@ -171,7 +171,7 @@ function ShareSheet({
           {SHARE_COLORS.map((color) => (
             <Pressable
               key={color.id}
-              accessibilityLabel={`Fond ${color.id}`}
+              accessibilityLabel={`Background ${color.id}`}
               style={[styles.shareColorOuter, color.id === colorId && styles.shareColorOuterSelected]}
               onPress={() => onSelectColor(color.id)}
             >
@@ -183,7 +183,7 @@ function ShareSheet({
         <View style={styles.shareRow}>
           <View style={styles.shareAction}>
             <Ionicons name="download-outline" size={24} color={colors.ink} />
-            <Text style={styles.shareActionLabel}>Télécharger</Text>
+            <Text style={styles.shareActionLabel}>Download</Text>
           </View>
           <View style={styles.shareAction}>
             <View style={[styles.shareIconCircle, { backgroundColor: '#25D366' }]}>
@@ -207,7 +207,7 @@ function ShareSheet({
             <View style={[styles.shareIconCircle, styles.sharePlusCircle]}>
               <Ionicons name="ellipsis-horizontal" size={20} color={colors.ink} />
             </View>
-            <Text style={styles.shareActionLabel}>Plus</Text>
+            <Text style={styles.shareActionLabel}>More</Text>
           </View>
         </View>
       </Animated.View>
@@ -242,24 +242,24 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
         <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
           <View style={styles.headerTop}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.calTitle}>Calendrier</Text>
+              <Text style={styles.calTitle}>Calendar</Text>
               <View style={styles.selfieRow}>
-                <Text style={styles.selfieLabel}>Afficher tous les selfies</Text>
+                <Text style={styles.selfieLabel}>Show all selfies</Text>
                 <Toggle value={showSelfies} onChange={setShowSelfies} />
               </View>
             </View>
-            <Pressable accessibilityLabel="Planifier un événement" style={styles.headerIcon} onPress={() => setEventFormOpen(true)}>
+            <Pressable accessibilityLabel="Plan an event" style={styles.headerIcon} onPress={() => setEventFormOpen(true)}>
               <MaterialCommunityIcons name="bag-suitcase-outline" size={26} color={colors.ink} />
             </Pressable>
-            <Pressable accessibilityLabel="Fermer" style={styles.headerIcon} onPress={onClose}>
+            <Pressable accessibilityLabel="Close" style={styles.headerIcon} onPress={onClose}>
               <Ionicons name="close" size={27} color={colors.ink} />
             </Pressable>
           </View>
 
           <SlidingTabs
             tabs={[
-              { key: 'apercu', label: 'Aperçu' },
-              { key: 'mois', label: 'Mois' },
+              { key: 'apercu', label: 'Overview' },
+              { key: 'mois', label: 'Month' },
             ]}
             activeKey={tab}
             onChange={(key) => setTab(key as 'apercu' | 'mois')}
@@ -274,21 +274,21 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
             {promoVisible ? (
               <View style={styles.promo}>
                 <Pressable
-                  accessibilityLabel="Masquer la promo widget"
+                  accessibilityLabel="Hide widget promo"
                   style={styles.promoClose}
                   onPress={() => setPromoVisible(false)}
                 >
                   <Ionicons name="close" size={18} color={colors.ink} />
                 </Pressable>
-                <Text style={styles.promoTitle}>Les matins viennent de devenir plus simples</Text>
+                <Text style={styles.promoTitle}>Mornings just got easier</Text>
                 <Text style={styles.promoBody}>
-                  Découvre tes prochains looks avec notre widget et dis adieu au stress du matin
+                  Discover your upcoming looks with our widget and say goodbye to morning stress
                 </Text>
                 <Pressable style={styles.promoButton}>
-                  <Text style={styles.promoButtonLabel}>Ajouter un widget</Text>
+                  <Text style={styles.promoButtonLabel}>Add a widget</Text>
                 </Pressable>
                 <View style={styles.widgetPreview}>
-                  <Text style={styles.widgetDay}>Lundi</Text>
+                  <Text style={styles.widgetDay}>Monday</Text>
                   <Text style={styles.widgetDate}>22</Text>
                   <View style={styles.widgetRow}>
                     <MaterialCommunityIcons name="weather-sunny" size={16} color="#F97316" />
@@ -318,14 +318,14 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
           <View style={styles.body}>
             <View style={styles.apercuCard}>
               <Text style={styles.apercuTitle}>
-                Mon novembre sur <Text style={styles.apercuLogo}>WHERING</Text>
+                My November on <Text style={styles.apercuLogo}>WHERING</Text>
               </Text>
               <Text style={styles.apercuHandle}>@zaiiira78</Text>
               <MiniMonth days={30} offset={6} thumbs={novThumbs} compact />
             </View>
             <Pressable style={styles.shareButton} onPress={() => setShareOpen(true)}>
               <Ionicons name="paper-plane-outline" size={19} color={colors.surface} />
-              <Text style={styles.shareButtonLabel}>Partager</Text>
+              <Text style={styles.shareButtonLabel}>Share</Text>
             </Pressable>
           </View>
         )}
@@ -334,7 +334,7 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
       {tab === 'mois' ? (
         <Pressable style={[styles.shareFab, { bottom: insets.bottom + spacing.md }]} onPress={() => setShareOpen(true)}>
           <Ionicons name="paper-plane-outline" size={18} color={colors.surface} />
-          <Text style={styles.shareButtonLabel}>Partager</Text>
+          <Text style={styles.shareButtonLabel}>Share</Text>
         </Pressable>
       ) : null}
 

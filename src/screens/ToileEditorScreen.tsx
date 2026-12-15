@@ -68,7 +68,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
     if (placed.length === 0) return;
     const itemIds = Array.from(new Set(placed.map((entry) => entry.item.id)));
     createOutfit({
-      name: `Tenue toile ${itemIds.length}`,
+      name: `Canvas outfit ${itemIds.length}`,
       itemIds,
       cover: placed[0].item.image,
       coverUri: placed[0].item.customImageUri,
@@ -80,10 +80,10 @@ export default function ToileEditorScreen({ onClose }: Props) {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.header}>
-        <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
-        <Text style={styles.title}>Toile de tenue</Text>
+        <Text style={styles.title}>Outfit canvas</Text>
         <View style={styles.headerButton} />
       </View>
 
@@ -108,24 +108,24 @@ export default function ToileEditorScreen({ onClose }: Props) {
         })}
 
         {selectedUid ? (
-          <Pressable accessibilityLabel="Supprimer l’article" style={styles.deleteButton} onPress={deleteSelected}>
+          <Pressable accessibilityLabel="Remove item" style={styles.deleteButton} onPress={deleteSelected}>
             <Ionicons name="trash-outline" size={22} color={colors.surface} />
           </Pressable>
         ) : null}
 
         <View style={styles.controls}>
           <Pressable
-            accessibilityLabel="Annuler"
+            accessibilityLabel="Undo"
             style={[styles.circleButton, placed.length === 0 && styles.circleButtonDisabled]}
             onPress={undo}
           >
             <MaterialCommunityIcons name="undo-variant" size={24} color={colors.surface} />
           </Pressable>
           <Pressable style={styles.saveButton} onPress={save}>
-            <Text style={styles.saveLabel}>{saved ? 'Enregistré ✓' : 'Sauvegarder'}</Text>
+            <Text style={styles.saveLabel}>{saved ? 'Saved ✓' : 'Save'}</Text>
           </Pressable>
           <Pressable
-            accessibilityLabel="Rétablir"
+            accessibilityLabel="Redo"
             style={[styles.circleButton, redoStack.length === 0 && styles.circleButtonDisabled]}
             onPress={redo}
           >
@@ -150,7 +150,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
           <View style={styles.addBarHandle}>
             <Ionicons name={drawerOpen ? 'chevron-down' : 'chevron-up'} size={20} color={colors.surface} />
           </View>
-          <Text style={styles.addBarLabel}>Ajouter des articles</Text>
+          <Text style={styles.addBarLabel}>Add items</Text>
         </Pressable>
       </View>
     </View>

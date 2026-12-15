@@ -26,10 +26,10 @@ export default function LookbookCreateScreen({ onClose }: Props) {
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.header}>
-        <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
-        <Text style={styles.title}>Créer un lookbook</Text>
+        <Text style={styles.title}>Create a lookbook</Text>
         <View style={styles.headerButton} />
       </View>
 
@@ -37,11 +37,11 @@ export default function LookbookCreateScreen({ onClose }: Props) {
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Nom du lookbook*"
+          placeholder="Lookbook name*"
           placeholderTextColor={colors.textSecondary}
           style={styles.nameField}
         />
-        <Text style={styles.sectionLabel}>Photo de couverture</Text>
+        <Text style={styles.sectionLabel}>Cover photo</Text>
         <View style={styles.coversRow}>
           {COVERS.map((item, index) => (
             <Pressable
@@ -61,7 +61,7 @@ export default function LookbookCreateScreen({ onClose }: Props) {
           style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
           onPress={canSave ? onClose : undefined}
         >
-          <Text style={[styles.saveLabel, !canSave && styles.saveLabelDisabled]}>Créer</Text>
+          <Text style={[styles.saveLabel, !canSave && styles.saveLabelDisabled]}>Create</Text>
         </Pressable>
       </View>
     </View>

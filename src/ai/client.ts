@@ -26,34 +26,34 @@ export function getAiConfig(): AiConfig {
   };
 }
 
-const CLOTHING_CATEGORIES = ['Hauts', 'Bas', 'Robes', 'Chaussures', 'Sacs', 'Accessoires'] as const;
+const CLOTHING_CATEGORIES = ['Tops', 'Bottoms', 'Dresses', 'Shoes', 'Bags', 'Accessories'] as const;
 
 const CATEGORY_ALIASES: Record<string, (typeof CLOTHING_CATEGORIES)[number]> = {
-  haut: 'Hauts',
-  hauts: 'Hauts',
-  top: 'Hauts',
-  tops: 'Hauts',
-  shirt: 'Hauts',
-  bas: 'Bas',
-  bottom: 'Bas',
-  bottoms: 'Bas',
-  pants: 'Bas',
-  robe: 'Robes',
-  robes: 'Robes',
-  dress: 'Robes',
-  dresses: 'Robes',
-  chaussure: 'Chaussures',
-  chaussures: 'Chaussures',
-  shoes: 'Chaussures',
-  shoe: 'Chaussures',
-  sac: 'Sacs',
-  sacs: 'Sacs',
-  bag: 'Sacs',
-  bags: 'Sacs',
-  accessoire: 'Accessoires',
-  accessoires: 'Accessoires',
-  accessory: 'Accessoires',
-  accessories: 'Accessoires',
+  top: 'Tops',
+  tops: 'Tops',
+  haut: 'Tops',
+  hauts: 'Tops',
+  shirt: 'Tops',
+  bottom: 'Bottoms',
+  bottoms: 'Bottoms',
+  bas: 'Bottoms',
+  pants: 'Bottoms',
+  dress: 'Dresses',
+  dresses: 'Dresses',
+  robe: 'Dresses',
+  robes: 'Dresses',
+  shoe: 'Shoes',
+  shoes: 'Shoes',
+  chaussure: 'Shoes',
+  chaussures: 'Shoes',
+  bag: 'Bags',
+  bags: 'Bags',
+  sac: 'Bags',
+  sacs: 'Bags',
+  accessory: 'Accessories',
+  accessories: 'Accessories',
+  accessoire: 'Accessories',
+  accessoires: 'Accessories',
 };
 
 function normalizeCategory(raw: unknown): (typeof CLOTHING_CATEGORIES)[number] {
@@ -62,7 +62,7 @@ function normalizeCategory(raw: unknown): (typeof CLOTHING_CATEGORIES)[number] {
   const direct = CLOTHING_CATEGORIES.find((category) => category.toLowerCase() === value.toLowerCase());
   if (direct) return direct;
   const alias = CATEGORY_ALIASES[value.toLowerCase()];
-  return alias ?? 'Hauts';
+  return alias ?? 'Tops';
 }
 
 function extractJsonObject(text: string): any | null {
@@ -114,8 +114,8 @@ export async function analyzeClothingImage(
           role: 'system',
           content:
             'You classify clothing items for a wardrobe app. Reply ONLY with a JSON object: {"name": string, "category": string, "color": string, "season": string, "pattern": string, "material": string, "brand": string|null, "price": number|null}. ' +
-            'The name must be a short French label like a Whering wardrobe item (for example "Robe rouge à fleurs" or "Sneakers crème"). ' +
-            'The category MUST be exactly one of: Hauts, Bas, Robes, Chaussures, Sacs, Accessoires. ' +
+            'The name must be a short English label like a Whering wardrobe item (for example "Red floral dress" or "Cream sneakers"). ' +
+            'The category MUST be exactly one of: Tops, Bottoms, Dresses, Shoes, Bags, Accessories. ' +
             'color is a simple English color name (e.g. Black, Beige, Burgundy, White, Blue, Multicolor). ' +
             'season is one of: All seasons, Spring/Summer, Autumn/Winter, Summer, Winter. ' +
             'pattern is a short label such as Solid, Floral, Polka dots, Striped, Graphic, Checked, Denim. ' +

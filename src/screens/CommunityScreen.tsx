@@ -29,11 +29,11 @@ type Props = {
 };
 
 const ACTIONS = [
-  { key: 'download', label: 'Télécharger', icon: 'wardrobe-outline' as const, fg: '#01A8D8', bg: '#E3F7FF' },
-  { key: 'create', label: 'Créer', icon: 'tshirt-crew' as const, fg: '#8B5CF6', bg: '#F1EBFF' },
-  { key: 'plan', label: 'Planifier', icon: 'calendar-outline' as const, fg: '#7CB518', bg: '#F2FBD8' },
-  { key: 'review', label: 'Réviser', icon: 'chart-bar' as const, fg: '#F97316', bg: '#FFF1E5' },
-  { key: 'read', label: 'Lire', icon: 'note-text-outline' as const, fg: colors.ink, bg: colors.surfaceAlt },
+  { key: 'download', label: 'Download', icon: 'wardrobe-outline' as const, fg: '#01A8D8', bg: '#E3F7FF' },
+  { key: 'create', label: 'Create', icon: 'tshirt-crew' as const, fg: '#8B5CF6', bg: '#F1EBFF' },
+  { key: 'plan', label: 'Plan', icon: 'calendar-outline' as const, fg: '#7CB518', bg: '#F2FBD8' },
+  { key: 'review', label: 'Review', icon: 'chart-bar' as const, fg: '#F97316', bg: '#FFF1E5' },
+  { key: 'read', label: 'Read', icon: 'note-text-outline' as const, fg: colors.ink, bg: colors.surfaceAlt },
 ];
 
 const FILTERS = [
@@ -72,7 +72,7 @@ function FollowButton({ followed, onPress }: { followed: boolean; onPress: () =>
       style={[styles.followButton, followed && styles.followButtonDone]}
       onPress={onPress}
     >
-      <Text style={styles.followLabel}>{followed ? 'Suivi' : 'Suivre'}</Text>
+      <Text style={styles.followLabel}>{followed ? 'Following' : 'Follow'}</Text>
     </Pressable>
   );
 }
@@ -172,7 +172,7 @@ function ThoughtsListOverlay({
   return (
     <View style={[styles.overlay, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.overlayHeader}>
-        <Pressable accessibilityLabel="Fermer" style={styles.overlayHeaderButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close" style={styles.overlayHeaderButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
         <Text style={styles.overlayTitle}>Thoughts</Text>
@@ -183,7 +183,7 @@ function ThoughtsListOverlay({
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Rechercher"
+          placeholder="Search"
           placeholderTextColor={colors.textSecondary}
           style={styles.overlaySearchInput}
         />
@@ -209,7 +209,7 @@ function ThoughtsListOverlay({
             <Text style={styles.thoughtAuthor}>{thought.author}</Text>
           </Pressable>
         ))}
-        {visible.length === 0 ? <Text style={styles.emptyText}>Aucun article trouvé.</Text> : null}
+        {visible.length === 0 ? <Text style={styles.emptyText}>No articles found.</Text> : null}
       </ScrollView>
     </View>
   );
@@ -234,7 +234,7 @@ function ThoughtDetailOverlay({
             pointerEvents="none"
           />
           <Pressable
-            accessibilityLabel="Retour aux articles"
+            accessibilityLabel="Back to articles"
             style={[styles.detailBackButton, { top: insets.top + spacing.sm }]}
             onPress={onBack}
           >
@@ -278,11 +278,11 @@ function SubmissionDetailOverlay({
   return (
     <View style={[styles.overlay, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.overlayHeader}>
-        <Pressable accessibilityLabel="Fermer" style={styles.overlayHeaderButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close" style={styles.overlayHeaderButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
         <Text style={styles.overlayTitle}>
-          Stylisé par <Text style={styles.overlayTitleBold}>{stylist}</Text>
+          Styled by <Text style={styles.overlayTitleBold}>{stylist}</Text>
         </Text>
         <View style={styles.overlayHeaderButton} />
       </View>
@@ -308,7 +308,7 @@ function SubmissionDetailOverlay({
             onPress={onToggleReact}
           >
             <Text style={styles.reactEmoji}>🙌</Text>
-            <Text style={[styles.reactLabel, reacted && styles.reactLabelActive]}>Réagir</Text>
+            <Text style={[styles.reactLabel, reacted && styles.reactLabelActive]}>React</Text>
           </Pressable>
         </View>
       </View>
@@ -358,7 +358,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
         {/* Header */}
         <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
           <AvatarBadge size={52} />
-          <Text style={styles.greeting} numberOfLines={1}>Hé Tartar!</Text>
+          <Text style={styles.greeting} numberOfLines={1}>Hi Tartar!</Text>
           <MaterialCommunityIcons name="fire" size={26} color={colors.ink} />
           <Ionicons name="notifications-outline" size={26} color={colors.ink} />
           <Ionicons name="search-outline" size={27} color={colors.ink} />
@@ -452,10 +452,10 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
                   </View>
                 ))}
               </View>
-              <Text style={styles.promoTitle}>Ta Garde-Robe, Déballée</Text>
-              <Text style={styles.promoSub}>Ta réflexion de garde-robe est ici.</Text>
+              <Text style={styles.promoTitle}>Your Wardrobe, Unpacked</Text>
+              <Text style={styles.promoSub}>Your wardrobe reflection is here.</Text>
               <Pressable style={styles.promoButton} onPress={onOpenStats}>
-                <Text style={styles.promoButtonLabel}>Déballons</Text>
+                <Text style={styles.promoButtonLabel}>Let's unpack</Text>
               </Pressable>
             </View>
 
@@ -463,7 +463,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Thoughts</Text>
               <Pressable onPress={() => setShowThoughtsList(true)}>
-                <Text style={styles.seeAll}>Voir tout</Text>
+                <Text style={styles.seeAll}>See all</Text>
               </Pressable>
               <MaterialCommunityIcons name="arrow-right-circle-outline" size={24} color={colors.ink} />
             </View>
@@ -498,7 +498,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.feedUser}>liamdude619</Text>
-                  <Text style={styles.feedSub}>suggéré pour vous</Text>
+                  <Text style={styles.feedSub}>suggested for you</Text>
                 </View>
                 <FollowButton followed={follows.has('liam')} onPress={() => follows.toggle('liam')} />
               </View>
@@ -516,7 +516,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.feedUser}>liamdude619</Text>
-                <Text style={styles.feedSub}>suggéré pour vous</Text>
+                <Text style={styles.feedSub}>suggested for you</Text>
               </View>
               <FollowButton followed={follows.has('liam')} onPress={() => follows.toggle('liam')} />
             </View>
@@ -533,16 +533,16 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.feedUser}>
-                  liamdude619 <Text style={styles.feedUserRegular}>téléchargé 1 nouveau article</Text>
+                  liamdude619 <Text style={styles.feedUserRegular}>downloaded 1 new item</Text>
                 </Text>
-                <Text style={styles.feedSub}>suggéré pour vous</Text>
+                <Text style={styles.feedSub}>suggested for you</Text>
               </View>
               <FollowButton followed={follows.has('liam')} onPress={() => follows.toggle('liam')} />
             </View>
             <View style={styles.itemVisualArea}>
               <PhotoVisual image="wardrobe-white-graphic-tee" width={200} height={240} fit="contain" style={{ borderRadius: radius.card }} />
               <Pressable
-                accessibilityLabel="Ajouter à ma garde-robe"
+                accessibilityLabel="Add to my wardrobe"
                 style={[styles.addToWardrobeButton, addedItems.has('fox-tee') && styles.addToWardrobeButtonDone]}
                 onPress={() => addedItems.toggle('fox-tee')}
               >
@@ -575,10 +575,10 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.feedUser}>
-                      Stylisé par <Text style={styles.feedUserBold}>{submission.stylist}</Text> pour{' '}
+                      Styled by <Text style={styles.feedUserBold}>{submission.stylist}</Text> for{' '}
                       <Text style={styles.feedUserBold}>{submission.target}</Text>
                     </Text>
-                    <Text style={styles.feedSub}>suggéré pour vous</Text>
+                    <Text style={styles.feedSub}>suggested for you</Text>
                   </View>
                   <FollowButton followed={follows.has(submission.id)} onPress={() => follows.toggle(submission.id)} />
                 </View>
@@ -590,7 +590,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
                   onPress={() => reactions.toggle(submission.id)}
                 >
                   <Text style={styles.reactEmoji}>🙌</Text>
-                  <Text style={[styles.reactLabel, reactions.has(submission.id) && styles.reactLabelActive]}>Réagir</Text>
+                  <Text style={[styles.reactLabel, reactions.has(submission.id) && styles.reactLabelActive]}>React</Text>
                 </Pressable>
                 <View style={styles.feedActions}>
                   <MaterialCommunityIcons name="bag-personal-plus-outline" size={24} color={colors.ink} />
@@ -616,7 +616,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.feedUser}>{selfie.user}</Text>
-                    <Text style={styles.feedSub}>suggéré pour vous</Text>
+                    <Text style={styles.feedSub}>suggested for you</Text>
                   </View>
                   <FollowButton followed={follows.has(selfie.id)} onPress={() => follows.toggle(selfie.id)} />
                 </View>

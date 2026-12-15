@@ -41,7 +41,7 @@ function AddRow({
         </View>
       ) : (
         <Pressable onPress={onAdd} style={styles.addButton}>
-          <Text style={styles.addButtonText}>Ajouter</Text>
+          <Text style={styles.addButtonText}>Add</Text>
         </Pressable>
       )}
     </View>
@@ -63,8 +63,8 @@ export default function EventFormScreen({ onClose }: Props) {
     <View style={[styles.root, { paddingTop: insets.top + spacing.sm }]}>
       <View style={styles.header}>
         <View style={styles.headerSpacer} />
-        <Text style={styles.title}>Planifier un événement</Text>
-        <Pressable accessibilityLabel="Fermer" style={styles.headerSpacer} onPress={onClose}>
+        <Text style={styles.title}>Plan an event</Text>
+        <Pressable accessibilityLabel="Close" style={styles.headerSpacer} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
       </View>
@@ -73,30 +73,30 @@ export default function EventFormScreen({ onClose }: Props) {
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Nom de l’événement*"
+          placeholder="Event name*"
           placeholderTextColor={colors.textSecondary}
           style={styles.nameField}
         />
 
         <View style={styles.card}>
           <View style={styles.row}>
-            <Text style={styles.rowLabel}>Toute la journée</Text>
+            <Text style={styles.rowLabel}>All day</Text>
             <Toggle value={allDay} onChange={setAllDay} />
           </View>
           <View style={styles.divider} />
           <View style={styles.row}>
-            <Text style={styles.dateRowLabel}>Commence</Text>
+            <Text style={styles.dateRowLabel}>Starts</Text>
             <View style={styles.chipFieldWide}>
-              <Text style={styles.chipFieldText}>10 déc. 2026</Text>
+              <Text style={styles.chipFieldText}>10 Dec 2026</Text>
             </View>
             <View style={styles.chipFieldNarrow}>
               <Text style={styles.chipFieldText}>11:28</Text>
             </View>
           </View>
           <View style={styles.row}>
-            <Text style={styles.dateRowLabel}>Fins</Text>
+            <Text style={styles.dateRowLabel}>Ends</Text>
             <View style={styles.chipFieldWide}>
-              <Text style={styles.chipFieldText}>10 déc. 2026</Text>
+              <Text style={styles.chipFieldText}>10 Dec 2026</Text>
             </View>
             <View style={styles.chipFieldNarrow}>
               <Text style={styles.chipFieldText}>12:28</Text>
@@ -105,11 +105,11 @@ export default function EventFormScreen({ onClose }: Props) {
         </View>
 
         <View style={styles.card}>
-          <AddRow label="Évènement" value={eventType} onAdd={() => setEventType('Soirée')} />
+          <AddRow label="Event" value={eventType} onAdd={() => setEventType('Party')} />
           <View style={styles.divider} />
-          <AddRow label="Emplacement" value={location} onAdd={() => setLocation('Paris')} />
+          <AddRow label="Location" value={location} onAdd={() => setLocation('Paris')} />
           <View style={styles.divider} />
-          <AddRow label="Humeur" value={mood} onAdd={() => setMood('Heureux')} />
+          <AddRow label="Mood" value={mood} onAdd={() => setMood('Happy')} />
         </View>
 
         <TextInput
@@ -140,7 +140,7 @@ export default function EventFormScreen({ onClose }: Props) {
               : undefined
           }
         >
-          <Text style={[styles.saveLabel, !canSave && styles.saveLabelDisabled]}>Sauvegarder</Text>
+          <Text style={[styles.saveLabel, !canSave && styles.saveLabelDisabled]}>Save</Text>
         </Pressable>
       </View>
     </View>

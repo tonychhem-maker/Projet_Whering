@@ -18,7 +18,7 @@ import {
 } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
-const CATEGORY_OPTIONS = ['Hauts', 'Bas', 'Robes', 'Chaussures', 'Sacs', 'Accessoires'];
+const CATEGORY_OPTIONS = ['Tops', 'Bottoms', 'Dresses', 'Shoes', 'Bags', 'Accessories'];
 const SEASON_OPTIONS = ['All seasons', 'Spring/Summer', 'Autumn/Winter', 'Summer', 'Winter'];
 
 function Field({
@@ -106,21 +106,21 @@ export default function WardrobeItemSheet({
   const handleLogWear = () => {
     try {
       logItemWear(item.id);
-      setWoreMessage('Port enregistré pour aujourd’hui ✓');
+      setWoreMessage('Wear logged for today ✓');
       setError('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Impossible d’enregistrer le port.');
+      setError(err instanceof Error ? err.message : 'Could not log this wear.');
     }
   };
 
   const handleSave = () => {
     if (!name.trim()) {
-      setError('Le nom est obligatoire.');
+      setError('Name is required.');
       return;
     }
     const parsedPrice = price.trim() ? Number(price.replace(',', '.')) : undefined;
     if (parsedPrice !== undefined && (!Number.isFinite(parsedPrice) || parsedPrice < 0)) {
-      setError('Le prix doit être un nombre positif.');
+      setError('Price must be a positive number.');
       return;
     }
     updateWardrobeItem(item.id, {
@@ -145,8 +145,8 @@ export default function WardrobeItemSheet({
       <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
         <View style={styles.grabber} />
         <View style={styles.header}>
-          <Text style={styles.title}>Fiche article</Text>
-          <Pressable accessibilityLabel="Fermer la fiche article" style={styles.closeButton} onPress={onClose}>
+          <Text style={styles.title}>Item details</Text>
+          <Pressable accessibilityLabel="Close item details" style={styles.closeButton} onPress={onClose}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>
@@ -163,19 +163,19 @@ export default function WardrobeItemSheet({
             <View style={styles.photoInfo}>
               <Text style={styles.photoName} numberOfLines={2}>{item.name}</Text>
               <Text style={styles.photoMeta}>
-                Porté {item.wearCount ?? 0} fois{item.lastWorn ? ` · dernier port ${item.lastWorn}` : ''}
+                Worn {item.wearCount ?? 0} {(item.wearCount ?? 0) === 1 ? 'time' : 'times'}{item.lastWorn ? ` · last worn ${item.lastWorn}` : ''}
               </Text>
-              <Pressable accessibilityLabel="Je l'ai porté aujourd'hui" style={styles.wearButton} onPress={handleLogWear}>
+              <Pressable accessibilityLabel="I wore it today" style={styles.wearButton} onPress={handleLogWear}>
                 <Ionicons name="checkmark-circle-outline" size={17} color={colors.ink} />
-                <Text style={styles.wearButtonLabel}>Je l'ai porté aujourd'hui</Text>
+                <Text style={styles.wearButtonLabel}>I wore it today</Text>
               </Pressable>
               {woreMessage ? <Text style={styles.woreMessage}>{woreMessage}</Text> : null}
             </View>
           </View>
 
-          <Field label="Nom" value={name} onChangeText={setName} placeholder="Nom de l'article" />
+          <Field label="Name" value={name} onChangeText={setName} placeholder="Item name" />
 
-          <Text style={styles.fieldLabel}>Catégorie</Text>
+          <Text style={styles.fieldLabel}>Category</Text>
           <View style={styles.chips}>
             {CATEGORY_OPTIONS.map((option) => (
               <Chip key={option} label={option} active={category === option} onPress={() => setCategory(option)} />
@@ -184,14 +184,14 @@ export default function WardrobeItemSheet({
 
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
-              <Field label="Couleur" value={color} onChangeText={setColor} placeholder="ex. Beige" />
+              <Field label="Color" value={color} onChangeText={setColor} placeholder="e.g. Beige" />
             </View>
             <View style={{ flex: 1 }}>
-              <Field label="Motif" value={pattern} onChangeText={setPattern} placeholder="ex. Solid" />
+              <Field label="Pattern" value={pattern} onChangeText={setPattern} placeholder="e.g. Solid" />
             </View>
           </View>
 
-          <Text style={styles.fieldLabel}>Saison</Text>
+          <Text style={styles.fieldLabel}>Season</Text>
           <View style={styles.chips}>
             {SEASON_OPTIONS.map((option) => (
               <Chip key={option} label={option} active={season === option} onPress={() => setSeason(option)} />
@@ -200,45 +200,45 @@ export default function WardrobeItemSheet({
 
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
-              <Field label="Matière" value={material} onChangeText={setMaterial} placeholder="ex. Coton" />
+              <Field label="Material" value={material} onChangeText={setMaterial} placeholder="e.g. Cotton" />
             </View>
             <View style={{ flex: 1 }}>
-              <Field label="Marque" value={brand} onChangeText={setBrand} placeholder="ex. Zara" />
+              <Field label="Brand" value={brand} onChangeText={setBrand} placeholder="e.g. Zara" />
             </View>
           </View>
 
           <View style={styles.row}>
             <View style={{ flex: 1 }}>
-              <Field label="Prix (€)" value={price} onChangeText={setPrice} keyboardType="numeric" placeholder="0" />
+              <Field label="Price (€)" value={price} onChangeText={setPrice} keyboardType="numeric" placeholder="0" />
             </View>
             <View style={{ flex: 1 }}>
-              <Field label="Date d'achat" value={purchaseDate} onChangeText={setPurchaseDate} placeholder="AAAA-MM-JJ" />
+              <Field label="Purchase date" value={purchaseDate} onChangeText={setPurchaseDate} placeholder="YYYY-MM-DD" />
             </View>
           </View>
 
           <View style={styles.row}>
             <Pressable
-              accessibilityLabel="Basculer favori"
+              accessibilityLabel="Toggle favorite"
               style={[styles.toggleButton, favorite && styles.toggleButtonActive]}
               onPress={() => setFavorite((v) => !v)}
             >
               <Ionicons name={favorite ? 'heart' : 'heart-outline'} size={18} color={favorite ? colors.surface : colors.ink} />
-              <Text style={[styles.toggleLabel, favorite && styles.toggleLabelActive]}>Favori</Text>
+              <Text style={[styles.toggleLabel, favorite && styles.toggleLabelActive]}>Favorite</Text>
             </Pressable>
             <Pressable
-              accessibilityLabel="Basculer masqué"
+              accessibilityLabel="Toggle hidden"
               style={[styles.toggleButton, hidden && styles.toggleButtonActive]}
               onPress={() => setHidden((v) => !v)}
             >
               <Ionicons name={hidden ? 'eye-off' : 'eye-off-outline'} size={18} color={hidden ? colors.surface : colors.ink} />
-              <Text style={[styles.toggleLabel, hidden && styles.toggleLabelActive]}>Masqué</Text>
+              <Text style={[styles.toggleLabel, hidden && styles.toggleLabelActive]}>Hidden</Text>
             </Pressable>
           </View>
 
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <Pressable accessibilityLabel="Enregistrer la fiche article" style={styles.saveButton} onPress={handleSave}>
-            <Text style={styles.saveLabel}>Enregistrer</Text>
+          <Pressable accessibilityLabel="Save item details" style={styles.saveButton} onPress={handleSave}>
+            <Text style={styles.saveLabel}>Save</Text>
           </Pressable>
         </ScrollView>
       </View>

@@ -12,10 +12,10 @@ import { fetchWeatherForecast, type WeatherDay } from '../utils/weather';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 const DAYS = [
-  { letter: 'L', num: 14 },
-  { letter: 'M', num: 15 },
-  { letter: 'M', num: 16 },
-  { letter: 'J', num: 17 },
+  { letter: 'M', num: 14 },
+  { letter: 'T', num: 15 },
+  { letter: 'W', num: 16 },
+  { letter: 'T', num: 17 },
   { letter: 'V', num: 18 },
   { letter: 'S', num: 19 },
   { letter: 'D', num: 20 },
@@ -66,11 +66,11 @@ function OccasionSheet({
         style={[styles.sheet, { paddingTop: spacing.md, paddingBottom: 64 + spacing.xs, opacity, transform: [{ translateY }] }]}
         pointerEvents="box-none"
       >
-        <Text style={styles.sheetTitle}>Look programmé !</Text>
+        <Text style={styles.sheetTitle}>Outfit planned!</Text>
         <View style={styles.sheetPreview}>
           <OutfitVisual image={cover} uri={coverUri} compact />
         </View>
-        <Text style={styles.sheetQuestion}>C’est pour quelle occasion ?</Text>
+        <Text style={styles.sheetQuestion}>What is it for?</Text>
         <View style={styles.chipsWrap}>
           <View style={styles.addOccasionButton}>
             <Ionicons name="add" size={22} color={colors.surface} />
@@ -90,10 +90,10 @@ function OccasionSheet({
         </View>
         <View style={styles.sheetButtons}>
           <Pressable style={styles.rejectButton} onPress={() => close(onClose)}>
-            <Text style={styles.rejectLabel}>Rejeter</Text>
+            <Text style={styles.rejectLabel}>Dismiss</Text>
           </Pressable>
           <Pressable style={styles.saveButton} onPress={() => close(() => onSave(selected))}>
-            <Text style={styles.saveLabel}>Sauvegarder</Text>
+            <Text style={styles.saveLabel}>Save</Text>
           </Pressable>
         </View>
       </Animated.View>
@@ -170,9 +170,9 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
         {/* Top row */}
         <View style={styles.topRow}>
           <Pressable style={styles.locationPill} onPress={() => navigateTo('profile')}>
-            <Text style={styles.locationLabel}>{profileCity || "Définir l'emplacement"}</Text>
+            <Text style={styles.locationLabel}>{profileCity || 'Set location'}</Text>
           </Pressable>
-          <Pressable accessibilityLabel="Calendrier" style={styles.topIconButton} onPress={onOpenCalendar}>
+          <Pressable accessibilityLabel="Calendar" style={styles.topIconButton} onPress={onOpenCalendar}>
             <Ionicons name="calendar-outline" size={22} color={colors.ink} />
           </Pressable>
           <View style={styles.creditPill}>
@@ -222,20 +222,20 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
             {todayWeather
               ? `${todayWeather.city} · ${Math.round(todayWeather.day.tmin)}–${Math.round(todayWeather.day.tmax)}°C · ${todayWeather.day.condition}`
               : profileCity
-                ? `Météo indisponible pour ${profileCity} · configure ton style profile`
-                : 'Définis ta ville dans ton style profile pour des looks météo-ready'}
+                ? `Weather unavailable for ${profileCity} · update your style profile`
+                : 'Set your city in your style profile for weather-ready looks'}
           </Text>
         </Pressable>
 
-        <Text style={styles.sectionTitle}>Tes looks</Text>
+        <Text style={styles.sectionTitle}>Your looks</Text>
 
         {/* Look filters */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.lookFilters}>
           <View style={styles.outlineChip}>
-            <Text style={styles.outlineChipLabel}>Favoris</Text>
+            <Text style={styles.outlineChipLabel}>Favorites</Text>
           </View>
           <Pressable
-            accessibilityLabel="Choisir le filtre des looks"
+            accessibilityLabel="Choose look filter"
             style={styles.outlineChip}
             onPress={() => setLookFilterOpen((v) => !v)}
           >
@@ -243,13 +243,13 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
             <Ionicons name={lookFilterOpen ? 'chevron-up' : 'chevron-down'} size={15} color={colors.ink} />
           </Pressable>
           <View style={styles.outlineChip}>
-            <Text style={styles.outlineChipLabel}>Le plus populaire</Text>
+            <Text style={styles.outlineChipLabel}>Most popular</Text>
           </View>
         </ScrollView>
 
         {lookFilterOpen ? (
           <AnimatedMount style={styles.dropdownPanel} translateFrom={6}>
-            {['Favoris', 'Lookbooks', 'Le plus populaire'].map((option) => (
+            {['Favorites', 'Lookbooks', 'Most popular'].map((option) => (
               <Pressable
                 key={option}
                 style={styles.dropdownRow}
@@ -283,7 +283,7 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
                 </Pressable>
                 <Pressable style={styles.programButton} onPress={() => setSheetOutfitId(outfit.id)}>
                   <Text style={styles.programLabel}>
-                    {plannedOutfitId === outfit.id ? 'Programmé ✓' : 'Programmer'}
+                    {plannedOutfitId === outfit.id ? 'Planned ✓' : 'Schedule'}
                   </Text>
                 </Pressable>
               </View>
@@ -294,18 +294,18 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
         {/* Non-AI suggestion */}
         {showSuggestion ? (
           <View style={styles.suggestionCard}>
-            <Text style={styles.betaLabel}>Bêta</Text>
+            <Text style={styles.betaLabel}>Beta</Text>
             <MaterialCommunityIcons name="star-four-points" size={64} color={colors.lavenderStrong} style={styles.suggestionIcon} />
-            <Text style={styles.suggestionTitle}>Tenues sélectionnées{'\n'}sans IA</Text>
+            <Text style={styles.suggestionTitle}>Outfit picks{'\n'}without AI</Text>
             <Text style={styles.suggestionBody}>
-              Envie de découvrir de nouveaux looks ? Créés avec une logique de style et adaptés à la
-              météo. Sinon, on te montre juste tes looks existants.
+              Want to discover new looks? Created with style logic and adapted to the
+              weather. Otherwise, we just show your existing looks.
             </Text>
             <Pressable style={styles.suggestionButton} onPress={() => setShowSuggestion(false)}>
-              <Text style={styles.suggestionButtonLabel}>Voir de nouveaux looks</Text>
+              <Text style={styles.suggestionButtonLabel}>See new looks</Text>
             </Pressable>
             <Pressable onPress={() => setShowSuggestion(false)}>
-              <Text style={styles.suggestionDismiss}>Non merci</Text>
+              <Text style={styles.suggestionDismiss}>No thanks</Text>
             </Pressable>
           </View>
         ) : null}

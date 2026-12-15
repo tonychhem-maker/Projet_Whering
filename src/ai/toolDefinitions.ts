@@ -98,7 +98,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
           query: { type: 'string', description: 'Optional case-insensitive search on item name or category.' },
           category: {
             type: 'string',
-            description: 'Optional category filter, e.g. Hauts, Bas, Robes, Chaussures, Sacs, Accessoires.',
+            description: 'Optional category filter, e.g. Tops, Bottoms, Dresses, Shoes, Bags, Accessories.',
           },
           favorites_only: { type: 'boolean', description: 'Only return favorite items.' },
           hidden_only: { type: 'boolean', description: 'Only return hidden items.' },
@@ -131,7 +131,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
           name: { type: 'string' },
           category: {
             type: 'string',
-            description: 'Category such as Hauts, Bas, Robes, Chaussures, Sacs or Accessoires.',
+            description: 'Category such as Tops, Bottoms, Dresses, Shoes, Bags or Accessories.',
           },
           image: imageParam,
           favorite: { type: 'boolean' },
@@ -302,7 +302,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
           outfit_id: { type: 'string' },
           occasion: {
             type: 'string',
-            description: 'Optional occasion, e.g. Décontracté, Travail, Rendez-vous, Soirée.',
+            description: 'Optional occasion, e.g. Casual, Work, Appointment, Night out.',
           },
         },
         required: ['date', 'outfit_id'],

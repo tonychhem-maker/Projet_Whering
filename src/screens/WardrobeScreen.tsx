@@ -45,7 +45,7 @@ function ItemCard({
   return (
     <View style={[styles.itemCard, highlighted && styles.itemCardHighlighted]}>
       <Pressable
-        accessibilityLabel={`Voir la fiche ${item.name}`}
+        accessibilityLabel={`View details for ${item.name}`}
         style={StyleSheet.absoluteFill}
         onPress={onOpen}
       >
@@ -57,7 +57,7 @@ function ItemCard({
         </View>
       ) : null}
       <Pressable
-        accessibilityLabel={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
         style={styles.heartButton}
         onPress={onToggleFavorite}
       >
@@ -76,7 +76,7 @@ function ItemCard({
 export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   const insets = useSafeAreaInsets();
   const { items, outfits, selfies, navigation } = useAppState();
-  const [category, setCategory] = useState<string>('Tout');
+  const [category, setCategory] = useState<string>('All');
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [hiddenOnly, setHiddenOnly] = useState(false);
@@ -88,7 +88,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   useEffect(() => {
     const focus = navigation.wardrobeFocus;
     if (!focus) return undefined;
-    setCategory('Tout');
+    setCategory('All');
     setFavoritesOnly(false);
     setHiddenOnly(false);
     if (focus.query) {
@@ -105,7 +105,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   }, [navigation.wardrobeFocus?.nonce]);
 
   const stats = [
-    { value: String(items.length), label: 'Articles' },
+    { value: String(items.length), label: 'Items' },
     { value: String(outfits.length), label: 'Looks' },
     { value: String(selfies.length), label: 'Selfies' },
     { value: '1', label: 'Lookbook' },
@@ -114,7 +114,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
   const visibleItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((item) => {
-      if (category !== 'Tout' && item.category !== category) return false;
+      if (category !== 'All' && item.category !== category) return false;
       if (favoritesOnly && !item.favorite) return false;
       if (hiddenOnly && !item.hidden) return false;
       if (q && !`${item.name} ${item.category}`.toLowerCase().includes(q)) return false;
@@ -129,7 +129,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.headerIcons}>
           <Pressable
-            accessibilityLabel="Ma liste d'envies"
+            accessibilityLabel="My wishlist"
             style={styles.roundButton}
             onPress={onOpenWishlist}
           >
@@ -138,7 +138,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
           <View style={styles.roundButton}>
             <Ionicons name="grid-outline" size={22} color={colors.ink} />
           </View>
-          <Pressable accessibilityLabel="Mes statistiques" style={styles.roundButton} onPress={onOpenStats}>
+          <Pressable accessibilityLabel="My statistics" style={styles.roundButton} onPress={onOpenStats}>
             <MaterialCommunityIcons name="chart-bar" size={22} color={colors.ink} />
           </Pressable>
         </View>
@@ -186,27 +186,27 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Rechercher"
+            placeholder="Search"
             placeholderTextColor={colors.textSecondary}
             style={styles.searchInput}
           />
         </View>
         <Pressable
-          accessibilityLabel="Favoris uniquement"
+          accessibilityLabel="Favorites only"
           style={[styles.squareButton, favoritesOnly && styles.squareButtonActive]}
           onPress={() => setFavoritesOnly((v) => !v)}
         >
           <Ionicons name={favoritesOnly ? 'heart' : 'heart-outline'} size={22} color={favoritesOnly ? colors.surface : colors.ink} />
         </Pressable>
         <Pressable
-          accessibilityLabel="Masqués uniquement"
+          accessibilityLabel="Hidden only"
           style={[styles.squareButton, hiddenOnly && styles.squareButtonActive]}
           onPress={() => setHiddenOnly((v) => !v)}
         >
           <Ionicons name="eye-off-outline" size={22} color={hiddenOnly ? colors.surface : colors.ink} />
         </Pressable>
         <Pressable
-          accessibilityLabel="Filtres"
+          accessibilityLabel="Filters"
           style={[styles.squareButton, filtersOn && styles.squareButtonActive]}
           onPress={() => setFiltersOn((v) => !v)}
         >
@@ -229,7 +229,7 @@ export default function WardrobeScreen({ onOpenWishlist, onOpenStats }: Props) {
           ))}
         </View>
       ) : (
-        <Text style={styles.emptyText}>Aucun article.</Text>
+        <Text style={styles.emptyText}>No items.</Text>
       )}
     </ScrollView>
       {selectedItem ? (

@@ -201,11 +201,11 @@ function buildRandomOutfit(state: AppState) {
   const available = state.items.filter((item) => !item.hidden);
   const pool = available.length > 0 ? available : state.items;
   const byCategory = (categories: string[]) => pool.filter((item) => categories.includes(item.category));
-  const top = pickRandom(byCategory(['Hauts']));
-  const dress = pickRandom(byCategory(['Robes']));
-  const bottom = pickRandom(byCategory(['Bas']));
-  const shoes = pickRandom(byCategory(['Chaussures']));
-  const bag = pickRandom(byCategory(['Sacs']));
+  const top = pickRandom(byCategory(['Tops']));
+  const dress = pickRandom(byCategory(['Dresses']));
+  const bottom = pickRandom(byCategory(['Bottoms']));
+  const shoes = pickRandom(byCategory(['Shoes']));
+  const bag = pickRandom(byCategory(['Bags']));
   const chosen: WardrobeItem[] = [];
   const add = (item?: WardrobeItem) => {
     if (item && !chosen.some((existing) => existing.id === item.id)) chosen.push(item);

@@ -34,14 +34,14 @@ import {
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from './src/theme/tokens';
 
 const SHEETS: Record<ActionSheetVariant, { title: string; options: string[]; placeholder?: boolean }> = {
-  create: { title: 'Créer', options: ['Tenue', 'Lookbook', 'Liste de souhaits', 'Moodboard'] },
-  plan: { title: 'Planifier', options: ['Tenue', 'Articles', 'Selfie tenue', 'Événement'] },
+  create: { title: 'Create', options: ['Outfit', 'Lookbook', 'Wishlist', 'Moodboard'] },
+  plan: { title: 'Plan', options: ['Outfit', 'Items', 'Outfit selfie', 'Event'] },
   download: {
-    title: 'Télécharger',
-    options: ['Articles', 'Selfie tenue', 'Article de wishlist', 'Image du moodboard'],
+    title: 'Download',
+    options: ['Items', 'Outfit selfie', 'Wishlist item', 'Moodboard image'],
   },
-  review: { title: 'Réviser', options: ['À définir'], placeholder: true },
-  read: { title: 'Lire', options: ['À définir'], placeholder: true },
+  review: { title: 'Review', options: ['To be defined'], placeholder: true },
+  read: { title: 'Read', options: ['To be defined'], placeholder: true },
 };
 
 function ActionSheet({
@@ -105,20 +105,20 @@ function Shell() {
     if (!variant || variant === 'review' || variant === 'read') return;
 
     if (variant === 'create') {
-      if (option === 'Tenue') setOverlay('toile');
+      if (option === 'Outfit') setOverlay('toile');
       else if (option === 'Lookbook') setOverlay('lookbook');
-      else if (option === 'Liste de souhaits') setOverlay('wishlist');
+      else if (option === 'Wishlist') setOverlay('wishlist');
       else if (option === 'Moodboard') setOverlay('ai');
     } else if (variant === 'plan') {
-      if (option === 'Tenue') setActiveTab('agenda');
-      else if (option === 'Articles') openCalendar(10);
-      else if (option === 'Selfie tenue') openCalendar(15);
-      else if (option === 'Événement') setOverlay('event');
+      if (option === 'Outfit') setActiveTab('agenda');
+      else if (option === 'Items') openCalendar(10);
+      else if (option === 'Outfit selfie') openCalendar(15);
+      else if (option === 'Event') setOverlay('event');
     } else if (variant === 'download') {
-      if (option === 'Articles') setOverlay('addArticles');
-      else if (option === 'Selfie tenue') openCalendar(15);
-      else if (option === 'Article de wishlist') setOverlay('wishlist');
-      else if (option === 'Image du moodboard') setOverlay('ai');
+      if (option === 'Items') setOverlay('addArticles');
+      else if (option === 'Outfit selfie') openCalendar(15);
+      else if (option === 'Wishlist item') setOverlay('wishlist');
+      else if (option === 'Moodboard image') setOverlay('ai');
     }
   };
 

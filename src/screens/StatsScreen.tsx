@@ -43,7 +43,7 @@ export default function StatsScreen({ onBack }: Props) {
     <ScrollView style={styles.root} contentContainerStyle={{ paddingBottom: 48 }} showsVerticalScrollIndicator={false}>
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <View style={styles.headerRow}>
-          <Pressable accessibilityLabel="Retour" style={styles.backButton} onPress={onBack}>
+          <Pressable accessibilityLabel="Back" style={styles.backButton} onPress={onBack}>
             <Ionicons name="chevron-back" size={26} color={colors.ink} />
           </Pressable>
           <Text style={styles.title}>Mes statistiques</Text>
@@ -51,8 +51,8 @@ export default function StatsScreen({ onBack }: Props) {
         </View>
         <SlidingTabs
           tabs={[
-            { key: 'apercu', label: 'Aperçu' },
-            { key: 'deballe', label: 'Déballe' },
+            { key: 'apercu', label: 'Overview' },
+            { key: 'deballe', label: 'Unpacked' },
           ]}
           activeKey={tab}
           onChange={(key) => setTab(key as 'apercu' | 'deballe')}
@@ -65,7 +65,7 @@ export default function StatsScreen({ onBack }: Props) {
       {tab === 'deballe' ? (
         <View style={styles.body}>
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Répartition par catégorie</Text>
+            <Text style={styles.cardTitle}>Breakdown by category</Text>
             {stats.byCategory.map((row) => {
               const pct = stats.items > 0 ? Math.round((row.count / stats.items) * 100) : 0;
               return (
@@ -73,7 +73,7 @@ export default function StatsScreen({ onBack }: Props) {
                   <View style={styles.barHeader}>
                     <Text style={styles.barLabel}>{row.category}</Text>
                     <Text style={styles.barValue}>
-                      {row.count} pièce{row.count > 1 ? 's' : ''} · {formatEuro(row.value)}
+                      {row.count} item{row.count > 1 ? 's' : ''} · {formatEuro(row.value)}
                     </Text>
                   </View>
                   <View style={styles.barTrack}>
@@ -85,7 +85,7 @@ export default function StatsScreen({ onBack }: Props) {
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Couleurs</Text>
+            <Text style={styles.cardTitle}>Colors</Text>
             <View style={styles.pillWrap}>
               {stats.byColor.map((row) => (
                 <View key={row.color} style={styles.infoPill}>
@@ -94,7 +94,7 @@ export default function StatsScreen({ onBack }: Props) {
                 </View>
               ))}
             </View>
-            <Text style={[styles.cardTitle, { marginTop: spacing.lg }]}>Saisons</Text>
+            <Text style={[styles.cardTitle, { marginTop: spacing.lg }]}>Seasons</Text>
             <View style={styles.pillWrap}>
               {stats.bySeason.map((row) => (
                 <View key={row.season} style={styles.infoPill}>
@@ -106,9 +106,9 @@ export default function StatsScreen({ onBack }: Props) {
           </View>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Pièces jamais portées ({stats.neverWorn.length})</Text>
+            <Text style={styles.cardTitle}>Never worn ({stats.neverWorn.length})</Text>
             {stats.neverWorn.length === 0 ? (
-              <Text style={styles.mutedText}>Toutes tes pièces ont déjà été portées.</Text>
+              <Text style={styles.mutedText}>Every piece has been worn.</Text>
             ) : (
               stats.neverWorn.map((item) => (
                 <View key={item.id} style={styles.smallRow}>
@@ -133,16 +133,16 @@ export default function StatsScreen({ onBack }: Props) {
         <View style={styles.body}>
           <View style={styles.rowCards}>
             <View style={styles.miniCard}>
-              <Text style={styles.miniTitle}>Valeur du dressing</Text>
+              <Text style={styles.miniTitle}>Wardrobe value</Text>
               <View style={styles.valueRow}>
                 <Text style={styles.miniValue}>{formatEuro(stats.totalValue)}</Text>
               </View>
               <Text style={styles.miniCaption}>
-                {stats.pricedItems} pièce{stats.pricedItems > 1 ? 's' : ''} valorisée{stats.pricedItems > 1 ? 's' : ''} · moy. {formatEuro(stats.averagePrice)}
+                {stats.pricedItems} priced item{stats.pricedItems === 1 ? '' : 's'} · avg. {formatEuro(stats.averagePrice)}
               </Text>
             </View>
             <View style={styles.miniCard}>
-              <Text style={styles.miniTitle}>Utilisation du dressing</Text>
+              <Text style={styles.miniTitle}>Wardrobe utilization</Text>
               <View style={styles.sliderTrack}>
                 <View style={[styles.sliderFill, { width: `${stats.utilizationPct}%` }]} />
                 <View style={[styles.sliderThumb, { left: `${Math.min(92, stats.utilizationPct)}%` }]} />
@@ -158,29 +158,29 @@ export default function StatsScreen({ onBack }: Props) {
           <View style={styles.donutCard}>
             <Donut pct={stats.utilizationPct} />
             <Text style={styles.donutCaption}>
-              {stats.itemsWorn}/{stats.items} pièces portées
+              {stats.itemsWorn}/{stats.items} items worn
             </Text>
           </View>
 
           <View style={styles.rowCards}>
             <View style={styles.miniCard}>
-              <Text style={styles.miniTitle}>Coût par port</Text>
+              <Text style={styles.miniTitle}>Cost per wear</Text>
               <Text style={styles.miniValue}>{formatEuro(stats.costPerWear)}</Text>
             </View>
             <View style={styles.miniCard}>
-              <Text style={styles.miniTitle}>Ports enregistrés</Text>
+              <Text style={styles.miniTitle}>Logged wears</Text>
               <Text style={styles.miniValue}>{stats.totalWears}</Text>
-              <Text style={styles.miniCaption}>ce mois : {stats.wearsThisMonth}</Text>
+              <Text style={styles.miniCaption}>this month: {stats.wearsThisMonth}</Text>
             </View>
           </View>
 
           <View style={styles.card}>
             <View style={styles.newHeader}>
-              <Text style={styles.cardTitle}>Pièces les plus portées</Text>
+              <Text style={styles.cardTitle}>Most worn items</Text>
               <MaterialCommunityIcons name="fire" size={20} color="#F97316" />
             </View>
             {stats.mostWorn.length === 0 ? (
-              <Text style={styles.mutedText}>Aucun port enregistré pour l'instant.</Text>
+              <Text style={styles.mutedText}>No wears logged yet.</Text>
             ) : (
               stats.mostWorn.map((item, index) => (
                 <View key={item.id} style={styles.smallRow}>
@@ -197,7 +197,7 @@ export default function StatsScreen({ onBack }: Props) {
                     <Text style={styles.smallName} numberOfLines={1}>{item.name}</Text>
                     <Text style={styles.smallMeta}>
                       {item.category}
-                      {item.lastWorn ? ` · dernier port ${item.lastWorn}` : ''}
+                      {item.lastWorn ? ` · last worn ${item.lastWorn}` : ''}
                     </Text>
                   </View>
                   <Text style={styles.wearCount}>{item.wearCount}×</Text>
@@ -208,13 +208,13 @@ export default function StatsScreen({ onBack }: Props) {
 
           <View style={styles.newCard}>
             <View style={styles.newHeader}>
-              <Text style={styles.newTitle}>Nouveaux articles (60 j)</Text>
+              <Text style={styles.newTitle}>New items (60 days)</Text>
               <View style={styles.countPill}>
                 <Text style={styles.countLabel}>{stats.newItems.count}</Text>
               </View>
             </View>
             {stats.newItems.items.length === 0 ? (
-              <Text style={styles.mutedText}>Aucun nouvel article récent.</Text>
+              <Text style={styles.mutedText}>No recent new items.</Text>
             ) : (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newRow}>
                 {stats.newItems.items.slice(0, 8).map((item) => (

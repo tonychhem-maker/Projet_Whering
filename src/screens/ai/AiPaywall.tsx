@@ -38,7 +38,7 @@ export function PaywallScreen({ onClose, onPurchase }: PaywallProps) {
         style={StyleSheet.absoluteFill}
       />
       <View style={styles.paywallHeader}>
-        <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
         <Text style={styles.paywallHeaderTitle}>Credits & Purchases</Text>
@@ -111,7 +111,7 @@ function PricingSheet({
         <View style={styles.pricingHeader}>
           <View style={styles.headerButton} />
           <Text style={styles.pricingTitle}>Choose your credits</Text>
-          <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={() => close(onClose)}>
+          <Pressable accessibilityLabel="Close" style={styles.headerButton} onPress={() => close(onClose)}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>
@@ -160,7 +160,7 @@ export function RechargeModal({ onClose, onContinue }: RechargeProps) {
       >
         <View style={styles.pricingHeader}>
           <Text style={styles.rechargeTitle}>Recharge your{'\n'}AI credits</Text>
-          <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={() => close(onClose)}>
+          <Pressable accessibilityLabel="Close" style={styles.headerButton} onPress={() => close(onClose)}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>

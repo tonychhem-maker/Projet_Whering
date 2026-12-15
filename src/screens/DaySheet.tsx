@@ -13,12 +13,12 @@ import {
 } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
-const WEEKDAYS_FR = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-const MONTHS_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export function formatDayFr(day: number, month = 11, year = 2026): string {
+export function formatDay(day: number, month = 11, year = 2026): string {
   const date = new Date(year, month, day);
-  return `${WEEKDAYS_FR[date.getDay()]} ${day} ${MONTHS_FR[month]} ${year}`;
+  return `${WEEKDAYS[date.getDay()]}, ${MONTHS[month]} ${day}, ${year}`;
 }
 
 type Props = {
@@ -29,7 +29,7 @@ type Props = {
 export default function DaySheet({ day, onClose }: Props) {
   const { opacity, translateY, close } = useSheetAnimation();
   const appState = useAppState();
-  const [category, setCategory] = useState('Tout');
+  const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [hiddenOnly, setHiddenOnly] = useState(false);
@@ -52,10 +52,10 @@ export default function DaySheet({ day, onClose }: Props) {
       return next;
     });
 
-  const categories = ['Tout', 'Accessoires', 'Sacs', 'Bas', 'Chaussures', 'Hauts', 'Robes'];
+  const categories = ['All', 'Accessories', 'Bags', 'Bottoms', 'Shoes', 'Tops', 'Dresses'];
   const q = search.trim().toLowerCase();
   const visibleItems = appState.items.filter((item) => {
-    if (category !== 'Tout' && item.category !== category) return false;
+    if (category !== 'All' && item.category !== category) return false;
     if (favoritesOnly && !item.favorite) return false;
     if (hiddenOnly && !item.hidden) return false;
     if (q && !item.name.toLowerCase().includes(q)) return false;
@@ -70,11 +70,11 @@ export default function DaySheet({ day, onClose }: Props) {
         pointerEvents="box-none"
       >
         <View style={styles.sheetHeader}>
-          <Pressable accessibilityLabel="Fermer" style={styles.headerClose} onPress={() => close(onClose)}>
+          <Pressable accessibilityLabel="Close" style={styles.headerClose} onPress={() => close(onClose)}>
             <Ionicons name="close" size={24} color={colors.surface} />
           </Pressable>
           <Ionicons name="calendar-outline" size={20} color={colors.surface} />
-          <Text style={styles.headerDate}>{formatDayFr(day)}</Text>
+          <Text style={styles.headerDate}>{formatDay(day)}</Text>
           <View style={styles.headerClose} />
         </View>
 
@@ -88,9 +88,9 @@ export default function DaySheet({ day, onClose }: Props) {
                 <View style={styles.addSelfieCircle}>
                   <Ionicons name="add" size={20} color={colors.surface} />
                 </View>
-                <Text style={styles.addSelfieLabel}>Ajoute un selfie</Text>
+                <Text style={styles.addSelfieLabel}>Add a selfie</Text>
               </Pressable>
-              <Text style={styles.emptyMono}>Pas encore de selfie.</Text>
+              <Text style={styles.emptyMono}>No selfie yet.</Text>
             </>
           )}
 
@@ -105,14 +105,14 @@ export default function DaySheet({ day, onClose }: Props) {
                 style={{ borderRadius: radius.field }}
               />
               <Text style={styles.outfitLabel}>
-                {plannedOutfit ? 'Tenue du jour' : 'Nouvelle tenue'}
+                {plannedOutfit ? "Today's outfit" : 'New outfit'}
               </Text>
             </View>
           ) : null}
 
           {dayEvents.length > 0 ? (
             <View style={styles.eventsBlock}>
-              <Text style={styles.eventsBlockTitle}>Événements</Text>
+              <Text style={styles.eventsBlockTitle}>Events</Text>
               {dayEvents.map((event) => (
                 <View key={event.id} style={styles.eventRow}>
                   <Ionicons name="calendar-outline" size={16} color={colors.ink} />
@@ -127,7 +127,7 @@ export default function DaySheet({ day, onClose }: Props) {
             <View style={styles.addSelfieCircle}>
               <Ionicons name="add" size={20} color={colors.surface} />
             </View>
-            <Text style={styles.addSelfieLabel}>Créer une nouvelle tenue</Text>
+            <Text style={styles.addSelfieLabel}>Create a new outfit</Text>
           </Pressable>
 
           {/* Categories */}
@@ -153,7 +153,7 @@ export default function DaySheet({ day, onClose }: Props) {
               <TextInput
                 value={search}
                 onChangeText={setSearch}
-                placeholder="Rechercher"
+                placeholder="Search"
                 placeholderTextColor={colors.textSecondary}
                 style={styles.searchInput}
               />
@@ -193,7 +193,7 @@ export default function DaySheet({ day, onClose }: Props) {
                     </View>
                   ) : null}
                   <Pressable
-                    accessibilityLabel="Favori"
+                    accessibilityLabel="Favorite"
                     style={styles.heartButton}
                     onPress={() => toggleWardrobeFavorite(item.id)}
                   >
@@ -203,7 +203,7 @@ export default function DaySheet({ day, onClose }: Props) {
               );
             })}
           </View>
-          {visibleItems.length === 0 ? <Text style={styles.emptyMono}>Aucun article.</Text> : null}
+          {visibleItems.length === 0 ? <Text style={styles.emptyMono}>No items.</Text> : null}
         </ScrollView>
       </Animated.View>
     </Animated.View>

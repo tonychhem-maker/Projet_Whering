@@ -143,23 +143,23 @@ export type AppState = {
   wearLog: WearLogEntry[];
 };
 
-export const STORE_VERSION = 2;
+export const STORE_VERSION = 3;
 const STORAGE_KEY = 'whering.appState.v1';
 const COMMUNITY_ITEM_TEMPLATE = {
   id: 'community-fox-tee',
-  name: 'T-shirt graphique Foxhound',
-  category: 'Hauts',
+  name: 'Foxhound graphic T-shirt',
+  category: 'Tops',
   image: 'wardrobe-white-graphic-tee' as AppImageKey,
   source: 'fox-tee',
 };
 
 const DEFAULT_IMAGE_BY_CATEGORY: Record<string, AppImageKey> = {
-  Hauts: 'wardrobe-white-graphic-tee',
-  Bas: 'wardrobe-black-jeans',
-  Robes: 'wardrobe-burgundy-dress',
-  Chaussures: 'wardrobe-cream-sneakers',
-  Sacs: 'wishlist-leather-bag',
-  Accessoires: 'wishlist-leather-bag',
+  Tops: 'wardrobe-white-graphic-tee',
+  Bottoms: 'wardrobe-black-jeans',
+  Dresses: 'wardrobe-burgundy-dress',
+  Shoes: 'wardrobe-cream-sneakers',
+  Bags: 'wishlist-leather-bag',
+  Accessories: 'wishlist-leather-bag',
 };
 
 export function createDefaultProfile(): StylistProfile {
@@ -206,23 +206,23 @@ function createInitialState(): AppState {
     outfits: [
       {
         id: 'outfit-street',
-        name: 'Look streetwear',
+        name: 'Streetwear look',
         itemIds: ['i3', 'i5', 'i7', 'i8'],
         cover: 'community-outfit-stack',
         createdAt: 1,
       },
       {
         id: 'outfit-flatlay',
-        name: 'Look casual chic',
+        name: 'Casual chic look',
         itemIds: ['i9', 'i10', 'i13', 'i6'],
         cover: 'community-outfit-flatlay',
         createdAt: 2,
       },
     ],
     plans: [
-      { date: '2026-11-03', outfitId: 'outfit-street', occasion: 'Travail' },
-      { date: '2026-12-02', outfitId: 'outfit-street', occasion: 'Décontracté' },
-      { date: '2026-12-11', outfitId: 'outfit-flatlay', occasion: 'Rendez-vous' },
+      { date: '2026-11-03', outfitId: 'outfit-street', occasion: 'Work' },
+      { date: '2026-12-02', outfitId: 'outfit-street', occasion: 'Casual' },
+      { date: '2026-12-11', outfitId: 'outfit-flatlay', occasion: 'Appointment' },
     ],
     events: [],
     selfies: [{ date: '2026-11-30', image: 'thoughts-london-fashion' }],
@@ -732,7 +732,7 @@ export function createOutfit(input: OutfitInput): Outfit {
   if (invalid.length > 0) throw new Error(`Unknown item id(s): ${invalid.join(', ')}`);
   const outfit: Outfit = {
     id: makeId('outfit'),
-    name: input.name?.trim() || `Tenue ${state.outfits.length + 1}`,
+    name: input.name?.trim() || `Outfit ${state.outfits.length + 1}`,
     itemIds: uniqueIds,
     cover: input.cover ?? 'community-outfit-stack',
     ...(input.coverUri ? { coverUri: input.coverUri } : {}),

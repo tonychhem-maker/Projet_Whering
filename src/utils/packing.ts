@@ -75,16 +75,16 @@ export function buildPackingSuggestion(
   };
 
   if (climate === 'hot') {
-    add(pickForCategory(pool, 'Robes', Math.min(2, Math.ceil(tripDays / 2)), climate, exclude));
-    add(pickForCategory(pool, 'Hauts', Math.min(3, Math.ceil(tripDays / 2) + 1), climate, exclude));
-    add(pickForCategory(pool, 'Bas', Math.min(2, Math.ceil(tripDays / 2)), climate, exclude));
+    add(pickForCategory(pool, 'Dresses', Math.min(2, Math.ceil(tripDays / 2)), climate, exclude));
+    add(pickForCategory(pool, 'Tops', Math.min(3, Math.ceil(tripDays / 2) + 1), climate, exclude));
+    add(pickForCategory(pool, 'Bottoms', Math.min(2, Math.ceil(tripDays / 2)), climate, exclude));
   } else {
-    add(pickForCategory(pool, 'Hauts', Math.min(3, Math.ceil(tripDays / 2) + 1), climate, exclude));
-    add(pickForCategory(pool, 'Bas', Math.min(2, Math.ceil(tripDays / 2)), climate, exclude));
-    add(pickForCategory(pool, 'Robes', Math.min(1, Math.floor(tripDays / 3)), climate, exclude));
+    add(pickForCategory(pool, 'Tops', Math.min(3, Math.ceil(tripDays / 2) + 1), climate, exclude));
+    add(pickForCategory(pool, 'Bottoms', Math.min(2, Math.ceil(tripDays / 2)), climate, exclude));
+    add(pickForCategory(pool, 'Dresses', Math.min(1, Math.floor(tripDays / 3)), climate, exclude));
   }
-  add(pickForCategory(pool, 'Chaussures', Math.min(2, tripDays > 1 ? 2 : 1), climate, exclude));
-  add(pickForCategory(pool, 'Accessoires', 1, climate, exclude));
-  add(pickForCategory(pool, 'Sacs', 1, climate, exclude));
+  add(pickForCategory(pool, 'Shoes', Math.min(2, tripDays > 1 ? 2 : 1), climate, exclude));
+  add(pickForCategory(pool, 'Accessories', 1, climate, exclude));
+  add(pickForCategory(pool, 'Bags', 1, climate, exclude));
   return chosen.map((item) => item.id);
 }

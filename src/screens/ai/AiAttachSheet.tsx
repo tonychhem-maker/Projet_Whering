@@ -117,7 +117,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
             <Text style={styles.title}>Add a piece</Text>
             <Text style={styles.subtitle}>Pick from your wardrobe or upload a photo</Text>
           </View>
-          <Pressable accessibilityLabel="Fermer l'ajout de pièce" style={styles.closeButton} onPress={() => close(onClose)}>
+          <Pressable accessibilityLabel="Close add piece" style={styles.closeButton} onPress={() => close(onClose)}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>
@@ -161,7 +161,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
               {visibleItems.map((item) => (
                 <Pressable
                   key={item.id}
-                  accessibilityLabel={`Joindre ${item.name}`}
+                  accessibilityLabel={`Attach ${item.name}`}
                   style={styles.itemTile}
                   onPress={() =>
                     attachAndClose({
@@ -199,7 +199,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
             {!picked ? (
               <>
                 <Pressable
-                  accessibilityLabel="Choisir une photo dans la galerie"
+                  accessibilityLabel="Choose photo from gallery"
                   style={styles.sourceButton}
                   onPress={() => handlePick('gallery')}
                 >
@@ -213,7 +213,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
                   <Ionicons name="chevron-forward" size={18} color={colors.ink} />
                 </Pressable>
                 <Pressable
-                  accessibilityLabel="Prendre une photo"
+                  accessibilityLabel="Take a photo"
                   style={styles.sourceButton}
                   onPress={() => handlePick('camera')}
                 >
@@ -244,7 +244,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
                 </Pressable>
                 <View style={styles.actionRow}>
                   <Pressable
-                    accessibilityLabel="Joindre au chat"
+                    accessibilityLabel="Attach to chat"
                     disabled={analyzing}
                     style={[styles.actionButton, styles.actionLight]}
                     onPress={() =>
@@ -260,7 +260,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
                     <Text style={styles.actionLightLabel}>Attach to chat</Text>
                   </Pressable>
                   <Pressable
-                    accessibilityLabel="Ajouter à la garde-robe"
+                    accessibilityLabel="Add to wardrobe"
                     disabled={analyzing}
                     style={[styles.actionButton, styles.actionPrimary, analyzing && styles.disabled]}
                     onPress={handleAddToWardrobe}

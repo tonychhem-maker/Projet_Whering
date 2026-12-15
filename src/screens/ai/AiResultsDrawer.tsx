@@ -527,7 +527,7 @@ export default function AiResultsDrawer({ message, cards, onClose }: Props) {
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>Stylist results</Text>
           </View>
-          <Pressable accessibilityLabel="Fermer les résultats" style={styles.closeButton} onPress={() => close(onClose)}>
+          <Pressable accessibilityLabel="Close results" style={styles.closeButton} onPress={() => close(onClose)}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>

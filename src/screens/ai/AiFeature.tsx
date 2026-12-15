@@ -66,10 +66,10 @@ function OnboardingScreen({
         style={StyleSheet.absoluteFill}
       />
       <View style={styles.onboardingHeader}>
-        <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
-        <Pressable accessibilityLabel="Passer l’introduction" style={styles.skipButton} onPress={onSkip}>
+        <Pressable accessibilityLabel="Skip intro" style={styles.skipButton} onPress={onSkip}>
           <Text style={styles.skipLabel}>Skip intro</Text>
         </Pressable>
       </View>

@@ -271,11 +271,11 @@ function VoiceBar({
 }) {
   return (
     <Pressable
-      accessibilityLabel={listening ? 'Arrêter l’écoute' : 'Parler à l’IA'}
+      accessibilityLabel={listening ? 'Stop listening' : 'Talk to the AI'}
       style={styles.voiceBar}
       onPress={onToggle}
     >
-      <Pressable accessibilityLabel="Changer de pièce" style={styles.voiceCamera} onPress={onCamera}>
+      <Pressable accessibilityLabel="Change piece" style={styles.voiceCamera} onPress={onCamera}>
         <Ionicons name="camera-reverse-outline" size={22} color={colors.ink} />
       </Pressable>
       <Waveform listening={listening} />
@@ -769,12 +769,12 @@ export default function AiChatScreen({ onClose }: Props) {
       <View style={styles.liveControls}>
         <Ionicons name="chevron-forward" size={20} color={colors.surface} />
         <Pressable
-          accessibilityLabel="Rejouer la vidéo"
+          accessibilityLabel="Replay video"
           onPress={() => player.replay()}
         >
           <Ionicons name="camera-reverse-outline" size={21} color={colors.surface} />
         </Pressable>
-        <Pressable accessibilityLabel={liveMuted ? 'Réactiver le son' : 'Couper le son'} onPress={() => setLiveMuted((v) => !v)}>
+        <Pressable accessibilityLabel={liveMuted ? 'Unmute' : 'Mute'} onPress={() => setLiveMuted((v) => !v)}>
           <Ionicons name={liveMuted ? 'volume-mute-outline' : 'volume-high-outline'} size={21} color={colors.surface} />
         </Pressable>
       </View>
@@ -799,11 +799,11 @@ export default function AiChatScreen({ onClose }: Props) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
-        <Pressable accessibilityLabel="Fermer le styliste IA" style={styles.headerButton} onPress={onClose}>
+        <Pressable accessibilityLabel="Close AI stylist" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
         </Pressable>
         <Text style={styles.headerTitle}>AI Stylist</Text>
-        <Pressable accessibilityLabel="Menu du styliste IA" style={styles.headerButton} onPress={() => setMenuOpen(true)}>
+        <Pressable accessibilityLabel="AI stylist menu" style={styles.headerButton} onPress={() => setMenuOpen(true)}>
           <Ionicons name="ellipsis-vertical" size={22} color={colors.ink} />
         </Pressable>
       </View>
@@ -849,7 +849,7 @@ export default function AiChatScreen({ onClose }: Props) {
               <View style={styles.attachChip}>
                 <AttachmentPreview attachment={attachment} size={38} />
                 <Text style={styles.attachName} numberOfLines={1}>{attachment.name}</Text>
-                <Pressable accessibilityLabel="Retirer la pièce" onPress={() => setAttachment(null)}>
+                <Pressable accessibilityLabel="Remove piece" onPress={() => setAttachment(null)}>
                   <Ionicons name="close" size={18} color={colors.ink} />
                 </Pressable>
               </View>
@@ -859,7 +859,7 @@ export default function AiChatScreen({ onClose }: Props) {
               <VoiceBar listening={listening} onToggle={toggleListening} onCamera={openAttachSheet} />
             ) : (
               <View style={styles.composerPill}>
-                <Pressable accessibilityLabel="Joindre une pièce" onPress={openAttachSheet}>
+                <Pressable accessibilityLabel="Attach a piece" onPress={openAttachSheet}>
                   <Ionicons name="add-circle-outline" size={27} color={colors.ink} />
                 </Pressable>
                 <TextInput
@@ -873,7 +873,7 @@ export default function AiChatScreen({ onClose }: Props) {
                 />
                 {input.trim().length > 0 || attachment ? (
                   <Pressable
-                    accessibilityLabel="Envoyer"
+                    accessibilityLabel="Send"
                     style={styles.sendButton}
                     onPress={() => sendPrompt(input, attachment)}
                   >
@@ -881,11 +881,11 @@ export default function AiChatScreen({ onClose }: Props) {
                   </Pressable>
                 ) : (
                   <>
-                    <Pressable accessibilityLabel="Micro" onPress={() => setVoiceMode(true)}>
+                    <Pressable accessibilityLabel="Mic" onPress={() => setVoiceMode(true)}>
                       <Ionicons name="mic-outline" size={23} color={colors.ink} />
                     </Pressable>
                     <Pressable
-                      accessibilityLabel="Mode vocal"
+                      accessibilityLabel="Voice mode"
                       style={styles.voiceCircle}
                       onPress={() => setVoiceMode(true)}
                     >
