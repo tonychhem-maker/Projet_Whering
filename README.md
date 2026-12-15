@@ -30,4 +30,15 @@ Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
 - [x] Analyse des maquettes Figma
 - [x] Design system v1 (polices confirmées : Recoleta / Manrope / Space Mono)
 - [x] Stack choisie : Expo / React Native
-- [ ] Codage de la feature — **étape en cours** : scaffold Expo + tokens/polices, puis écrans (entrée Style → onboarding → Chat libre → Planifier → Vue live → crédits)
+- [x] Squelette Expo (thème tokens, polices Recoleta/Manrope/Space Mono, navigation basse façon app actuelle, écrans placeholder)
+- [ ] Codage des écrans — prochaine étape : entrée AI Stylist dans Style (remplace Moodboard), puis onboarding → Chat libre → Planifier → Vue live → crédits
+
+## Lancer le squelette
+
+```bash
+npm install
+npx expo start
+```
+
+> Les fichiers Recoleta (`font/Recoleta/*.otf`, sous licence) sont requis en local
+> et ne sont pas versionnés : sans eux, le chargement des polices échoue.

@@ -6,3 +6,14 @@ maquette/
 
 # Fichiers de polices sous licence (Recoleta) — usage local uniquement, ne pas redistribuer
 font/
+
+# Expo / React Native
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+*.tsbuildinfo
+/ios
+/android
