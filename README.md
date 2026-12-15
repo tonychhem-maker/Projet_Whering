@@ -15,6 +15,7 @@ Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
 |---|---|
 | [`docs/analyse-app-actuelle.md`](docs/analyse-app-actuelle.md) | Analyse de l'app actuelle (parcours, écrans, design observé) à partir de 29 screenshots |
 | [`docs/maquettes-figma-analyse.md`](docs/maquettes-figma-analyse.md) | Analyse des maquettes Figma « Styliste IA » et couverture du brief |
+| [`docs/plan-recreation-app.md`](docs/plan-recreation-app.md) | Plan de recréation de l'app actuelle (prototype iPhone, par phases) avant la feature |
 | [`docs/design-system.md`](docs/design-system.md) | **Design system v1** — dérivé de l'app actuelle uniquement (couleurs mesurées, typo, composants) |
 | [`design-system/tokens.json`](design-system/tokens.json) | Tokens réutilisables (couleurs, typo, espacements, rayons, ombres, tailles) |
 | [`design-system/tokens.css`](design-system/tokens.css) | Mêmes tokens en variables CSS |
@@ -31,7 +32,8 @@ Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
 - [x] Design system v1 (polices confirmées : Recoleta / Manrope / Space Mono)
 - [x] Stack choisie : Expo / React Native
 - [x] Squelette Expo (thème tokens, polices Recoleta/Manrope/Space Mono, navigation basse façon app actuelle, écrans placeholder)
-- [ ] Codage des écrans — prochaine étape : entrée AI Stylist dans Style (remplace Moodboard), puis onboarding → Chat libre → Planifier → Vue live → crédits
+- [ ] **Recréation de l'app actuelle** (prototype iPhone fidèle aux screenshots) — avant la feature, voir [`docs/plan-recreation-app.md`](docs/plan-recreation-app.md)
+- [ ] Feature AI Stylist (entrée Style à la place de Moodboard, onboarding → Chat libre → Planifier → Vue live → crédits)
 
 ## Lancer le squelette
 
