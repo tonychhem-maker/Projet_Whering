@@ -159,30 +159,23 @@ export default function AiFeature({ onClose }: Props) {
     ]).start(() => onClose());
   };
 
-  // Skip intro: crossfade — chat mounts underneath while onboarding fades out.
+  // Skip intro: crossfade — chat mounts on top fading in while onboarding stays opaque underneath.
   const handleSkip = () => {
     if (busy.current) return;
     busy.current = true;
     setSkipCross(true);
     chatOpacity.setValue(0);
-    Animated.parallel([
-      Animated.timing(uiOpacity, {
-        toValue: 0,
-        duration: 320,
-        easing: Easing.in(Easing.cubic),
-        useNativeDriver: Platform.OS !== 'web',
-      }),
-      Animated.timing(chatOpacity, {
-        toValue: 1,
-        duration: 320,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: Platform.OS !== 'web',
-      }),
-    ]).start(() => {
+    Animated.timing(chatOpacity, {
+      toValue: 1,
+      duration: 320,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start(() => {
       setStep('chat');
       setSkipCross(false);
       uiOpacity.setValue(1);
       dropY.setValue(0);
+      chatOpacity.setValue(0);
       busy.current = false;
     });
   };
