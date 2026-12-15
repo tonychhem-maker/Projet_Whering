@@ -1,0 +1,198 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import FakeVisual from '../../components/FakeVisual';
+import AiChatScreen from './AiChatScreen';
+import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
+
+type Props = {
+  onClose: () => void;
+};
+
+const COLLAGE_1 = [
+  { icon: 'tshirt-crew' as const, bg: '#F2F0EB', size: 104, top: 24, left: '6%', rotate: '-6deg' },
+  { icon: 'hanger' as const, bg: '#F6E8EE', size: 124, top: 0, left: '38%', rotate: '3deg' },
+  { icon: 'shoe-sneaker' as const, bg: '#EEF0EA', size: 94, top: 36, right: '4%', rotate: '9deg' },
+  { icon: 'sunglasses' as const, bg: '#F7ECD8', size: 96, top: 150, left: '4%', rotate: '5deg' },
+  { icon: 'bag-personal' as const, bg: '#E4EAF2', size: 108, top: 158, right: '10%', rotate: '-5deg' },
+  { icon: 'watch' as const, bg: '#ECEEF0', size: 82, top: 238, left: '40%', rotate: '-3deg' },
+];
+
+const COLLAGE_2 = [
+  { icon: 'account-outline' as const, bg: '#F2D8C9', size: 158, top: 12, left: '4%', rotate: '-3deg' },
+  { icon: 'tshirt-crew' as const, bg: '#F6E8EE', size: 128, top: 52, right: '6%', rotate: '5deg' },
+  { icon: 'shoe-sneaker' as const, bg: '#EEF0EA', size: 104, top: 196, left: '22%', rotate: '4deg' },
+  { icon: 'sunglasses' as const, bg: '#F7ECD8', size: 92, top: 210, right: '14%', rotate: '-7deg' },
+];
+
+function OnboardingScreen({
+  step,
+  onClose,
+  onSkip,
+  onNext,
+}: {
+  step: 1 | 2;
+  onClose: () => void;
+  onSkip: () => void;
+  onNext: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const collage = step === 1 ? COLLAGE_1 : COLLAGE_2;
+
+  return (
+    <View style={[styles.onboarding, { paddingTop: insets.top + spacing.sm }]}>
+      <View style={styles.onboardingHeader}>
+        <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+          <Ionicons name="close" size={26} color={colors.ink} />
+        </Pressable>
+        <Pressable accessibilityLabel="Passer l’introduction" style={styles.skipButton} onPress={onSkip}>
+          <Text style={styles.skipLabel}>Skip intro</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.collage}>
+        {collage.map((item, index) => (
+          <FakeVisual
+            key={index}
+            bg={item.bg}
+            icon={item.icon}
+            size={item.size}
+            iconSize={item.size * 0.52}
+            style={[
+              styles.collageItem,
+              {
+                top: item.top,
+                left: item.left,
+                right: item.right,
+                transform: [{ rotate: item.rotate }],
+              },
+            ]}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.onboardingTitle}>
+        {step === 1 ? 'Meet your AI stylist' : 'Organize, plan,\ncreate, explore'}
+      </Text>
+      <Text style={styles.onboardingBody}>
+        {step === 1
+          ? 'Your wardrobe, scanned, sorted and styled for you every day — by an AI that knows every piece you own.'
+          : 'Import your clothes in seconds, generate outfits from the weather and your calendar, and chat with your stylist live.'}
+      </Text>
+
+      <Pressable style={styles.ctaButton} onPress={onNext}>
+        <Text style={styles.ctaLabel}>{step === 1 ? 'See features' : 'Start free trial'}</Text>
+      </Pressable>
+
+      <View style={styles.dots}>
+        <View style={[styles.dot, step === 1 && styles.dotActive]} />
+        <View style={[styles.dot, step === 2 && styles.dotActive]} />
+      </View>
+    </View>
+  );
+}
+
+export default function AiFeature({ onClose }: Props) {
+  const [step, setStep] = useState<1 | 2 | 'chat'>(1);
+
+  if (step === 'chat') {
+    return <AiChatScreen initialCredits={5} onClose={onClose} />;
+  }
+
+  return (
+    <OnboardingScreen
+      step={step}
+      onClose={onClose}
+      onSkip={() => setStep('chat')}
+      onNext={() => (step === 1 ? setStep(2) : setStep('chat'))}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  onboarding: {
+    flex: 1,
+    backgroundColor: colors.lavenderLight,
+    paddingHorizontal: spacing.screenPadding,
+  },
+  onboardingHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  skipButton: {
+    paddingHorizontal: spacing.sm,
+    height: 44,
+    justifyContent: 'center',
+  },
+  skipLabel: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 15,
+    color: colors.ink,
+  },
+  collage: {
+    height: 340,
+    marginTop: spacing.sm,
+    position: 'relative',
+  },
+  collageItem: {
+    position: 'absolute',
+  },
+  onboardingTitle: {
+    fontFamily: fontFamily.displayRegular,
+    fontSize: 34,
+    lineHeight: 42,
+    color: colors.ink,
+    textAlign: 'center',
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.lg,
+  },
+  onboardingBody: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
+    textAlign: 'center',
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.xl,
+  },
+  ctaButton: {
+    alignSelf: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radius.button,
+    paddingHorizontal: 34,
+    height: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.xl,
+  },
+  ctaLabel: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: fontSize.body,
+    color: colors.ink,
+  },
+  dots: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: spacing.lg,
+  },
+  dot: {
+    width: 14,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.surface,
+  },
+  dotActive: {
+    width: 26,
+    backgroundColor: colors.primary,
+  },
+});

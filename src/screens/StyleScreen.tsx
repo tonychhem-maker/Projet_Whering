@@ -7,12 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
-type StyleTab = 'dress' | 'canvas' | 'moodboard';
+type StyleTab = 'dress' | 'canvas' | 'ai';
 
 const TABS: { key: StyleTab; label: string }[] = [
   { key: 'dress', label: 'Habillez-moi' },
   { key: 'canvas', label: 'Toile' },
-  { key: 'moodboard', label: 'Moodboard' },
+  { key: 'ai', label: 'AI Stylist' },
 ];
 
 type CanvasItem = {
@@ -146,12 +146,32 @@ function MoodboardTab() {
   );
 }
 
+function AiEntryTab({ onOpen }: { onOpen: () => void }) {
+  return (
+    <View style={styles.aiEntryWrap}>
+      <View style={styles.aiEntryCard}>
+        <MaterialCommunityIcons name="star-four-points" size={44} color={colors.lavenderStrong} />
+        <Text style={styles.aiEntryTitle}>Your AI stylist is here</Text>
+        <Text style={styles.aiEntryBody}>
+          Chat, plan outfits and get styled live — powered by everything in your wardrobe.
+        </Text>
+        <Pressable style={styles.aiEntryButton} onPress={onOpen}>
+          <Text style={styles.aiEntryButtonLabel}>Discover</Text>
+        </Pressable>
+      </View>
+      <Text style={styles.aiEntryCaption}>CHAT · PLAN · LIVE VIEW</Text>
+    </View>
+  );
+}
+
 export default function StyleScreen({
   initialTab = 'dress',
   onOpenToileEditor,
+  onOpenAiFeature,
 }: {
   initialTab?: StyleTab;
   onOpenToileEditor: () => void;
+  onOpenAiFeature: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<StyleTab>(initialTab);
@@ -171,7 +191,7 @@ export default function StyleScreen({
         })}
       </View>
 
-      {tab === 'dress' ? <DressMeTab /> : tab === 'canvas' ? <CanvasTab onOpenEditor={onOpenToileEditor} /> : <MoodboardTab />}
+      {tab === 'dress' ? <DressMeTab /> : tab === 'canvas' ? <CanvasTab onOpenEditor={onOpenToileEditor} /> : <AiEntryTab onOpen={onOpenAiFeature} />}
     </View>
   );
 }
@@ -381,6 +401,56 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sheetTitle,
     color: colors.surface,
     marginTop: spacing.xs,
+  },
+  aiEntryWrap: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.xl,
+    alignItems: 'center',
+  },
+  aiEntryCard: {
+    alignSelf: 'stretch',
+    backgroundColor: colors.ink,
+    borderRadius: radius.card,
+    padding: spacing.xl,
+    alignItems: 'center',
+  },
+  aiEntryTitle: {
+    fontFamily: fontFamily.displayRegular,
+    fontSize: 26,
+    lineHeight: 33,
+    color: colors.surface,
+    textAlign: 'center',
+    marginTop: spacing.md,
+  },
+  aiEntryBody: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.surface,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.sm,
+  },
+  aiEntryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.button,
+    paddingHorizontal: 30,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+  },
+  aiEntryButtonLabel: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: fontSize.body,
+    color: colors.ink,
+  },
+  aiEntryCaption: {
+    fontFamily: fontFamily.monoRegular,
+    fontSize: fontSize.micro,
+    letterSpacing: 1.4,
+    color: colors.textSecondary,
+    marginTop: spacing.lg,
   },
   moodContent: {
     paddingHorizontal: spacing.screenPadding,

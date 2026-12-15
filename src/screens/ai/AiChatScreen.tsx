@@ -1,0 +1,960 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRef, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import FakeVisual from '../../components/FakeVisual';
+import { FAKE_ITEMS, type FakeItem } from '../../data/fakeData';
+import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
+import { PaywallScreen, RechargeModal } from './AiPaywall';
+
+type Props = {
+  initialCredits: number;
+  onClose: () => void;
+};
+
+type TabKey = 'free' | 'plan' | 'live';
+
+type Message = {
+  id: string;
+  role: 'user' | 'ai' | 'aiText';
+  text: string;
+  outfitCard?: boolean;
+  productRow?: boolean;
+  importLink?: boolean;
+};
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'free', label: 'Free Chat' },
+  { key: 'plan', label: 'Plan' },
+  { key: 'live', label: 'Live View' },
+];
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const PLAN_GRID: (number | null)[] = [
+  28, 29, 30, 1, 2, 3, 4,
+  5, 6, 7, 8, 9, 10, 11,
+  12, 13, 14, 15, 16, 17, 18,
+  19, 20, 21, 22, 23, 24, 25,
+  26, 27, 28, 29, 30, 31, null,
+  1, 2, 3, 4, 5, 6, 7,
+];
+
+const LIVE_ITEMS = [
+  { icon: 'tshirt-crew' as const, bg: '#D9C7B2', label: 'Beige knit sweater' },
+  { icon: 'hanger' as const, bg: '#E4EAF2', label: 'Black dress' },
+  { icon: 'shoe-sneaker' as const, bg: '#F6E8EE', label: 'White sneakers' },
+];
+
+const LIVE_USER_PROMPTS = [
+  'What should I wear with this?',
+  'And with sneakers?',
+  'What colors work best?',
+];
+const LIVE_AI_REPLIES = [
+  'With your blue jeans.',
+  'White sneakers would be perfect — they brighten the whole look.',
+  'Earthy tones like beige and ecru suit it beautifully.',
+];
+
+const ADVICE_TIPS = [
+  'Based on your wardrobe, I suggest balancing light and dark pieces: try your cream hoodie with the black pants and white sneakers for an effortless everyday look.',
+  'You already own three very similar blue tops — before buying another one, let’s style the ones you have in a new way.',
+  'For a polished look, repeat one color at least twice: shoes and bag in the same tone instantly ties an outfit together.',
+];
+
+function Waveform({ listening, light = false }: { listening: boolean; light?: boolean }) {
+  const heights = listening ? [10, 20, 30, 16, 26, 12, 20] : [7, 12, 16, 9, 14, 8, 12];
+  return (
+    <View style={styles.waveform}>
+      {heights.map((h, i) => (
+        <View
+          key={i}
+          style={[
+            styles.waveBar,
+            { height: h, backgroundColor: light ? colors.surface : colors.ink },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+function VoiceBar({
+  listening,
+  onToggle,
+  onCamera,
+}: {
+  listening: boolean;
+  onToggle: () => void;
+  onCamera: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityLabel={listening ? 'Arrêter l’écoute' : 'Parler à l’IA'}
+      style={styles.voiceBar}
+      onPress={onToggle}
+    >
+      <Pressable accessibilityLabel="Changer de pièce" style={styles.voiceCamera} onPress={onCamera}>
+        <Ionicons name="camera-reverse-outline" size={22} color={colors.ink} />
+      </Pressable>
+      <Waveform listening={listening} />
+      <View style={{ width: 40 }} />
+    </Pressable>
+  );
+}
+
+export default function AiChatScreen({ initialCredits, onClose }: Props) {
+  const insets = useSafeAreaInsets();
+  const [tab, setTab] = useState<TabKey>('free');
+  const [credits, setCredits] = useState(initialCredits);
+  const [unlocked, setUnlocked] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [thinking, setThinking] = useState(false);
+  const [input, setInput] = useState('');
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [attachIndex, setAttachIndex] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [rechargeOpen, setRechargeOpen] = useState(false);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [pending, setPending] = useState<{ text: string; attach: FakeItem | null } | null>(null);
+  const [selectedPlanDay, setSelectedPlanDay] = useState(1);
+  const [plannedDays, setPlannedDays] = useState<Set<number>>(() => new Set([1]));
+  const [liveItemIndex, setLiveItemIndex] = useState(0);
+  const [liveMuted, setLiveMuted] = useState(false);
+  const [liveRound, setLiveRound] = useState(0);
+  const adviceCounter = useRef(0);
+  const scrollRef = useRef<any>(null);
+
+  const attachedItem: FakeItem | null =
+    attachIndex !== null ? FAKE_ITEMS[attachIndex % FAKE_ITEMS.length] : null;
+
+  const appendMessages = (newMessages: Message[]) => {
+    setMessages((prev) => [...prev, ...newMessages]);
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 120);
+  };
+
+  const buildResponses = (text: string, attach: FakeItem | null): Message[] => {
+    const lower = text.toLowerCase();
+    const id = () => `${Date.now()}-${Math.random()}`;
+
+    if (attach || /outfit|wear|piece|style/.test(lower)) {
+      const weekday = WEEKDAYS[(4 + selectedPlanDay - 1) % 7];
+      setPlannedDays((prev) => new Set(prev).add(selectedPlanDay));
+      return [
+        {
+          id: id(),
+          role: 'ai',
+          text: `I've added the outfit created for ${weekday} the ${selectedPlanDay}`,
+          outfitCard: true,
+        },
+      ];
+    }
+
+    if (/import|gallery|upload|photo|clothes|wardrobe/.test(lower)) {
+      return [
+        { id: id(), role: 'ai', text: 'Of course!' },
+        {
+          id: id(),
+          role: 'aiText',
+          text: 'I can import your clothes straight from your gallery. Every photo is cleaned up to look like a product sheet, then sorted automatically by category, color, season and pattern — no manual work.',
+          importLink: true,
+          productRow: true,
+        },
+      ];
+    }
+
+    if (/weather|tomorrow|week|plan|calendar|rain|cold|hot/.test(lower)) {
+      return [
+        {
+          id: id(),
+          role: 'ai',
+          text: `Based on the weather and your calendar, I've planned this week's outfits around your favorites. Tomorrow looks mild — perfect for layers.`,
+        },
+      ];
+    }
+
+    const tip = ADVICE_TIPS[adviceCounter.current % ADVICE_TIPS.length];
+    adviceCounter.current += 1;
+    return [{ id: id(), role: 'ai', text: tip }];
+  };
+
+  const doSend = (rawText: string, attach: FakeItem | null) => {
+    const text = rawText.trim();
+    if (!text && !attach) return;
+    setCredits((c) => c - 1);
+    const userText = text || 'Create an outfit with this piece';
+    appendMessages([{ id: `${Date.now()}-u`, role: 'user', text: userText }]);
+    setInput('');
+    setAttachIndex(null);
+    setThinking(true);
+    setTimeout(() => {
+      setThinking(false);
+      appendMessages(buildResponses(text, attach));
+    }, 900);
+  };
+
+  const sendPrompt = (rawText: string, attach: FakeItem | null) => {
+    if (credits <= 0) {
+      setPending({ text: rawText, attach });
+      setRechargeOpen(true);
+      return;
+    }
+    doSend(rawText, attach);
+  };
+
+  const handleRechargeContinue = (packCredits: number) => {
+    setCredits((c) => c + packCredits);
+    setRechargeOpen(false);
+    if (pending) {
+      const p = pending;
+      setPending(null);
+      setTimeout(() => doSend(p.text, p.attach), 150);
+    }
+  };
+
+  const handlePurchase = (packCredits: number) => {
+    const bonus = unlocked ? 0 : 20;
+    const newBalance = credits + packCredits + bonus;
+    setCredits(newBalance);
+    setUnlocked(true);
+    setPaywallOpen(false);
+    appendMessages([
+      {
+        id: `${Date.now()}-welcome`,
+        role: 'ai',
+        text: `Welcome aboard! The AI Stylist feature is unlocked — you now have ${newBalance} credits.`,
+      },
+    ]);
+  };
+
+  const cycleAttach = () =>
+    setAttachIndex((prev) => (prev === null ? 0 : prev < FAKE_ITEMS.length - 1 ? prev + 1 : null));
+
+  const toggleListening = () => {
+    if (listening) {
+      setListening(false);
+      if (tab === 'live') {
+        const round = liveRound % LIVE_USER_PROMPTS.length;
+        appendMessages([
+          { id: `${Date.now()}-lu`, role: 'user', text: LIVE_USER_PROMPTS[round] },
+          { id: `${Date.now()}-la`, role: 'ai', text: LIVE_AI_REPLIES[round] },
+        ]);
+        setLiveRound((r) => r + 1);
+      }
+    } else {
+      setListening(true);
+    }
+  };
+
+  const planWeekday = WEEKDAYS[(4 + selectedPlanDay - 1) % 7];
+
+  const renderMessage = (message: Message) => {
+    if (message.role === 'user') {
+      return (
+        <View key={message.id} style={styles.userRow}>
+          <View style={styles.userBubble}>
+            <Text style={styles.userBubbleText}>{message.text}</Text>
+          </View>
+        </View>
+      );
+    }
+    if (message.role === 'aiText') {
+      return (
+        <View key={message.id} style={styles.aiTextBlock}>
+          <Text style={styles.aiTextBody}>{message.text}</Text>
+          {message.importLink ? <Text style={styles.seeAllLink}>See all ↗</Text> : null}
+          {message.productRow ? (
+            <View style={styles.productRow}>
+              {[0, 1, 2].map((i) => (
+                <FakeVisual
+                  key={i}
+                  bg={['#EDEEF0', '#F2F0EB', '#E9F0E9'][i]}
+                  icon="tshirt-crew"
+                  size={92}
+                  iconSize={48}
+                />
+              ))}
+            </View>
+          ) : null}
+        </View>
+      );
+    }
+    return (
+      <View key={message.id} style={styles.aiRow}>
+        <View style={styles.aiBubble}>
+          <Text style={styles.aiBubbleText}>{message.text}</Text>
+        </View>
+        {message.outfitCard ? (
+          <View style={styles.outfitThumbCard}>
+            <FakeVisual bg="#ECECEC" icon="tshirt-crew" size={54} iconSize={28} />
+            <FakeVisual bg="#E9E8DF" icon="hanger" size={54} iconSize={28} />
+            <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={46} iconSize={24} />
+          </View>
+        ) : null}
+      </View>
+    );
+  };
+
+  const freeChatContent = (
+    <ScrollView
+      ref={scrollRef}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.chatScroll}
+    >
+      {messages.length === 0 ? (
+        <View style={styles.emptyChat}>
+          <View style={styles.emptyCollage}>
+            <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={92} iconSize={48} style={{ transform: [{ rotate: '-5deg' }] }} />
+            <FakeVisual bg="#F6E8EE" icon="shoe-sneaker" size={84} iconSize={44} style={{ marginLeft: -14, marginTop: 40, transform: [{ rotate: '6deg' }] }} />
+            <FakeVisual bg="#EEF0EA" icon="bag-personal" size={88} iconSize={46} style={{ marginLeft: -10, transform: [{ rotate: '-3deg' }] }} />
+          </View>
+          <Text style={styles.emptyTitle}>Discover your AI stylist</Text>
+        </View>
+      ) : (
+        <View style={styles.messagesWrap}>
+          {messages.map(renderMessage)}
+          {thinking ? <Text style={styles.thinking}>Thinking…</Text> : null}
+        </View>
+      )}
+    </ScrollView>
+  );
+
+  const planContent = (
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.planScroll}>
+      <View style={styles.planWeekdays}>
+        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+          <Text key={d} style={styles.planWeekdayLabel}>{d}</Text>
+        ))}
+      </View>
+      <View style={styles.planGrid}>
+        {PLAN_GRID.map((day, index) => {
+          if (day === null) return <View key={`e-${index}`} style={styles.planCell} />;
+          const isPrevNext = index < 3 || index >= 32;
+          const isSelected = !isPrevNext && day === selectedPlanDay;
+          return (
+            <Pressable
+              key={index}
+              style={styles.planCell}
+              onPress={() => {
+                if (!isPrevNext) setSelectedPlanDay(day);
+              }}
+            >
+              <View style={[styles.planDayBox, isSelected && styles.planDayBoxSelected]}>
+                <Text style={[styles.planDayText, isPrevNext && styles.planDayMuted]}>{day}</Text>
+              </View>
+              {!isPrevNext && plannedDays.has(day) ? <View style={styles.planDot} /> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {plannedDays.has(selectedPlanDay) ? (
+        <View style={styles.planBubbleRow}>
+          <View style={styles.aiBubble}>
+            <Text style={styles.aiBubbleText}>
+              I've added the outfit created for {planWeekday} the {selectedPlanDay}
+            </Text>
+          </View>
+          <View style={styles.outfitThumbCard}>
+            <FakeVisual bg="#ECECEC" icon="tshirt-crew" size={54} iconSize={28} />
+            <FakeVisual bg="#E9E8DF" icon="hanger" size={54} iconSize={28} />
+            <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={46} iconSize={24} />
+          </View>
+        </View>
+      ) : (
+        <Text style={styles.planHint}>Tap a day, then ask me to create an outfit for it below.</Text>
+      )}
+      {thinking ? <Text style={styles.thinking}>Thinking…</Text> : null}
+    </ScrollView>
+  );
+
+  const liveContent = (
+    <View style={styles.liveArea}>
+      <View style={styles.livePhoto}>
+        <FakeVisual
+          bg={LIVE_ITEMS[liveItemIndex].bg}
+          icon={LIVE_ITEMS[liveItemIndex].icon}
+          size={230}
+          iconSize={124}
+          style={{ transform: [{ rotate: '-3deg' }] }}
+        />
+        <Text style={styles.liveItemLabel}>{LIVE_ITEMS[liveItemIndex].label}</Text>
+      </View>
+
+      <View style={styles.liveControls}>
+        <Ionicons name="chevron-forward" size={20} color={colors.surface} />
+        <Pressable
+          accessibilityLabel="Changer de caméra"
+          onPress={() => setLiveItemIndex((i) => (i + 1) % LIVE_ITEMS.length)}
+        >
+          <Ionicons name="camera-reverse-outline" size={21} color={colors.surface} />
+        </Pressable>
+        <Pressable accessibilityLabel={liveMuted ? 'Réactiver le son' : 'Couper le son'} onPress={() => setLiveMuted((v) => !v)}>
+          <Ionicons name={liveMuted ? 'volume-mute-outline' : 'volume-high-outline'} size={21} color={colors.surface} />
+        </Pressable>
+      </View>
+
+      <View style={styles.liveBubbles}>
+        <View style={styles.userRow}>
+          <View style={styles.userBubble}>
+            <Text style={styles.userBubbleText}>{LIVE_USER_PROMPTS[liveRound % LIVE_USER_PROMPTS.length]}</Text>
+          </View>
+        </View>
+        <View style={styles.aiRow}>
+          <View style={styles.aiBubble}>
+            <Text style={styles.aiBubbleText}>{LIVE_AI_REPLIES[liveRound % LIVE_AI_REPLIES.length]}</Text>
+          </View>
+        </View>
+        {messages
+          .filter((m) => m.role === 'user')
+          .slice(-2)
+          .map((m) => (
+            <View key={m.id} style={styles.userRow}>
+              <View style={styles.userBubble}>
+                <Text style={styles.userBubbleText}>{m.text}</Text>
+              </View>
+            </View>
+          ))}
+      </View>
+    </View>
+  );
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
+        <Pressable accessibilityLabel="Fermer le styliste IA" style={styles.headerButton} onPress={onClose}>
+          <Ionicons name="close" size={26} color={colors.ink} />
+        </Pressable>
+        <Text style={styles.headerTitle}>AI Stylist</Text>
+        <Pressable accessibilityLabel="Menu du styliste IA" style={styles.headerButton} onPress={() => setMenuOpen(true)}>
+          <Ionicons name="ellipsis-vertical" size={22} color={colors.ink} />
+        </Pressable>
+      </View>
+
+      <View style={styles.tabsRow}>
+        {TABS.map((item) => {
+          const isActive = item.key === tab;
+          return (
+            <Pressable key={item.key} style={styles.tab} onPress={() => setTab(item.key)}>
+              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>{item.label}</Text>
+              <View style={[styles.tabUnderline, isActive && styles.tabUnderlineActive]} />
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={styles.content}>
+        {tab === 'free' ? freeChatContent : tab === 'plan' ? planContent : liveContent}
+      </View>
+
+      {/* Composer */}
+      <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
+        {tab !== 'live' ? (
+          <>
+            {attachedItem ? (
+              <View style={styles.attachChip}>
+                <FakeVisual bg={attachedItem.bg} icon={attachedItem.icon} size={38} iconSize={20} />
+                <Text style={styles.attachName} numberOfLines={1}>{attachedItem.name}</Text>
+                <Pressable accessibilityLabel="Retirer la pièce" onPress={() => setAttachIndex(null)}>
+                  <Ionicons name="close" size={18} color={colors.ink} />
+                </Pressable>
+              </View>
+            ) : null}
+
+            {voiceMode ? (
+              <VoiceBar listening={listening} onToggle={toggleListening} onCamera={cycleAttach} />
+            ) : (
+              <View style={styles.composerPill}>
+                <Pressable accessibilityLabel="Joindre une pièce" onPress={cycleAttach}>
+                  <Ionicons name="add-circle-outline" size={27} color={colors.ink} />
+                </Pressable>
+                <TextInput
+                  value={input}
+                  onChangeText={setInput}
+                  placeholder="What should we style?"
+                  placeholderTextColor={colors.textSecondary}
+                  style={styles.composerInput}
+                  onSubmitEditing={() => sendPrompt(input, attachedItem)}
+                  returnKeyType="send"
+                />
+                {input.trim().length > 0 ? (
+                  <Pressable
+                    accessibilityLabel="Envoyer"
+                    style={styles.sendButton}
+                    onPress={() => sendPrompt(input, attachedItem)}
+                  >
+                    <Ionicons name="arrow-up" size={19} color={colors.ink} />
+                  </Pressable>
+                ) : (
+                  <>
+                    <Pressable accessibilityLabel="Micro" onPress={() => setVoiceMode(true)}>
+                      <Ionicons name="mic-outline" size={23} color={colors.ink} />
+                    </Pressable>
+                    <Pressable
+                      accessibilityLabel="Mode vocal"
+                      style={styles.voiceCircle}
+                      onPress={() => setVoiceMode(true)}
+                    >
+                      <Waveform listening={false} light />
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            )}
+          </>
+        ) : (
+          <VoiceBar listening={listening} onToggle={toggleListening} onCamera={() => setLiveItemIndex((i) => (i + 1) % LIVE_ITEMS.length)} />
+        )}
+      </View>
+
+      {/* Credits menu */}
+      {menuOpen ? (
+        <Pressable accessibilityLabel="Fermer le menu" style={styles.scrim} onPress={() => setMenuOpen(false)}>
+          <View style={styles.menuSheet} pointerEvents="box-none">
+            <View style={styles.menuHeader}>
+              <Text style={styles.menuTitle}>AI Stylist</Text>
+            </View>
+            <View style={styles.menuRowDisabled}>
+              <Ionicons name="flash" size={18} color={colors.primary} />
+              <Text style={styles.menuRowLabel}>Credits: {credits}</Text>
+            </View>
+            <Pressable
+              style={[styles.menuRow, styles.menuRowDivider]}
+              onPress={() => {
+                setMenuOpen(false);
+                setRechargeOpen(true);
+              }}
+            >
+              <Text style={styles.menuRowLabel}>Recharge credits</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.menuRow, styles.menuRowDivider]}
+              onPress={() => {
+                setMenuOpen(false);
+                setPaywallOpen(true);
+              }}
+            >
+              <Text style={styles.menuRowLabel}>{unlocked ? 'Feature unlocked ✓' : 'Buy the feature — once'}</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      ) : null}
+
+      {rechargeOpen ? (
+        <RechargeModal onClose={() => setRechargeOpen(false)} onContinue={handleRechargeContinue} />
+      ) : null}
+
+      {paywallOpen ? (
+        <View style={styles.paywallOverlay}>
+          <PaywallScreen onClose={() => setPaywallOpen(false)} onPurchase={handlePurchase} />
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  headerButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    flex: 1,
+    fontFamily: fontFamily.uiMedium,
+    fontSize: fontSize.heading,
+    color: colors.ink,
+    textAlign: 'center',
+  },
+  tabsRow: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  tabLabel: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 15,
+    color: colors.textSecondary,
+    paddingVertical: spacing.sm,
+  },
+  tabLabelActive: {
+    fontFamily: fontFamily.uiSemiBold,
+    color: colors.ink,
+  },
+  tabUnderline: {
+    height: 2,
+    alignSelf: 'stretch',
+    backgroundColor: 'transparent',
+  },
+  tabUnderlineActive: {
+    backgroundColor: colors.ink,
+  },
+  content: {
+    flex: 1,
+  },
+  chatScroll: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
+    flexGrow: 1,
+  },
+  emptyChat: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 60,
+  },
+  emptyCollage: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  emptyTitle: {
+    fontFamily: fontFamily.displayRegular,
+    fontSize: 30,
+    color: colors.ink,
+    textAlign: 'center',
+    marginTop: spacing.xl,
+  },
+  messagesWrap: {
+    gap: spacing.md,
+  },
+  userRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  userBubble: {
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: 18,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    maxWidth: '82%',
+  },
+  userBubbleText: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 15,
+    color: colors.ink,
+  },
+  aiRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+  },
+  aiBubble: {
+    backgroundColor: colors.ink,
+    borderRadius: 18,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    maxWidth: '72%',
+  },
+  aiBubbleText: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 15,
+    lineHeight: 21,
+    color: colors.surface,
+  },
+  aiTextBlock: {
+    maxWidth: '92%',
+  },
+  aiTextBody: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
+  },
+  seeAllLink: {
+    fontFamily: fontFamily.monoRegular,
+    fontSize: fontSize.caption,
+    color: colors.ink,
+    marginTop: spacing.xs,
+    alignSelf: 'flex-end',
+  },
+  productRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  outfitThumbCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.xs,
+    alignItems: 'center',
+    gap: 4,
+    ...shadows.card,
+  },
+  thinking: {
+    fontFamily: fontFamily.monoRegular,
+    fontSize: fontSize.bodySm,
+    color: colors.textSecondary,
+  },
+  planScroll: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
+  },
+  planWeekdays: {
+    flexDirection: 'row',
+  },
+  planWeekdayLabel: {
+    flex: 1,
+    textAlign: 'center',
+    fontFamily: fontFamily.uiRegular,
+    fontSize: fontSize.caption,
+    color: colors.textSecondary,
+  },
+  planGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: spacing.sm,
+  },
+  planCell: {
+    width: `${100 / 7}%`,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  planDayBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  planDayBoxSelected: {
+    backgroundColor: colors.primary,
+  },
+  planDayText: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  planDayMuted: {
+    color: colors.textSecondary,
+    fontSize: 13,
+  },
+  planDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: colors.lavenderStrong,
+    marginTop: 2,
+  },
+  planBubbleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+    marginTop: spacing.xl,
+  },
+  planHint: {
+    fontFamily: fontFamily.monoRegular,
+    fontSize: fontSize.bodySm,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.xl,
+  },
+  liveArea: {
+    flex: 1,
+    position: 'relative',
+    backgroundColor: '#EFE9E1',
+  },
+  livePhoto: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  liveItemLabel: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: fontSize.bodySm,
+    color: colors.ink,
+    marginTop: spacing.md,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    overflow: 'hidden',
+  },
+  liveControls: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.screenPadding,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.ink,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    height: 42,
+    zIndex: 3,
+  },
+  liveBubbles: {
+    position: 'absolute',
+    left: spacing.screenPadding,
+    right: spacing.screenPadding,
+    bottom: 110,
+    gap: spacing.sm,
+    zIndex: 2,
+  },
+  composerWrap: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.sm,
+    backgroundColor: colors.surface,
+  },
+  attachChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.bgAlt,
+    borderRadius: radius.pill,
+    padding: 6,
+    paddingRight: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  attachName: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: fontSize.caption,
+    color: colors.ink,
+    maxWidth: 170,
+  },
+  composerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: '#EFF7D8',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    height: 56,
+  },
+  composerInput: {
+    flex: 1,
+    fontFamily: fontFamily.uiRegular,
+    fontSize: fontSize.body,
+    color: colors.ink,
+  },
+  voiceCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  waveform: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    height: 34,
+  },
+  waveBar: {
+    width: 3.5,
+    borderRadius: 2,
+    backgroundColor: colors.ink,
+  },
+  voiceBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(199,255,0,0.55)',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.lg,
+    height: 64,
+  },
+  voiceCamera: {
+    width: 40,
+    alignItems: 'center',
+  },
+  scrim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.scrim,
+    justifyContent: 'flex-end',
+    zIndex: 40,
+  },
+  menuSheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius.sheetTop,
+    borderTopRightRadius: radius.sheetTop,
+    overflow: 'hidden',
+    paddingBottom: spacing.md,
+  },
+  menuHeader: {
+    backgroundColor: colors.ink,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  menuTitle: {
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: fontSize.sheetTitle,
+    color: colors.lavenderText,
+  },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.inkSoft,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md + 2,
+    justifyContent: 'center',
+  },
+  menuRowDisabled: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.inkSoft,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md + 2,
+    justifyContent: 'center',
+  },
+  menuRowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: colors.ink,
+  },
+  menuRowLabel: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: fontSize.sheetTitle,
+    color: colors.surface,
+  },
+  paywallOverlay: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 44,
+  },
+});

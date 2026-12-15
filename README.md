@@ -38,7 +38,7 @@ Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
   - [x] P3 — Calendrier (Mois/Aperçu, widget, feuilles jour, partage) + formulaire événement ; feuille « Look programmé ! » déjà en place depuis P1
   - [x] P4 — Création : feuilles Créer/Planifier/Télécharger du « + » et des actions Communauté (Réviser/Lire en placeholders « À définir »), éditeur Toile de tenue plein écran, création de lookbook (inventée, aucune capture)
   - [x] P5 — Ajout d'articles (Galerie refusée / Base de données basiques / Web Capturer) + Statistiques complètes (Aperçu/Déballé)
-- [ ] Feature AI Stylist (entrée Style à la place de Moodboard, onboarding → Chat libre → Planifier → Vue live → crédits)
+- [x] Feature AI Stylist — maquettes refaites avec le design system de l'app, textes anglais corrigés : onboarding (2 écrans, essai gratuit 5 crédits), Chat libre (réponses simulées, pièces jointes, vocal), Plan (calendrier + tenue programmée), Vue live (conversation vocale simulée), crédits (recharge 10/50/100, paywall achat unique +20/mois). Entrée : onglet Style → « AI Stylist » (remplace Moodboard)
 
 ## Lancer le squelette
 

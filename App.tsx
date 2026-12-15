@@ -10,6 +10,7 @@ import BottomNav, { type TabKey } from './src/components/BottomNav';
 import WebPhoneFrame from './src/components/WebPhoneFrame';
 import AddArticlesScreen from './src/screens/AddArticlesScreen';
 import AgendaScreen from './src/screens/AgendaScreen';
+import AiFeature from './src/screens/ai/AiFeature';
 import CalendarScreen from './src/screens/CalendarScreen';
 import CommunityScreen, { type ActionSheetVariant } from './src/screens/CommunityScreen';
 import EventFormScreen from './src/screens/EventFormScreen';
@@ -32,8 +33,8 @@ const SHEETS: Record<ActionSheetVariant, { title: string; options: string[]; pla
   read: { title: 'Lire', options: ['À définir'], placeholder: true },
 };
 
-type Overlay = 'wishlist' | 'stats' | 'calendar' | 'toile' | 'event' | 'lookbook' | 'addArticles' | null;
-type StyleTabKey = 'dress' | 'canvas' | 'moodboard';
+type Overlay = 'wishlist' | 'stats' | 'calendar' | 'toile' | 'event' | 'lookbook' | 'addArticles' | 'ai' | null;
+type StyleTabKey = 'dress' | 'canvas' | 'ai';
 
 function ActionSheet({
   variant,
@@ -80,13 +81,6 @@ function Shell() {
     nonce: 0,
   });
 
-  const openStyleTab = (tab: StyleTabKey) => {
-    setStyleRequest({ tab, nonce: Date.now() });
-    setActiveTab('style');
-    setOverlay(null);
-    setSheetVariant(null);
-  };
-
   const openCalendar = (day: number | null) => {
     setCalendarInitialDay(day);
     setOverlay('calendar');
@@ -108,7 +102,7 @@ function Shell() {
       if (option === 'Tenue') setOverlay('toile');
       else if (option === 'Lookbook') setOverlay('lookbook');
       else if (option === 'Liste de souhaits') setOverlay('wishlist');
-      else if (option === 'Moodboard') openStyleTab('moodboard');
+      else if (option === 'Moodboard') setOverlay('ai');
     } else if (variant === 'plan') {
       if (option === 'Tenue') setActiveTab('agenda');
       else if (option === 'Articles') openCalendar(10);
@@ -118,7 +112,7 @@ function Shell() {
       if (option === 'Articles') setOverlay('addArticles');
       else if (option === 'Selfie tenue') openCalendar(15);
       else if (option === 'Article de wishlist') setOverlay('wishlist');
-      else if (option === 'Image du moodboard') openStyleTab('moodboard');
+      else if (option === 'Image du moodboard') setOverlay('ai');
     }
   };
 
@@ -137,6 +131,7 @@ function Shell() {
           key={`style-${styleRequest.nonce}`}
           initialTab={styleRequest.tab}
           onOpenToileEditor={() => setOverlay('toile')}
+          onOpenAiFeature={() => setOverlay('ai')}
         />
       ) : (
         <WardrobeScreen
@@ -190,6 +185,11 @@ function Shell() {
       {overlay === 'addArticles' ? (
         <View style={styles.overlayFill}>
           <AddArticlesScreen onClose={() => setOverlay(null)} />
+        </View>
+      ) : null}
+      {overlay === 'ai' ? (
+        <View style={styles.overlayFill}>
+          <AiFeature onClose={() => setOverlay(null)} />
         </View>
       ) : null}
     </View>
