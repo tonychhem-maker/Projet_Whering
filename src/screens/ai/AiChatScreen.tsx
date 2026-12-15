@@ -19,6 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
+import SlidingTabs from '../../components/SlidingTabs';
 import { AnimatedMount } from '../../components/ScreenTransition';
 import { FAKE_ITEMS, type FakeItem } from '../../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
@@ -504,17 +505,14 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
         </Pressable>
       </View>
 
-      <View style={styles.tabsRow}>
-        {TABS.map((item) => {
-          const isActive = item.key === tab;
-          return (
-            <Pressable key={item.key} style={styles.tab} onPress={() => setTab(item.key)}>
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>{item.label}</Text>
-              <View style={[styles.tabUnderline, isActive && styles.tabUnderlineActive]} />
-            </Pressable>
-          );
-        })}
-      </View>
+      <SlidingTabs
+        tabs={TABS}
+        activeKey={tab}
+        onChange={(key) => setTab(key as TabKey)}
+        labelStyle={styles.tabLabel}
+        activeLabelStyle={styles.tabLabelActive}
+        containerStyle={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
+      />
 
       <View style={styles.content}>
         {tab === 'free' ? freeChatContent : tab === 'plan' ? planContent : liveContent}

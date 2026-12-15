@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
 import FakeVisual from '../components/FakeVisual';
+import { AnimatedMount } from '../components/ScreenTransition';
 import { THOUGHTS, type Thought } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
@@ -285,6 +286,9 @@ function SubmissionDetailOverlay({
 export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Props) {
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState('For You');
+  const [openMenu, setOpenMenu] = useState<'submissions' | 'items' | null>(null);
+  const [subOption, setSubOption] = useState('All submissions');
+  const [itemOption, setItemOption] = useState('All items');
   const follows = useToggleSet();
   const likes = useToggleSet();
   const addedItems = useToggleSet();
@@ -333,7 +337,16 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
               <Pressable
                 key={item}
                 style={[styles.filterChip, isActive && styles.filterChipActive]}
-                onPress={() => setFilter(item)}
+                onPress={() => {
+                  setFilter(item);
+                  if (item === 'Style Submissions: All') {
+                    setOpenMenu((v) => (v === 'submissions' ? null : 'submissions'));
+                  } else if (item === 'Items: All') {
+                    setOpenMenu((v) => (v === 'items' ? null : 'items'));
+                  } else {
+                    setOpenMenu(null);
+                  }
+                }}
               >
                 <Text style={[styles.filterLabel, isActive && styles.filterLabelActive]}>{item}</Text>
                 {item.endsWith('All') ? (
@@ -343,6 +356,36 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
             );
           })}
         </ScrollView>
+
+        {openMenu ? (
+          <AnimatedMount style={styles.dropdownPanel} translateFrom={6}>
+            {(openMenu === 'submissions'
+              ? ['All submissions', 'My submissions', 'Following']
+              : ['All items', 'Photos', 'Articles']
+            ).map((option) => {
+              const isSelected =
+                openMenu === 'submissions' ? option === subOption : option === itemOption;
+              return (
+                <Pressable
+                  key={option}
+                  style={styles.dropdownRow}
+                  onPress={() => {
+                    if (openMenu === 'submissions') setSubOption(option);
+                    else setItemOption(option);
+                    setOpenMenu(null);
+                  }}
+                >
+                  <Text style={styles.dropdownRowLabel}>{option}</Text>
+                  {isSelected ? (
+                    <Ionicons name="checkmark" size={18} color={colors.ink} />
+                  ) : (
+                    <View style={{ width: 18 }} />
+                  )}
+                </Pressable>
+              );
+            })}
+          </AnimatedMount>
+        ) : null}
 
         {filter === 'For You' ? (
           <>
@@ -622,6 +665,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenPadding,
     gap: spacing.sm,
     marginTop: spacing.sm,
+  },
+  dropdownPanel: {
+    marginHorizontal: spacing.screenPadding,
+    marginTop: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: spacing.xs,
+    ...shadows.card,
+  },
+  dropdownRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    height: 44,
+  },
+  dropdownRowLabel: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 15,
+    color: colors.ink,
   },
   filterChip: {
     flexDirection: 'row',

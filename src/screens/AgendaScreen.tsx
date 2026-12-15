@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../components/FakeVisual';
+import { AnimatedMount } from '../components/ScreenTransition';
 import { OCCASIONS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
@@ -39,7 +40,7 @@ function OccasionSheet({
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <Pressable accessibilityLabel="Fermer" style={styles.scrim} onPress={onClose}>
-      <View style={styles.sheet} pointerEvents="box-none">
+      <AnimatedMount style={styles.sheet} pointerEvents="box-none">
         <Text style={styles.sheetTitle}>Look programmé !</Text>
         <View style={styles.sheetPreview}>
           <OutfitVisual compact />
@@ -70,7 +71,7 @@ function OccasionSheet({
             <Text style={styles.saveLabel}>Sauvegarder</Text>
           </Pressable>
         </View>
-      </View>
+      </AnimatedMount>
     </Pressable>
   );
 }
@@ -78,6 +79,8 @@ function OccasionSheet({
 export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () => void }) {
   const insets = useSafeAreaInsets();
   const [selectedDay, setSelectedDay] = useState(15);
+  const [lookFilter, setLookFilter] = useState('Lookbooks');
+  const [lookFilterOpen, setLookFilterOpen] = useState(false);
   const [liked, setLiked] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [showSuggestion, setShowSuggestion] = useState(true);
@@ -143,13 +146,43 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
 
         {/* Look filters */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.lookFilters}>
-          {['Favoris', 'Lookbooks', 'Le plus populaire'].map((label, index) => (
-            <View key={label} style={styles.outlineChip}>
-              <Text style={styles.outlineChipLabel}>{label}</Text>
-              {index === 1 ? <Ionicons name="chevron-down" size={15} color={colors.ink} /> : null}
-            </View>
-          ))}
+          <View style={styles.outlineChip}>
+            <Text style={styles.outlineChipLabel}>Favoris</Text>
+          </View>
+          <Pressable
+            accessibilityLabel="Choisir le filtre des looks"
+            style={styles.outlineChip}
+            onPress={() => setLookFilterOpen((v) => !v)}
+          >
+            <Text style={styles.outlineChipLabel}>{lookFilter}</Text>
+            <Ionicons name={lookFilterOpen ? 'chevron-up' : 'chevron-down'} size={15} color={colors.ink} />
+          </Pressable>
+          <View style={styles.outlineChip}>
+            <Text style={styles.outlineChipLabel}>Le plus populaire</Text>
+          </View>
         </ScrollView>
+
+        {lookFilterOpen ? (
+          <AnimatedMount style={styles.dropdownPanel} translateFrom={6}>
+            {['Favoris', 'Lookbooks', 'Le plus populaire'].map((option) => (
+              <Pressable
+                key={option}
+                style={styles.dropdownRow}
+                onPress={() => {
+                  setLookFilter(option);
+                  setLookFilterOpen(false);
+                }}
+              >
+                <Text style={styles.dropdownRowLabel}>{option}</Text>
+                {option === lookFilter ? (
+                  <Ionicons name="checkmark" size={18} color={colors.ink} />
+                ) : (
+                  <View style={{ width: 18 }} />
+                )}
+              </Pressable>
+            ))}
+          </AnimatedMount>
+        ) : null}
 
         {/* Look cards */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.looksRow}>
@@ -333,6 +366,27 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.md,
     paddingRight: spacing.screenPadding,
+  },
+  dropdownPanel: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: spacing.xs,
+    marginTop: spacing.sm,
+    ...shadows.card,
+  },
+  dropdownRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    height: 44,
+  },
+  dropdownRowLabel: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 15,
+    color: colors.ink,
   },
   outlineChip: {
     flexDirection: 'row',

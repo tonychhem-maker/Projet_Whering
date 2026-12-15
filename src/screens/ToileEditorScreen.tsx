@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../components/FakeVisual';
+import { AnimatedMount } from '../components/ScreenTransition';
 import { FAKE_ITEMS, type FakeItem } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
@@ -125,7 +126,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
         </View>
 
         {drawerOpen ? (
-          <View style={styles.drawer}>
+          <AnimatedMount style={styles.drawer} translateFrom={10}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.drawerRow}>
               {FAKE_ITEMS.map((item) => (
                 <Pressable key={item.id} style={styles.drawerTile} onPress={() => addItem(item)}>
@@ -134,7 +135,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
                 </Pressable>
               ))}
             </ScrollView>
-          </View>
+          </AnimatedMount>
         ) : null}
 
         <Pressable style={styles.addBar} onPress={() => setDrawerOpen((v) => !v)}>

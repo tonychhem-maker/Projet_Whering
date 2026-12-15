@@ -48,13 +48,13 @@ type AnimatedMountProps = {
 };
 
 /** Mount animation for sheets/modals: fade + gentle slide-up. */
-export function AnimatedMount({ children, style, pointerEvents, translateFrom = 18 }: AnimatedMountProps) {
+export function AnimatedMount({ children, style, pointerEvents, translateFrom = 10 }: AnimatedMountProps) {
   const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const animation = Animated.timing(anim, {
       toValue: 1,
-      duration: 240,
+      duration: 300,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     });

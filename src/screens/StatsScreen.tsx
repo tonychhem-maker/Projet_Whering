@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../components/FakeVisual';
+import SlidingTabs from '../components/SlidingTabs';
 import { FAKE_ITEMS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
@@ -38,16 +39,17 @@ export default function StatsScreen({ onBack }: Props) {
           <Text style={styles.title}>Mes statistiques</Text>
           <View style={styles.backButton} />
         </View>
-        <View style={styles.tabsRow}>
-          <Pressable style={styles.tab} onPress={() => setTab('apercu')}>
-            <Text style={[styles.tabLabel, tab === 'apercu' && styles.tabLabelActive]}>Aperçu</Text>
-            <View style={[styles.tabUnderline, tab === 'apercu' && styles.tabUnderlineActive]} />
-          </Pressable>
-          <Pressable style={styles.tab} onPress={() => setTab('deballe')}>
-            <Text style={[styles.tabLabel, tab === 'deballe' && styles.tabLabelActive]}>Déballé</Text>
-            <View style={[styles.tabUnderline, tab === 'deballe' && styles.tabUnderlineActive]} />
-          </Pressable>
-        </View>
+        <SlidingTabs
+          tabs={[
+            { key: 'apercu', label: 'Aperçu' },
+            { key: 'deballe', label: 'Déballé' },
+          ]}
+          activeKey={tab}
+          onChange={(key) => setTab(key as 'apercu' | 'deballe')}
+          labelStyle={styles.tabLabel}
+          activeLabelStyle={styles.tabLabelActive}
+          containerStyle={{ marginTop: spacing.sm }}
+        />
       </View>
 
       {tab === 'deballe' ? (

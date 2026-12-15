@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
+import SlidingTabs from '../components/SlidingTabs';
 import { AnimatedMount } from '../components/ScreenTransition';
 import DaySheet from './DaySheet';
 import EventFormScreen from './EventFormScreen';
@@ -214,16 +215,17 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
             </Pressable>
           </View>
 
-          <View style={styles.tabsRow}>
-            <Pressable style={styles.tab} onPress={() => setTab('apercu')}>
-              <Text style={[styles.tabLabel, tab === 'apercu' && styles.tabLabelActive]}>Aperçu</Text>
-              <View style={[styles.tabUnderline, tab === 'apercu' && styles.tabUnderlineActive]} />
-            </Pressable>
-            <Pressable style={styles.tab} onPress={() => setTab('mois')}>
-              <Text style={[styles.tabLabel, tab === 'mois' && styles.tabLabelActive]}>Mois</Text>
-              <View style={[styles.tabUnderline, tab === 'mois' && styles.tabUnderlineActive]} />
-            </Pressable>
-          </View>
+          <SlidingTabs
+            tabs={[
+              { key: 'apercu', label: 'Aperçu' },
+              { key: 'mois', label: 'Mois' },
+            ]}
+            activeKey={tab}
+            onChange={(key) => setTab(key as 'apercu' | 'mois')}
+            labelStyle={styles.tabLabel}
+            activeLabelStyle={styles.tabLabelActive}
+            containerStyle={{ marginTop: spacing.xs }}
+          />
         </View>
 
         {tab === 'mois' ? (

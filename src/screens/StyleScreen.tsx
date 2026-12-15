@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
+import SlidingTabs from '../components/SlidingTabs';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type StyleTab = 'dress' | 'canvas' | 'ai';
@@ -179,17 +180,14 @@ export default function StyleScreen({
   return (
     <View style={[styles.root, { paddingTop: insets.top + spacing.xs }]}>
       <Text style={styles.title}>Style</Text>
-      <View style={styles.tabsRow}>
-        {TABS.map((item) => {
-          const isActive = item.key === tab;
-          return (
-            <Pressable key={item.key} style={styles.tab} onPress={() => setTab(item.key)}>
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>{item.label}</Text>
-              <View style={[styles.tabUnderline, isActive && styles.tabUnderlineActive]} />
-            </Pressable>
-          );
-        })}
-      </View>
+      <SlidingTabs
+        tabs={TABS}
+        activeKey={tab}
+        onChange={(key) => setTab(key as StyleTab)}
+        labelStyle={styles.tabLabel}
+        activeLabelStyle={styles.tabLabelActive}
+        containerStyle={{ borderBottomWidth: 1, borderBottomColor: colors.border }}
+      />
 
       {tab === 'dress' ? <DressMeTab /> : tab === 'canvas' ? <CanvasTab onOpenEditor={onOpenToileEditor} /> : <AiEntryTab onOpen={onOpenAiFeature} />}
     </View>
