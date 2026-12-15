@@ -7,17 +7,24 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BottomNav, { type TabKey } from './src/components/BottomNav';
-import PlaceholderScreen from './src/screens/PlaceholderScreen';
+import AgendaScreen from './src/screens/AgendaScreen';
+import CommunityScreen from './src/screens/CommunityScreen';
+import StatsScreen from './src/screens/StatsScreen';
+import StyleScreen from './src/screens/StyleScreen';
+import WardrobeScreen from './src/screens/WardrobeScreen';
+import WishlistScreen from './src/screens/WishlistScreen';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from './src/theme/tokens';
 
-const CREATE_OPTIONS = ['Outfit', 'Lookbook', 'Wishlist', 'Moodboard'];
+const CREATE_OPTIONS = ['Tenue', 'Lookbook', 'Liste de souhaits', 'Moodboard'];
+
+type Overlay = 'wishlist' | 'stats' | null;
 
 function CreateMenuSheet({ bottom, onClose }: { bottom: number; onClose: () => void }) {
   return (
-    <Pressable accessibilityLabel="Close menu" style={styles.scrim} onPress={onClose}>
+    <Pressable accessibilityLabel="Fermer le menu" style={styles.scrim} onPress={onClose}>
       <View style={[styles.sheet, { bottom }]} pointerEvents="box-none">
         <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Create</Text>
+          <Text style={styles.sheetTitle}>Créer</Text>
         </View>
         {CREATE_OPTIONS.map((option, index) => (
           <Pressable
@@ -37,30 +44,52 @@ function Shell() {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<TabKey>('community');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [overlay, setOverlay] = useState<Overlay>(null);
 
   const handleTabPress = (tab: TabKey) => {
     setActiveTab(tab);
     setMenuOpen(false);
+    setOverlay(null);
   };
+
+  const openCreateMenu = () => setMenuOpen(true);
+
+  if (overlay === 'wishlist') {
+    return (
+      <View style={styles.root}>
+        <StatusBar style="dark" />
+        <WishlistScreen onBack={() => setOverlay(null)} />
+      </View>
+    );
+  }
+
+  if (overlay === 'stats') {
+    return (
+      <View style={styles.root}>
+        <StatusBar style="dark" />
+        <StatsScreen onBack={() => setOverlay(null)} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
-      {activeTab === 'style' ? (
-        <PlaceholderScreen
-          title="Style"
-          tabs={['Dress Me', 'Canvas', 'AI Stylist']}
-          initialTab="AI Stylist"
+      {activeTab === 'community' ? (
+        <CommunityScreen
+          onOpenStats={() => setOverlay('stats')}
+          onGoAgenda={() => setActiveTab('agenda')}
+          onGoWardrobe={() => setActiveTab('wardrobe')}
+          onOpenCreateMenu={openCreateMenu}
         />
+      ) : activeTab === 'agenda' ? (
+        <AgendaScreen />
+      ) : activeTab === 'style' ? (
+        <StyleScreen />
       ) : (
-        <PlaceholderScreen
-          title={
-            activeTab === 'community'
-              ? 'Community'
-              : activeTab === 'agenda'
-                ? 'Agenda'
-                : 'Wardrobe'
-          }
+        <WardrobeScreen
+          onOpenWishlist={() => setOverlay('wishlist')}
+          onOpenStats={() => setOverlay('stats')}
         />
       )}
 

@@ -33,6 +33,8 @@ Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
 - [x] Stack choisie : Expo / React Native
 - [x] Squelette Expo (thème tokens, polices Recoleta/Manrope/Space Mono, navigation basse façon app actuelle, écrans placeholder)
 - [ ] **Recréation de l'app actuelle** (prototype iPhone fidèle aux screenshots) — avant la feature, voir [`docs/plan-recreation-app.md`](docs/plan-recreation-app.md)
+  - [x] P1 — 4 onglets principaux (Communauté, Agenda, Style, Garde-robe) + Liste d'envies, prototype cliquable, visuels factices (blocs + icônes)
+  - [ ] P2 — Communauté approfondie · P3 — Agenda & calendrier · P4 — Création · P5 — Ajout d'articles & stats complètes
 - [ ] Feature AI Stylist (entrée Style à la place de Moodboard, onboarding → Chat libre → Planifier → Vue live → crédits)
 
 ## Lancer le squelette
