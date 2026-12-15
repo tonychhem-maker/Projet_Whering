@@ -120,8 +120,8 @@ function OnboardingScreen({
 
 export default function AiFeature({ onClose }: Props) {
   const [step, setStep] = useState<1 | 2 | 'chat'>(1);
-  const [transitioning, setTransitioning] = useState(false);
-  const slideAnim = useRef(new Animated.Value(0)).current;
+  const [entering, setEntering] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
   const chatOpacity = useRef(new Animated.Value(0)).current;
   const [skipCross, setSkipCross] = useState(false);
   const uiOpacity = useRef(new Animated.Value(1)).current;
@@ -180,20 +180,20 @@ export default function AiFeature({ onClose }: Props) {
     });
   };
 
-  // Next onboarding page: left-to-right slide (outgoing exits left, incoming arrives from right).
+  // Next onboarding page: smooth crossfade (incoming fades in over the current page).
   const goNext = () => {
-    if (transitioning) return;
-    setTransitioning(true);
-    slideAnim.setValue(0);
-    Animated.timing(slideAnim, {
+    if (entering) return;
+    setEntering(true);
+    fadeAnim.setValue(0);
+    Animated.timing(fadeAnim, {
       toValue: 1,
-      duration: 380,
+      duration: 340,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: Platform.OS !== 'web',
     }).start(() => {
       setStep(2);
-      setTransitioning(false);
-      slideAnim.setValue(0);
+      setEntering(false);
+      fadeAnim.setValue(0);
     });
   };
 
@@ -207,31 +207,10 @@ export default function AiFeature({ onClose }: Props) {
 
   return (
     <Animated.View style={[styles.fill, { opacity: uiOpacity, transform: [{ translateY: dropY }] }]}>
-      {transitioning ? (
+      {entering ? (
         <>
-          <Animated.View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                transform: [
-                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -140] }) },
-                ],
-              },
-            ]}
-            pointerEvents="none"
-          >
-            <OnboardingScreen step={1} onClose={handleExit} onSkip={handleSkip} onNext={() => {}} />
-          </Animated.View>
-          <Animated.View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                transform: [
-                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [140, 0] }) },
-                ],
-              },
-            ]}
-          >
+          <OnboardingScreen step={1} onClose={handleExit} onSkip={handleSkip} onNext={() => {}} />
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: fadeAnim }]}>
             <OnboardingScreen step={2} onClose={handleExit} onSkip={handleSkip} onNext={handleSkip} />
           </Animated.View>
         </>
