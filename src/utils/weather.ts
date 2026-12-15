@@ -70,6 +70,25 @@ export function formatWeatherSummary(daily: WeatherDay[]): string {
 const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
+type GeocodeResponse = {
+  results?: Array<{
+    name?: string;
+    country?: string;
+    latitude: number;
+    longitude: number;
+  }>;
+};
+
+type ForecastResponse = {
+  daily?: {
+    time?: string[];
+    temperature_2m_max?: number[];
+    temperature_2m_min?: number[];
+    precipitation_probability_max?: number[];
+    weather_code?: number[];
+  };
+};
+
 export async function fetchWeatherForecast(
   destination: string,
   startDate?: string,
@@ -84,8 +103,8 @@ export async function fetchWeatherForecast(
     { signal },
   );
   if (!geoRes.ok) throw new Error(`Could not look up destination "${place}" (${geoRes.status}).`);
-  const geoData = (await geoRes.json()) as any;
-  const match = Array.isArray(geoData?.results) ? geoData.results[0] : null;
+  const geoData = (await geoRes.json()) as GeocodeResponse;
+  const match = Array.isArray(geoData.results) ? geoData.results[0] : null;
   if (!match) throw new Error(`Destination not found: "${place}".`);
 
   const today = todayKey();
@@ -107,15 +126,16 @@ export async function fetchWeatherForecast(
   });
   const forecastRes = await fetch(`${FORECAST_URL}?${params.toString()}`, { signal });
   if (!forecastRes.ok) throw new Error(`Weather service error (${forecastRes.status}).`);
-  const data = (await forecastRes.json()) as any;
-  const times: string[] = Array.isArray(data?.daily?.time) ? data.daily.time : [];
+  const data = (await forecastRes.json()) as ForecastResponse;
+  const dailyRaw = data.daily ?? {};
+  const times: string[] = Array.isArray(dailyRaw.time) ? dailyRaw.time : [];
   const daily: WeatherDay[] = times.map((date, index) => {
-    const code = Number(data.daily.weather_code?.[index] ?? 0);
+    const code = Number(dailyRaw.weather_code?.[index] ?? 0);
     return {
       date,
-      tmin: Number(data.daily.temperature_2m_min?.[index] ?? 0),
-      tmax: Number(data.daily.temperature_2m_max?.[index] ?? 0),
-      precipitation: Number(data.daily.precipitation_probability_max?.[index] ?? 0),
+      tmin: Number(dailyRaw.temperature_2m_min?.[index] ?? 0),
+      tmax: Number(dailyRaw.temperature_2m_max?.[index] ?? 0),
+      precipitation: Number(dailyRaw.precipitation_probability_max?.[index] ?? 0),
       code,
       condition: describeWeatherCode(code),
     };

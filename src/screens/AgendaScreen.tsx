@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
@@ -105,7 +105,7 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
   const insets = useSafeAreaInsets();
   const appState = useAppState();
   const outfits = appState.outfits;
-  const looksRef = useRef<any>(null);
+  const looksRef = useRef<ScrollViewInstance | null>(null);
   const [selectedDay, setSelectedDay] = useState(15);
   const [lookFilter, setLookFilter] = useState('Lookbooks');
   const [lookFilterOpen, setLookFilterOpen] = useState(false);

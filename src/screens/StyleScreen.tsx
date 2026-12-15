@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
@@ -121,21 +121,6 @@ function CanvasTab({ onOpenEditor }: { onOpenEditor: () => void }) {
   );
 }
 
-function MoodboardTab() {
-  return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.moodContent}>
-      <View style={styles.moodCollage}>
-        <PhotoVisual image="style-moodboard-collage" width={320} height={300} fit="cover" style={styles.moodPhoto} />
-      </View>
-      <Text style={styles.moodTitle}>All your inspiration in one place</Text>
-      <Text style={styles.moodBody}>
-        Create a moodboard with the plus button to pin your inspiration on the canvas while you
-        put together a look.
-      </Text>
-    </ScrollView>
-  );
-}
-
 function AiEntryTab({ onOpen }: { onOpen: () => void }) {
   return (
     <View style={styles.aiEntryWrap}>
@@ -191,16 +176,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlign: 'center',
   },
-  tabsRow: {
-    flexDirection: 'row',
-    marginTop: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-  },
   tabLabel: {
     fontFamily: fontFamily.uiRegular,
     fontSize: fontSize.body,
@@ -210,14 +185,6 @@ const styles = StyleSheet.create({
   tabLabelActive: {
     fontFamily: fontFamily.uiSemiBold,
     color: colors.ink,
-  },
-  tabUnderline: {
-    height: 2,
-    alignSelf: 'stretch',
-    backgroundColor: 'transparent',
-  },
-  tabUnderlineActive: {
-    backgroundColor: colors.ink,
   },
   canvasArea: {
     flex: 1,
@@ -306,13 +273,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  canvasItems: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-    padding: spacing.screenPadding,
-    paddingTop: 90,
-  },
   canvasControls: {
     position: 'absolute',
     left: 0,
@@ -343,21 +303,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.uiSemiBold,
     fontSize: fontSize.body,
     color: colors.ink,
-  },
-  drawer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 64,
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    padding: spacing.screenPadding,
-  },
-  drawerGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
   },
   addBar: {
     position: 'absolute',
@@ -429,62 +374,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     color: colors.ink,
   },
-  moodContent: {
-    paddingHorizontal: spacing.screenPadding,
-    paddingBottom: 140,
-  },
-  moodCollage: {
-    height: 340,
-    marginTop: spacing.md,
-  },
-  moodPhoto: {
-    alignSelf: 'center',
-    borderRadius: radius.card,
-  },
-  moodBlock: {
-    position: 'absolute',
-  },
-  moodSparkle: {
-    position: 'absolute',
-  },
-  sticker: {
-    position: 'absolute',
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-    transform: [{ rotate: '-4deg' }],
-  },
-  stickerOrange: {
-    backgroundColor: '#FF7A1A',
-  },
-  stickerOrangeText: {
-    fontFamily: fontFamily.uiBold,
-    fontSize: fontSize.micro,
-    color: colors.surface,
-  },
-  stickerLavender: {
-    backgroundColor: colors.lavenderMid,
-    transform: [{ rotate: '2deg' }],
-  },
-  stickerLavenderText: {
-    fontFamily: fontFamily.uiBold,
-    fontSize: fontSize.micro,
-    color: colors.ink,
-  },
-  moodTitle: {
-    fontFamily: fontFamily.uiBold,
-    fontSize: fontSize.heading,
-    color: colors.ink,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-  },
-  moodBody: {
-    fontFamily: fontFamily.uiRegular,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.ink,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.lg,
-  },
 });
+

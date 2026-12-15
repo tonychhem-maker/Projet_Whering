@@ -10,7 +10,7 @@ import { useSheetAnimation } from '../components/ScreenTransition';
 import { dateKey, useAppState, type AppState } from '../store/appStore';
 import DaySheet from './DaySheet';
 import EventFormScreen from './EventFormScreen';
-import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
+import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type Props = {
   onClose: () => void;
@@ -406,14 +406,6 @@ const styles = StyleSheet.create({
   toggleKnobOn: {
     alignSelf: 'flex-end',
   },
-  tabsRow: {
-    flexDirection: 'row',
-    marginTop: spacing.xs,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-  },
   tabLabel: {
     fontFamily: fontFamily.uiRegular,
     fontSize: fontSize.body,
@@ -422,14 +414,6 @@ const styles = StyleSheet.create({
   },
   tabLabelActive: {
     fontFamily: fontFamily.uiSemiBold,
-  },
-  tabUnderline: {
-    height: 2,
-    alignSelf: 'stretch',
-    backgroundColor: 'transparent',
-  },
-  tabUnderlineActive: {
-    backgroundColor: colors.ink,
   },
   body: {
     paddingHorizontal: spacing.screenPadding,
@@ -721,3 +705,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+

@@ -134,10 +134,8 @@ function OutfitCollage({ card }: { card: OutfitCard | SuggestionCard | PackingCa
 
 function OutfitCardView({
   card,
-  messageId,
 }: {
   card: OutfitCard;
-  messageId: string;
 }) {
   if (card.removed) {
     return (
@@ -482,7 +480,7 @@ function PostCardView({ card, state }: { card: PostCard; state: AppState }) {
 function CardView({ card, state, messageId }: { card: ResultCard; state: AppState; messageId: string }) {
   switch (card.kind) {
     case 'outfit':
-      return <OutfitCardView card={card} messageId={messageId} />;
+      return <OutfitCardView card={card} />;
     case 'suggestion':
       return <SuggestionCardView card={card} messageId={messageId} />;
     case 'item':

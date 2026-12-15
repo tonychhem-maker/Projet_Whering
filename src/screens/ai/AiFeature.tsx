@@ -28,22 +28,6 @@ type Props = {
   onClose: () => void;
 };
 
-const COLLAGE_1 = [
-  { icon: 'tshirt-crew' as const, bg: '#F2F0EB', size: 104, top: 24, left: '6%', rotate: '-6deg' },
-  { icon: 'hanger' as const, bg: '#F6E8EE', size: 124, top: 0, left: '38%', rotate: '3deg' },
-  { icon: 'shoe-sneaker' as const, bg: '#EEF0EA', size: 94, top: 36, right: '4%', rotate: '9deg' },
-  { icon: 'sunglasses' as const, bg: '#F7ECD8', size: 96, top: 150, left: '4%', rotate: '5deg' },
-  { icon: 'bag-personal' as const, bg: '#E4EAF2', size: 108, top: 158, right: '10%', rotate: '-5deg' },
-  { icon: 'watch' as const, bg: '#ECEEF0', size: 82, top: 238, left: '40%', rotate: '-3deg' },
-];
-
-const COLLAGE_2 = [
-  { icon: 'account-outline' as const, bg: '#F2D8C9', size: 158, top: 12, left: '4%', rotate: '-3deg' },
-  { icon: 'tshirt-crew' as const, bg: '#F6E8EE', size: 128, top: 52, right: '6%', rotate: '5deg' },
-  { icon: 'shoe-sneaker' as const, bg: '#EEF0EA', size: 104, top: 196, left: '22%', rotate: '4deg' },
-  { icon: 'sunglasses' as const, bg: '#F7ECD8', size: 92, top: 210, right: '14%', rotate: '-7deg' },
-];
-
 function OnboardingScreen({
   step,
   onClose,
@@ -56,7 +40,6 @@ function OnboardingScreen({
   onNext: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const collage = step === 1 ? COLLAGE_1 : COLLAGE_2;
 
   return (
     <View style={[styles.onboarding, { paddingTop: insets.top + spacing.sm }]}>
@@ -129,17 +112,6 @@ export default function AiFeature({ onClose }: Props) {
   const uiOpacity = useRef(new Animated.Value(1)).current;
   const dropY = useRef(new Animated.Value(0)).current;
   const busy = useRef(false);
-
-  const fadeOutTo = (callback: () => void) => {
-    if (busy.current) return;
-    busy.current = true;
-    Animated.timing(uiOpacity, {
-      toValue: 0,
-      duration: 240,
-      easing: Easing.in(Easing.cubic),
-      useNativeDriver: Platform.OS !== 'web',
-    }).start(() => callback());
-  };
 
   // X button: drop down + fade out, then unmount.
   const handleExit = () => {
@@ -269,9 +241,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
   },
-  collageItem: {
-    position: 'absolute',
-  },
   collageCenter: {
     height: 270,
     alignItems: 'center',
@@ -343,3 +312,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
 });
+

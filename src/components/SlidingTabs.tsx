@@ -10,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, spacing } from '../theme/tokens';
+import { colors } from '../theme/tokens';
 
 export type SlidingTabItem = {
   key: string;

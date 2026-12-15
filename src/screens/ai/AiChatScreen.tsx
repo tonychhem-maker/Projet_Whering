@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -15,6 +14,7 @@ import {
   Text,
   TextInput,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -41,7 +41,7 @@ import {
   unlockAiFeatureWithCredits,
   useAppState,
 } from '../../store/appStore';
-import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
+import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
 import { formatProfileForPrompt } from '../../utils/profile';
 import { fetchWeatherForecast } from '../../utils/weather';
 import { PaywallScreen, RechargeModal } from './AiPaywall';
@@ -386,7 +386,7 @@ export default function AiChatScreen({ onClose }: Props) {
   const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] });
   const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [18, -18] });
 
-  const scrollRef = useRef<any>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
 
   useEffect(() => () => {
     liveTimers.current.forEach(clearTimeout);
@@ -977,15 +977,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlign: 'center',
   },
-  tabsRow: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-  },
   tabLabel: {
     fontFamily: fontFamily.uiRegular,
     fontSize: 15,
@@ -995,14 +986,6 @@ const styles = StyleSheet.create({
   tabLabelActive: {
     fontFamily: fontFamily.uiSemiBold,
     color: colors.ink,
-  },
-  tabUnderline: {
-    height: 2,
-    alignSelf: 'stretch',
-    backgroundColor: 'transparent',
-  },
-  tabUnderlineActive: {
-    backgroundColor: colors.ink,
   },
   content: {
     flex: 1,
@@ -1112,27 +1095,6 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: colors.surface,
   },
-  aiTextBlock: {
-    maxWidth: '92%',
-  },
-  aiTextBody: {
-    fontFamily: fontFamily.uiRegular,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.ink,
-  },
-  seeAllLink: {
-    fontFamily: fontFamily.monoRegular,
-    fontSize: fontSize.caption,
-    color: colors.ink,
-    marginTop: spacing.xs,
-    alignSelf: 'flex-end',
-  },
-  productRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
   thinking: {
     fontFamily: fontFamily.monoRegular,
     fontSize: fontSize.bodySm,
@@ -1214,17 +1176,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  liveItemLabel: {
-    fontFamily: fontFamily.uiMedium,
-    fontSize: fontSize.bodySm,
-    color: colors.ink,
-    marginTop: spacing.md,
-    backgroundColor: 'rgba(255,255,255,0.75)',
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    overflow: 'hidden',
   },
   liveControls: {
     position: 'absolute',
@@ -1389,3 +1340,4 @@ const styles = StyleSheet.create({
     zIndex: 44,
   },
 });
+

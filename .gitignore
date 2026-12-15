@@ -25,3 +25,6 @@ assets/images/
 .env
 .env.*
 
+
+# Archive locale de captures (ne pas pousser)
+Screenshot.zip

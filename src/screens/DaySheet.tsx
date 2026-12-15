@@ -16,7 +16,7 @@ import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export function formatDay(day: number, month = 11, year = 2026): string {
+function formatDay(day: number, month = 11, year = 2026): string {
   const date = new Date(year, month, day);
   return `${WEEKDAYS[date.getDay()]}, ${MONTHS[month]} ${day}, ${year}`;
 }

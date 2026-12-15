@@ -126,9 +126,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 24,
   },
-  collageItem: {
-    position: 'absolute',
-  },
   sparkle: {
     position: 'absolute',
   },
@@ -213,3 +210,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+

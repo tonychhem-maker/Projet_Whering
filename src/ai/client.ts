@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-import type { ChatMessage, ToolCall } from './types';
+import type { ChatMessage } from './types';
 import type { ToolDefinition } from './toolDefinitions';
 
 export type { ChatMessage, ToolCall } from './types';
@@ -65,16 +65,28 @@ function normalizeCategory(raw: unknown): (typeof CLOTHING_CATEGORIES)[number] {
   return alias ?? 'Tops';
 }
 
-function extractJsonObject(text: string): any | null {
+type ClothingJson = {
+  name?: unknown;
+  item?: unknown;
+  category?: unknown;
+  color?: unknown;
+  season?: unknown;
+  pattern?: unknown;
+  material?: unknown;
+  brand?: unknown;
+  price?: unknown;
+};
+
+function extractJsonObject(text: string): ClothingJson | null {
   const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
   try {
-    return JSON.parse(cleaned);
+    return JSON.parse(cleaned) as ClothingJson;
   } catch {
     const start = cleaned.indexOf('{');
     const end = cleaned.lastIndexOf('}');
     if (start !== -1 && end > start) {
       try {
-        return JSON.parse(cleaned.slice(start, end + 1));
+        return JSON.parse(cleaned.slice(start, end + 1)) as ClothingJson;
       } catch {
         return null;
       }
@@ -139,18 +151,20 @@ export async function analyzeClothingImage(
   if (!response.ok) {
     throw new Error(`AI service error (${response.status})`);
   }
-  let data: any;
+  let data: ChatCompletionResponse;
   try {
-    data = JSON.parse(text);
+    data = JSON.parse(text) as ChatCompletionResponse;
   } catch {
     throw new Error('AI service returned invalid JSON.');
   }
-  const rawContent = data?.choices?.[0]?.message?.content;
+  const rawContent = data.choices?.[0]?.message?.content;
   const content =
     typeof rawContent === 'string'
       ? rawContent
       : Array.isArray(rawContent)
-        ? rawContent.map((part: any) => (part?.type === 'text' ? part.text ?? '' : '')).join('')
+        ? (rawContent as RawMessagePart[])
+            .map((part) => (part?.type === 'text' ? String(part.text ?? '') : ''))
+            .join('')
         : '';
   const parsed = extractJsonObject(content);
   const name =
@@ -179,31 +193,45 @@ export async function analyzeClothingImage(
   };
 }
 
-function normalizeAssistantMessage(raw: any): ChatMessage {
-  const toolCalls = Array.isArray(raw?.tool_calls)
-    ? raw.tool_calls.map((call: any) => ({
-        id: String(call.id ?? `call-${Date.now()}`),
-        type: 'function' as const,
-        function: {
-          name: String(call.function?.name ?? ''),
-          arguments:
-            typeof call.function?.arguments === 'string'
-              ? call.function.arguments
-              : JSON.stringify(call.function?.arguments ?? {}),
-        },
-      }))
-    : undefined;
+type RawToolCall = {
+  id?: unknown;
+  function?: { name?: unknown; arguments?: unknown };
+};
+
+type RawMessagePart = { type?: unknown; text?: unknown };
+
+type RawAssistantMessage = {
+  content?: unknown;
+  tool_calls?: unknown;
+};
+
+type ChatCompletionResponse = {
+  choices?: Array<{ message?: RawAssistantMessage }>;
+};
+
+function normalizeAssistantMessage(raw: RawAssistantMessage): ChatMessage {
+  const rawToolCalls = Array.isArray(raw.tool_calls) ? (raw.tool_calls as RawToolCall[]) : [];
+  const toolCalls = rawToolCalls.map((call) => ({
+    id: String(call.id ?? `call-${Date.now()}`),
+    type: 'function' as const,
+    function: {
+      name: String(call.function?.name ?? ''),
+      arguments:
+        typeof call.function?.arguments === 'string'
+          ? call.function.arguments
+          : JSON.stringify(call.function?.arguments ?? {}),
+    },
+  }));
+  const contentParts = Array.isArray(raw.content) ? (raw.content as RawMessagePart[]) : [];
   return {
     role: 'assistant',
     content:
-      typeof raw?.content === 'string'
+      typeof raw.content === 'string'
         ? raw.content
-        : Array.isArray(raw?.content)
-          ? raw.content
-              .map((part: any) => (part?.type === 'text' ? String(part.text ?? '') : ''))
-              .join('\n')
+        : contentParts.length > 0
+          ? contentParts.map((part) => (part?.type === 'text' ? String(part.text ?? '') : '')).join('\n')
           : null,
-    ...(toolCalls && toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
+    ...(toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
   };
 }
 
@@ -211,7 +239,7 @@ export async function createChatCompletion(
   messages: ChatMessage[],
   tools: ToolDefinition[],
   signal?: AbortSignal,
-): Promise<{ message: ChatMessage; raw: any }> {
+): Promise<{ message: ChatMessage; raw: ChatCompletionResponse }> {
   const config = getAiConfig();
   if (!config.apiKey) {
     throw new Error('AI is not configured: API_KEY is missing from the local .env file.');
@@ -242,13 +270,13 @@ export async function createChatCompletion(
     }
     throw new Error(`AI service error (${response.status}): ${String(detail).slice(0, 280)}`);
   }
-  let data: any;
+  let data: ChatCompletionResponse;
   try {
-    data = JSON.parse(text);
+    data = JSON.parse(text) as ChatCompletionResponse;
   } catch {
     throw new Error('AI service returned invalid JSON.');
   }
-  const rawMessage = data?.choices?.[0]?.message;
+  const rawMessage = data.choices?.[0]?.message;
   if (!rawMessage) throw new Error('AI service returned no message.');
   return { message: normalizeAssistantMessage(rawMessage), raw: data };
 }

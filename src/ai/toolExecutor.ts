@@ -28,7 +28,6 @@ import {
   setCommunityFilter,
   toggleCommunityFollow,
   toggleCommunityLike,
-  togglePackingItem,
   unplanOutfit,
   updateOutfit,
   updatePackingList,

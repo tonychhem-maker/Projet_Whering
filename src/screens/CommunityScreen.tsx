@@ -957,10 +957,6 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: colors.surface,
   },
-  outfitTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   feedActions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -984,13 +980,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.lg,
     position: 'relative',
-  },
-  itemGraphicLabel: {
-    fontFamily: fontFamily.uiBold,
-    fontSize: fontSize.caption,
-    letterSpacing: 2,
-    color: colors.ink,
-    marginTop: spacing.sm,
   },
   addToWardrobeButton: {
     position: 'absolute',
@@ -1101,10 +1090,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenPadding,
     marginTop: spacing.lg,
     justifyContent: 'space-between',
-  },
-  moodboardTile: {
-    width: '48%',
-    marginBottom: spacing.xs,
   },
   overlay: {
     ...StyleSheet.absoluteFill,
@@ -1270,3 +1255,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
 });
+
