@@ -56,6 +56,17 @@ sont dans `src/store/appStore.ts`. La conversation (messages + tool events + his
 persistée dans le store et rechargée à l'ouverture du chat ; un bouton `View results · N` sous chaque
 réponse permet de rouvrir le tiroir.
 
+## Réponses libres et pièces jointes
+
+- Le prompt système autorise les conseils styling libres (texte naturel, sans outil ni tiroir) tout en gardant l'IA dans le périmètre mode / garde-robe / app ; les demandes hors sujet sont refusées poliment.
+- Le bouton `+` du composeur ouvre `src/screens/ai/AiAttachSheet.tsx` :
+  - **Wardrobe** : recherche + sélection d'une pièce de la collection (une pièce à la fois) ;
+  - **Upload** : `Choose from gallery` ou `Take a photo` (`src/utils/imagePicker.ts`, galerie/caméra). La photo peut être :
+    - **Attach to chat** : envoyée au modèle en multimodal (`image_url`) pour des conseils sur la photo ;
+    - **Add to wardrobe** : l'IA (`analyzeClothingImage` dans `src/ai/client.ts`) déduit le nom et la catégorie, crée l'article dans le store avec sa photo (`customImageUri`), puis le joint au chat. Coût : 1 crédit.
+- La pièce jointe (article ou photo uploadée) reste visible dans la bulle utilisateur de la conversation persistée.
+- Coût : 1 crédit par requête / analyse, y compris pour les conseils libres.
+
 ## Crédits
 
 1 crédit est débité par requête utilisateur (quel que soit le nombre de tool calls internes).

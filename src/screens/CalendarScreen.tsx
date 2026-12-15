@@ -17,13 +17,13 @@ type Props = {
   initialOpenDay?: number | null;
 };
 
-type Thumb = { image: AppImageKey };
+type Thumb = { image: AppImageKey; uri?: string };
 
 function thumbForDate(state: AppState, date: string): Thumb | null {
   const plan = state.plans.find((entry) => entry.date === date);
   if (plan) {
     const outfit = state.outfits.find((entry) => entry.id === plan.outfitId);
-    if (outfit) return { image: outfit.cover };
+    if (outfit) return { image: outfit.cover, ...(outfit.coverUri ? { uri: outfit.coverUri } : {}) };
   }
   const selfie = state.selfies.find((entry) => entry.date === date);
   if (selfie) return { image: selfie.image };
@@ -102,6 +102,7 @@ function MiniMonth({
             {thumb ? (
               <PhotoVisual
                 image={thumb.image}
+                uri={thumb.uri}
                 width={compact ? 20 : 36}
                 height={compact ? 20 : 36}
                 fit="cover"
@@ -154,6 +155,7 @@ function ShareSheet({
                 {thumbs[day] ? (
                   <PhotoVisual
                     image={thumbs[day].image}
+                    uri={thumbs[day].uri}
                     width={22}
                     height={22}
                     fit="cover"

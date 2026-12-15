@@ -5,13 +5,17 @@ import type { AppImageKey } from '../components/PhotoVisual';
 import type { AiUiMessage, ChatMessage, StoredToolEvent } from '../ai/types';
 import { FAKE_ITEMS, type FakeItem } from '../data/fakeData';
 
-export type WardrobeItem = FakeItem;
+export type WardrobeItem = FakeItem & {
+  /** Data URL / local URI for a piece added from a user-uploaded photo. */
+  customImageUri?: string;
+};
 
 export type Outfit = {
   id: string;
   name: string;
   itemIds: string[];
   cover: AppImageKey;
+  coverUri?: string;
   createdAt: number;
 };
 
@@ -421,6 +425,7 @@ export type WardrobeItemInput = {
   name: string;
   category: string;
   image?: AppImageKey;
+  customImageUri?: string;
   favorite?: boolean;
   hidden?: boolean;
   source?: string;
@@ -436,6 +441,7 @@ export function addWardrobeItem(input: WardrobeItemInput): WardrobeItem {
     name,
     category,
     image: input.image ?? DEFAULT_IMAGE_BY_CATEGORY[category] ?? 'wardrobe-white-graphic-tee',
+    ...(input.customImageUri ? { customImageUri: input.customImageUri } : {}),
     ...(input.favorite !== undefined ? { favorite: input.favorite } : {}),
     ...(input.hidden !== undefined ? { hidden: input.hidden } : {}),
     ...(input.source ? { source: input.source } : {}),
@@ -446,7 +452,7 @@ export function addWardrobeItem(input: WardrobeItemInput): WardrobeItem {
 
 export function updateWardrobeItem(
   id: string,
-  patch: Partial<Pick<WardrobeItem, 'name' | 'category' | 'image' | 'favorite' | 'hidden'>>,
+  patch: Partial<Pick<WardrobeItem, 'name' | 'category' | 'image' | 'customImageUri' | 'favorite' | 'hidden'>>,
 ): WardrobeItem | null {
   const existing = state.items.find((item) => item.id === id);
   if (!existing) return null;
@@ -494,6 +500,7 @@ export type OutfitInput = {
   name?: string;
   itemIds: string[];
   cover?: AppImageKey;
+  coverUri?: string;
 };
 
 export function createOutfit(input: OutfitInput): Outfit {
@@ -506,6 +513,7 @@ export function createOutfit(input: OutfitInput): Outfit {
     name: input.name?.trim() || `Tenue ${state.outfits.length + 1}`,
     itemIds: uniqueIds,
     cover: input.cover ?? 'community-outfit-stack',
+    ...(input.coverUri ? { coverUri: input.coverUri } : {}),
     createdAt: Date.now(),
   };
   setState((s) => ({ ...s, outfits: [...s.outfits, outfit] }));
@@ -514,7 +522,7 @@ export function createOutfit(input: OutfitInput): Outfit {
 
 export function updateOutfit(
   id: string,
-  patch: Partial<Pick<Outfit, 'name' | 'itemIds' | 'cover'>>,
+  patch: Partial<Pick<Outfit, 'name' | 'itemIds' | 'cover' | 'coverUri'>>,
 ): Outfit | null {
   const existing = state.outfits.find((outfit) => outfit.id === id);
   if (!existing) return null;

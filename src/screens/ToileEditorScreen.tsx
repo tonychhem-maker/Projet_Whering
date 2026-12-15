@@ -71,6 +71,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
       name: `Tenue toile ${itemIds.length}`,
       itemIds,
       cover: placed[0].item.image,
+      coverUri: placed[0].item.customImageUri,
     });
     setSaved(true);
     setTimeout(() => setSaved(false), 1600);
@@ -101,7 +102,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
               ]}
               onPress={() => setSelectedUid(isSelected ? null : entry.uid)}
             >
-              <PhotoVisual image={entry.item.image} width={96} height={96} fit="contain" style={{ borderRadius: radius.field }} />
+              <PhotoVisual image={entry.item.image} uri={entry.item.customImageUri} width={96} height={96} fit="contain" style={{ borderRadius: radius.field }} />
             </Pressable>
           );
         })}
@@ -137,7 +138,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.drawerRow}>
               {items.map((item) => (
                 <Pressable key={item.id} style={styles.drawerTile} onPress={() => addItem(item)}>
-                  <PhotoVisual image={item.image} width={76} height={76} fit="contain" style={{ borderRadius: radius.field }} />
+                  <PhotoVisual image={item.image} uri={item.customImageUri} width={76} height={76} fit="contain" style={{ borderRadius: radius.field }} />
                   <Text style={styles.drawerTileLabel} numberOfLines={1}>{item.name}</Text>
                 </Pressable>
               ))}

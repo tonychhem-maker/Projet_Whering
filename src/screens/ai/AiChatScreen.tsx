@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { createInitialHistory, runAssistantTurn } from '../../ai/orchestrator';
 import { deriveResultCards } from '../../ai/resultCards';
-import type { AiUiMessage, ChatMessage } from '../../ai/types';
+import type { AiUiMessage, ChatAttachment, ChatContentPart, ChatMessage } from '../../ai/types';
 import PhotoVisual from '../../components/PhotoVisual';
 import SlidingTabs from '../../components/SlidingTabs';
 import { AnimatedMount, useSheetAnimation } from '../../components/ScreenTransition';
@@ -32,10 +32,10 @@ import {
   setAiHistory,
   unlockAiFeatureWithCredits,
   useAppState,
-  type WardrobeItem,
 } from '../../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
 import { PaywallScreen, RechargeModal } from './AiPaywall';
+import AiAttachSheet from './AiAttachSheet';
 import AiResultsDrawer from './AiResultsDrawer';
 
 type Props = {
@@ -80,6 +80,53 @@ const TOOL_STATUS: Record<string, string> = {
 
 function thinkingStatusForTool(name: string): string {
   return TOOL_STATUS[name] ?? 'Working on it…';
+}
+
+function AttachmentPreview({ attachment, size = 36 }: { attachment: ChatAttachment; size?: number }) {
+  if (attachment.kind === 'item') {
+    return (
+      <PhotoVisual
+        image={attachment.image}
+        uri={attachment.customImageUri}
+        width={size}
+        height={size}
+        fit="contain"
+        style={{ borderRadius: size / 2 }}
+      />
+    );
+  }
+  return (
+    <Image
+      source={{ uri: attachment.dataUrl }}
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+      resizeMode="cover"
+    />
+  );
+}
+
+function buildUserContent(
+  userText: string,
+  attach: ChatAttachment | null,
+  planContext: string,
+): string | ChatContentPart[] {
+  const attachmentText = attach
+    ? attach.kind === 'item'
+      ? `\n\n(Attached wardrobe item: ${attach.name}, id: ${attach.itemId}, category: ${attach.category})`
+      : `\n\n(Attached uploaded photo: ${attach.name})`
+    : '';
+  const text = `${userText}${attachmentText}${planContext}`;
+  const imageUrl = attach
+    ? attach.kind === 'upload'
+      ? attach.dataUrl
+      : attach.customImageUri
+    : undefined;
+  if (imageUrl) {
+    return [
+      { type: 'text', text },
+      { type: 'image_url', image_url: { url: imageUrl } },
+    ];
+  }
+  return text;
 }
 
 const TABS: { key: TabKey; label: string }[] = [
@@ -263,7 +310,6 @@ export default function AiChatScreen({ onClose }: Props) {
   const appState = useAppState();
   const credits = appState.ai.credits;
   const unlocked = appState.ai.unlocked;
-  const items = appState.items;
   const messages = appState.ai.messages;
   const [tab, setTab] = useState<TabKey>('free');
   const [thinking, setThinking] = useState(false);
@@ -272,11 +318,12 @@ export default function AiChatScreen({ onClose }: Props) {
   const [input, setInput] = useState('');
   const [voiceMode, setVoiceMode] = useState(false);
   const [listening, setListening] = useState(false);
-  const [attachIndex, setAttachIndex] = useState<number | null>(null);
+  const [attachment, setAttachment] = useState<ChatAttachment | null>(null);
+  const [attachSheetOpen, setAttachSheetOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [rechargeOpen, setRechargeOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
-  const [pending, setPending] = useState<{ text: string; attach: WardrobeItem | null } | null>(null);
+  const [pending, setPending] = useState<{ text: string; attach: ChatAttachment | null } | null>(null);
   const [selectedPlanDay, setSelectedPlanDay] = useState(2);
   const [liveMuted, setLiveMuted] = useState(false);
   const [liveTranscripts, setLiveTranscripts] = useState<{ id: string; role: 'user' | 'ai'; text: string }[]>([]);
@@ -333,9 +380,6 @@ export default function AiChatScreen({ onClose }: Props) {
     return () => clearTimeout(timer);
   }, [messages.length]);
 
-  const attachedItem: WardrobeItem | null =
-    attachIndex !== null && items.length > 0 ? items[attachIndex % items.length] : null;
-
   const scrollToEnd = () => {
     setTimeout(() => {
       try {
@@ -351,7 +395,7 @@ export default function AiChatScreen({ onClose }: Props) {
     scrollToEnd();
   };
 
-  const doSend = async (rawText: string, attach: WardrobeItem | null) => {
+  const doSend = async (rawText: string, attach: ChatAttachment | null) => {
     const text = rawText.trim();
     if (!text && !attach) return;
     if (!consumeAiCredit()) {
@@ -359,23 +403,28 @@ export default function AiChatScreen({ onClose }: Props) {
       setRechargeOpen(true);
       return;
     }
-    const userText = text || 'Create an outfit with this piece';
-    appendMessages([{ id: `${Date.now()}-u`, role: 'user', text: userText, createdAt: Date.now() }]);
+    const userText = text || 'Give me styling advice for this piece.';
+    appendMessages([
+      {
+        id: `${Date.now()}-u`,
+        role: 'user',
+        text: userText,
+        ...(attach ? { attachment: attach } : {}),
+        createdAt: Date.now(),
+      },
+    ]);
     setInput('');
-    setAttachIndex(null);
+    setAttachment(null);
     setThinking(true);
     setThinkingStep('Thinking…');
 
-    const attachContext = attach
-      ? `\n\n(Attached wardrobe item: ${attach.name}, id: ${attach.id}, category: ${attach.category})`
-      : '';
     const planContext =
       tab === 'plan' ? `\n\n(Currently selected day in the Plan tab: ${selectedPlanDate})` : '';
     const historyBase: ChatMessage[] =
       appState.ai.history.length > 0 ? appState.ai.history : createInitialHistory();
     const nextHistory: ChatMessage[] = [
       ...historyBase,
-      { role: 'user', content: `${userText}${attachContext}${planContext}` },
+      { role: 'user', content: buildUserContent(userText, attach, planContext) },
     ];
 
     try {
@@ -417,7 +466,7 @@ export default function AiChatScreen({ onClose }: Props) {
     }
   };
 
-  const sendPrompt = (rawText: string, attach: WardrobeItem | null) => {
+  const sendPrompt = (rawText: string, attach: ChatAttachment | null) => {
     if (thinking) return;
     if (credits <= 0) {
       setPending({ text: rawText, attach });
@@ -452,10 +501,7 @@ export default function AiChatScreen({ onClose }: Props) {
     ]);
   };
 
-  const cycleAttach = () =>
-    setAttachIndex((prev) =>
-      items.length === 0 ? null : prev === null ? 0 : prev < items.length - 1 ? prev + 1 : null,
-    );
+  const openAttachSheet = () => setAttachSheetOpen(true);
 
   const clearLiveTimers = () => {
     liveTimers.current.forEach(clearTimeout);
@@ -524,6 +570,19 @@ export default function AiChatScreen({ onClose }: Props) {
       return (
         <View key={message.id} style={styles.userRow}>
           <View style={styles.userBubble}>
+            {message.attachment ? (
+              <View style={styles.messageAttachment}>
+                <AttachmentPreview attachment={message.attachment} size={34} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.messageAttachmentLabel}>
+                    {message.attachment.kind === 'item' ? 'Wardrobe piece' : 'Uploaded photo'}
+                  </Text>
+                  <Text style={styles.messageAttachmentName} numberOfLines={1}>
+                    {message.attachment.name}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
             <Text style={styles.userBubbleText}>{message.text}</Text>
           </View>
         </View>
@@ -739,21 +798,21 @@ export default function AiChatScreen({ onClose }: Props) {
       <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
         {tab !== 'live' ? (
           <>
-            {attachedItem ? (
+            {attachment ? (
               <View style={styles.attachChip}>
-                <PhotoVisual image={attachedItem.image} width={38} height={38} fit="contain" style={{ borderRadius: 19 }} />
-                <Text style={styles.attachName} numberOfLines={1}>{attachedItem.name}</Text>
-                <Pressable accessibilityLabel="Retirer la pièce" onPress={() => setAttachIndex(null)}>
+                <AttachmentPreview attachment={attachment} size={38} />
+                <Text style={styles.attachName} numberOfLines={1}>{attachment.name}</Text>
+                <Pressable accessibilityLabel="Retirer la pièce" onPress={() => setAttachment(null)}>
                   <Ionicons name="close" size={18} color={colors.ink} />
                 </Pressable>
               </View>
             ) : null}
 
             {voiceMode ? (
-              <VoiceBar listening={listening} onToggle={toggleListening} onCamera={cycleAttach} />
+              <VoiceBar listening={listening} onToggle={toggleListening} onCamera={openAttachSheet} />
             ) : (
               <View style={styles.composerPill}>
-                <Pressable accessibilityLabel="Joindre une pièce" onPress={cycleAttach}>
+                <Pressable accessibilityLabel="Joindre une pièce" onPress={openAttachSheet}>
                   <Ionicons name="add-circle-outline" size={27} color={colors.ink} />
                 </Pressable>
                 <TextInput
@@ -762,14 +821,14 @@ export default function AiChatScreen({ onClose }: Props) {
                   placeholder="What should we style?"
                   placeholderTextColor={colors.textSecondary}
                   style={styles.composerInput}
-                  onSubmitEditing={() => sendPrompt(input, attachedItem)}
+                  onSubmitEditing={() => sendPrompt(input, attachment)}
                   returnKeyType="send"
                 />
-                {input.trim().length > 0 ? (
+                {input.trim().length > 0 || attachment ? (
                   <Pressable
                     accessibilityLabel="Envoyer"
                     style={styles.sendButton}
-                    onPress={() => sendPrompt(input, attachedItem)}
+                    onPress={() => sendPrompt(input, attachment)}
                   >
                     <Ionicons name="arrow-up" size={19} color={colors.ink} />
                   </Pressable>
@@ -827,6 +886,13 @@ export default function AiChatScreen({ onClose }: Props) {
           message={drawerMessage}
           cards={drawerCards}
           onClose={() => setDrawerMessageId(null)}
+        />
+      ) : null}
+
+      {attachSheetOpen ? (
+        <AiAttachSheet
+          onClose={() => setAttachSheetOpen(false)}
+          onAttach={(next) => setAttachment(next)}
         />
       ) : null}
     </KeyboardAvoidingView>
@@ -930,6 +996,28 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.ink,
   },
+  messageAttachment: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    backgroundColor: colors.bgAlt,
+    borderRadius: radius.field,
+    padding: 6,
+    marginBottom: spacing.xs,
+  },
+  messageAttachmentLabel: {
+    fontFamily: fontFamily.monoBold,
+    fontSize: 9,
+    letterSpacing: 0.8,
+    color: colors.textSecondary,
+    textTransform: 'uppercase',
+  },
+  messageAttachmentName: {
+    fontFamily: fontFamily.uiMedium,
+    fontSize: 13,
+    color: colors.ink,
+    marginTop: 1,
+  },
   aiColumn: {
     alignItems: 'flex-start',
     gap: spacing.xs,
@@ -961,7 +1049,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    maxWidth: '72%',
+    maxWidth: '84%',
   },
   aiBubbleText: {
     fontFamily: fontFamily.uiRegular,

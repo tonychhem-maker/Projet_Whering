@@ -137,7 +137,7 @@ export default function StatsScreen({ onBack }: Props) {
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newRow}>
               {items.slice(0, 5).map((item) => (
-                <PhotoVisual key={item.id} image={item.image} width={92} height={92} fit="contain" style={{ borderRadius: radius.field }} />
+                <PhotoVisual key={item.id} image={item.image} uri={item.customImageUri} width={92} height={92} fit="contain" style={{ borderRadius: radius.field }} />
               ))}
             </ScrollView>
           </View>

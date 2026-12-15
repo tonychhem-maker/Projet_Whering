@@ -8,6 +8,7 @@ export type ItemLite = {
   name: string;
   category: string;
   image: AppImageKey;
+  customImageUri?: string;
   favorite: boolean;
   hidden: boolean;
 };
@@ -23,6 +24,7 @@ export type OutfitCard = BaseCard & {
   outfitId: string;
   name: string;
   cover: AppImageKey;
+  coverUri?: string;
   items: ItemLite[];
   scheduledDates: string[];
   occasion?: string;
@@ -185,6 +187,7 @@ function itemFrom(value: unknown, state: AppState, id?: string): ItemLite | null
     name: String((raw as any).name ?? ''),
     category: String((raw as any).category ?? ''),
     image,
+    ...(typeof (raw as any).customImageUri === 'string' ? { customImageUri: (raw as any).customImageUri } : {}),
     favorite: Boolean((raw as any).favorite),
     hidden: Boolean((raw as any).hidden),
   };
@@ -221,6 +224,7 @@ function outfitCard(
         : [];
   const coverValue = liveOutfit?.cover ?? rec?.cover;
   const cover: AppImageKey = isAppImageKey(coverValue) ? coverValue : 'community-outfit-stack';
+  const coverUri = liveOutfit?.coverUri ?? (typeof rec?.cover_uri === 'string' ? rec.cover_uri : undefined);
   const scheduledDates = state.plans
     .filter((plan) => plan.outfitId === outfitId)
     .map((plan) => plan.date)
@@ -234,6 +238,7 @@ function outfitCard(
     outfitId,
     name: liveOutfit?.name ?? fallbackName,
     cover,
+    ...(coverUri ? { coverUri } : {}),
     items,
     scheduledDates,
     occasion: extra?.occasion ?? planForOccasion?.occasion,

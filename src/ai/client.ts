@@ -26,6 +26,129 @@ export function getAiConfig(): AiConfig {
   };
 }
 
+const CLOTHING_CATEGORIES = ['Hauts', 'Bas', 'Robes', 'Chaussures', 'Sacs', 'Accessoires'] as const;
+
+const CATEGORY_ALIASES: Record<string, (typeof CLOTHING_CATEGORIES)[number]> = {
+  haut: 'Hauts',
+  hauts: 'Hauts',
+  top: 'Hauts',
+  tops: 'Hauts',
+  shirt: 'Hauts',
+  bas: 'Bas',
+  bottom: 'Bas',
+  bottoms: 'Bas',
+  pants: 'Bas',
+  robe: 'Robes',
+  robes: 'Robes',
+  dress: 'Robes',
+  dresses: 'Robes',
+  chaussure: 'Chaussures',
+  chaussures: 'Chaussures',
+  shoes: 'Chaussures',
+  shoe: 'Chaussures',
+  sac: 'Sacs',
+  sacs: 'Sacs',
+  bag: 'Sacs',
+  bags: 'Sacs',
+  accessoire: 'Accessoires',
+  accessoires: 'Accessoires',
+  accessory: 'Accessoires',
+  accessories: 'Accessoires',
+};
+
+function normalizeCategory(raw: unknown): (typeof CLOTHING_CATEGORIES)[number] {
+  const value = String(raw ?? '').trim();
+
+  const direct = CLOTHING_CATEGORIES.find((category) => category.toLowerCase() === value.toLowerCase());
+  if (direct) return direct;
+  const alias = CATEGORY_ALIASES[value.toLowerCase()];
+  return alias ?? 'Hauts';
+}
+
+function extractJsonObject(text: string): any | null {
+  const cleaned = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+/** Uses the vision-capable chat endpoint to name and categorize an uploaded clothing photo. */
+export async function analyzeClothingImage(
+  dataUrl: string,
+  signal?: AbortSignal,
+): Promise<{ name: string; category: string }> {
+  const config = getAiConfig();
+  if (!config.apiKey) {
+    throw new Error('AI is not configured: API_KEY is missing from the local .env file.');
+  }
+  const response = await fetch(config.endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: config.model,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You identify clothing items for a wardrobe app. Reply ONLY with a JSON object: {"name": string, "category": string}. The name must be a short French label like a Whering wardrobe item (for example "Robe rouge à fleurs" or "Sneakers crème"). The category MUST be exactly one of: Hauts, Bas, Robes, Chaussures, Sacs, Accessoires.',
+        },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: 'Identify this clothing item and reply with the JSON object only.' },
+            { type: 'image_url', image_url: { url: dataUrl } },
+          ],
+        },
+      ],
+      max_tokens: 120,
+      temperature: 0.2,
+    }),
+    signal,
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`AI service error (${response.status})`);
+  }
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('AI service returned invalid JSON.');
+  }
+  const rawContent = data?.choices?.[0]?.message?.content;
+  const content =
+    typeof rawContent === 'string'
+      ? rawContent
+      : Array.isArray(rawContent)
+        ? rawContent.map((part: any) => (part?.type === 'text' ? part.text ?? '' : '')).join('')
+        : '';
+  const parsed = extractJsonObject(content);
+  const name =
+    typeof parsed?.name === 'string' && parsed.name.trim()
+      ? parsed.name.trim()
+      : typeof parsed?.item === 'string' && parsed.item.trim()
+        ? parsed.item.trim()
+        : 'Uploaded piece';
+  return {
+    name,
+    category: normalizeCategory(parsed?.category),
+  };
+}
+
 function normalizeAssistantMessage(raw: any): ChatMessage {
   const toolCalls = Array.isArray(raw?.tool_calls)
     ? raw.tool_calls.map((call: any) => ({
@@ -42,7 +165,14 @@ function normalizeAssistantMessage(raw: any): ChatMessage {
     : undefined;
   return {
     role: 'assistant',
-    content: typeof raw?.content === 'string' ? raw.content : null,
+    content:
+      typeof raw?.content === 'string'
+        ? raw.content
+        : Array.isArray(raw?.content)
+          ? raw.content
+              .map((part: any) => (part?.type === 'text' ? String(part.text ?? '') : ''))
+              .join('\n')
+          : null,
     ...(toolCalls && toolCalls.length > 0 ? { tool_calls: toolCalls } : {}),
   };
 }

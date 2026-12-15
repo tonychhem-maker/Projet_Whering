@@ -1,3 +1,5 @@
+import type { AppImageKey } from '../components/PhotoVisual';
+
 export type ToolCall = {
   id: string;
   type: 'function';
@@ -7,9 +9,13 @@ export type ToolCall = {
   };
 };
 
+export type ChatContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } };
+
 export type ChatMessage = {
   role: 'system' | 'user' | 'assistant' | 'tool';
-  content: string | null;
+  content: string | ChatContentPart[] | null;
   tool_calls?: ToolCall[];
   tool_call_id?: string;
   name?: string;
@@ -24,10 +30,27 @@ export type StoredToolEvent = {
   result: ToolResult;
 };
 
+export type ChatAttachment =
+  | {
+      kind: 'item';
+      itemId: string;
+      name: string;
+      category: string;
+      image: AppImageKey;
+      customImageUri?: string;
+    }
+  | {
+      kind: 'upload';
+      name: string;
+      dataUrl: string;
+      mimeType: string;
+    };
+
 export type AiUiMessage = {
   id: string;
   role: 'user' | 'assistant';
   text: string;
+  attachment?: ChatAttachment;
   toolEvents?: StoredToolEvent[];
   createdAt: number;
 };

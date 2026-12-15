@@ -43,7 +43,7 @@ function BasicsGrid({ query, expanded, category }: { query: string; expanded: bo
         const isAdded = addedIds.has(item.id);
         return (
           <View key={item.id} style={styles.basicItem}>
-            <PhotoVisual image={item.image} width="100%" height={140} fit="contain" style={styles.basicVisual} />
+            <PhotoVisual image={item.image} uri={item.customImageUri} width="100%" height={140} fit="contain" style={styles.basicVisual} />
             <Pressable
               accessibilityLabel={isAdded ? 'Ajouté' : `Ajouter ${item.name}`}
               style={[styles.addButton, isAdded && styles.addButtonDone]}

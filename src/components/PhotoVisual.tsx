@@ -52,18 +52,21 @@ export function isAppImageKey(value: unknown): value is AppImageKey {
 export const PHOTO_BG = '#F2F0ED';
 
 type Props = {
-  image: AppImageKey;
+  image?: AppImageKey;
+  /** Optional local/remote image (e.g. a user-uploaded wardrobe photo) that overrides the bundled asset. */
+  uri?: string | null;
   width?: DimensionValue;
   height?: DimensionValue;
   fit?: 'contain' | 'cover';
   style?: StyleProp<ViewStyle>;
 };
 
-/** Displays one of the bundled app photos, clipped to its container. */
-export default function PhotoVisual({ image, width = '100%', height = '100%', fit = 'cover', style }: Props) {
+/** Displays one of the bundled app photos (or a custom uploaded uri), clipped to its container. */
+export default function PhotoVisual({ image, uri, width = '100%', height = '100%', fit = 'cover', style }: Props) {
+  const source = uri ? { uri } : image ? PHOTOS[image] : null;
   return (
     <View style={[{ width, height, overflow: 'hidden', backgroundColor: PHOTO_BG }, style]}>
-      <Image source={PHOTOS[image]} resizeMode={fit} style={styles.image} />
+      {source ? <Image source={source} resizeMode={fit} style={styles.image} /> : null}
     </View>
   );
 }

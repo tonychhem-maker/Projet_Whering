@@ -186,7 +186,7 @@ export default function DaySheet({ day, onClose }: Props) {
                   style={[styles.gridCard, isSelected && styles.gridCardSelected]}
                   onPress={() => toggleIn(setSelectedIds, item.id)}
                 >
-                  <PhotoVisual image={item.image} width="100%" height="100%" fit="contain" style={styles.gridVisual} />
+                  <PhotoVisual image={item.image} uri={item.customImageUri} width="100%" height="100%" fit="contain" style={styles.gridVisual} />
                   {item.hidden ? (
                     <View style={styles.hiddenBadge}>
                       <Ionicons name="eye-off-outline" size={16} color={colors.ink} />

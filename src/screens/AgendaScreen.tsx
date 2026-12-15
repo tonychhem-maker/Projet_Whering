@@ -22,9 +22,11 @@ const DAYS = [
 
 function OutfitVisual({
   image,
+  uri,
   compact = false,
 }: {
   image: AppImageKey;
+  uri?: string;
   compact?: boolean;
 }) {
   const width = compact ? 90 : 196;
@@ -33,6 +35,7 @@ function OutfitVisual({
     <View style={styles.outfitVisual}>
       <PhotoVisual
         image={image}
+        uri={uri}
         width={width}
         height={height}
         fit="cover"
@@ -44,10 +47,12 @@ function OutfitVisual({
 
 function OccasionSheet({
   cover,
+  coverUri,
   onClose,
   onSave,
 }: {
   cover: AppImageKey;
+  coverUri?: string;
   onClose: () => void;
   onSave: (occasion: string | null) => void;
 }) {
@@ -62,7 +67,7 @@ function OccasionSheet({
       >
         <Text style={styles.sheetTitle}>Look programmé !</Text>
         <View style={styles.sheetPreview}>
-          <OutfitVisual image={cover} compact />
+          <OutfitVisual image={cover} uri={coverUri} compact />
         </View>
         <Text style={styles.sheetQuestion}>C’est pour quelle occasion ?</Text>
         <View style={styles.chipsWrap}>
@@ -235,7 +240,7 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
         <ScrollView ref={looksRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.looksRow}>
           {outfits.map((outfit) => (
             <View key={outfit.id} style={[styles.lookCard, focusedOutfitId === outfit.id && styles.lookCardHighlighted]}>
-              <OutfitVisual image={outfit.cover} />
+              <OutfitVisual image={outfit.cover} uri={outfit.coverUri} />
               <Text style={styles.lookName} numberOfLines={1}>{outfit.name}</Text>
               <View style={styles.lookActions}>
                 <Ionicons name="pencil-outline" size={22} color={colors.ink} />
@@ -276,6 +281,7 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
       {sheetOutfit ? (
         <OccasionSheet
           cover={sheetOutfit.cover}
+          coverUri={sheetOutfit.coverUri}
           onClose={() => setSheetOutfitId(null)}
           onSave={(occasion) => {
             planOutfit(selectedDate, sheetOutfit.id, occasion ?? undefined);

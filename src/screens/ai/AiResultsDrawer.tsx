@@ -120,6 +120,7 @@ function OutfitCollage({ card }: { card: OutfitCard | SuggestionCard }) {
         <PhotoVisual
           key={item.id}
           image={item.image}
+          uri={item.customImageUri}
           width={single ? '100%' : '48.5%'}
           height={single ? 138 : 70}
           fit="contain"
@@ -241,7 +242,14 @@ function ItemCardView({ card, state }: { card: ItemCard; state: AppState }) {
       />
       {!removed ? (
         <View style={styles.itemPhotoWrap}>
-          <PhotoVisual image={card.item.image} width="100%" height={136} fit="contain" style={{ borderRadius: 12 }} />
+          <PhotoVisual
+            image={card.item.image}
+            uri={live?.customImageUri ?? card.item.customImageUri}
+            width="100%"
+            height={136}
+            fit="contain"
+            style={{ borderRadius: 12 }}
+          />
         </View>
       ) : null}
       <Text style={styles.title}>{title}</Text>

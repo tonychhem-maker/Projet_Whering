@@ -89,6 +89,7 @@ function publicItem(item: WardrobeItem) {
     image: item.image,
     favorite: Boolean(item.favorite),
     hidden: Boolean(item.hidden),
+    custom_image: Boolean(item.customImageUri),
     ...(item.source ? { source: item.source } : {}),
   };
 }
@@ -102,6 +103,7 @@ function outfitSummary(state: AppState, outfit: Outfit) {
     id: outfit.id,
     name: outfit.name,
     cover: outfit.cover,
+    cover_uri: outfit.coverUri ?? null,
     item_ids: outfit.itemIds,
     items,
     scheduled_dates: state.plans.filter((plan) => plan.outfitId === outfit.id).map((plan) => plan.date),

@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
 import PhotoVisual from '../components/PhotoVisual';
-import { CATEGORIES, CATEGORY_ICONS, type FakeItem } from '../data/fakeData';
-import { toggleWardrobeFavorite, useAppState } from '../store/appStore';
+import { CATEGORIES, CATEGORY_ICONS } from '../data/fakeData';
+import { toggleWardrobeFavorite, useAppState, type WardrobeItem } from '../store/appStore';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 type Props = {
@@ -21,7 +21,7 @@ function ItemCard({
   highlighted = false,
   onToggleFavorite,
 }: {
-  item: FakeItem;
+  item: WardrobeItem;
   isFavorite: boolean;
   highlighted?: boolean;
   onToggleFavorite: () => void;
@@ -41,7 +41,7 @@ function ItemCard({
 
   return (
     <View style={[styles.itemCard, highlighted && styles.itemCardHighlighted]}>
-      <PhotoVisual image={item.image} width="100%" height="100%" fit="contain" style={styles.itemVisual} />
+      <PhotoVisual image={item.image} uri={item.customImageUri} width="100%" height="100%" fit="contain" style={styles.itemVisual} />
       {item.hidden ? (
         <View style={styles.hiddenBadge}>
           <Ionicons name="eye-off-outline" size={18} color={colors.ink} />
