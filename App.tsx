@@ -3,11 +3,11 @@ import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/spac
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BottomNav, { type TabKey } from './src/components/BottomNav';
-import { AnimatedMount, ScreenTransition } from './src/components/ScreenTransition';
+import { ScreenTransition, useSheetAnimation } from './src/components/ScreenTransition';
 import WebPhoneFrame from './src/components/WebPhoneFrame';
 import AddArticlesScreen from './src/screens/AddArticlesScreen';
 import AgendaScreen from './src/screens/AgendaScreen';
@@ -49,9 +49,14 @@ function ActionSheet({
   onSelect: (option: string) => void;
 }) {
   const sheet = SHEETS[variant];
+  const { opacity, translateY, close } = useSheetAnimation();
   return (
-    <Pressable accessibilityLabel="Fermer le menu" style={styles.scrim} onPress={onClose}>
-      <AnimatedMount style={[styles.sheet, { bottom }]} pointerEvents="box-none">
+    <Animated.View style={[styles.scrim, { opacity }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
+      <Animated.View
+        style={[styles.sheet, { bottom, opacity, transform: [{ translateY }] }]}
+        pointerEvents="box-none"
+      >
         <View style={styles.sheetHeader}>
           <Text style={styles.sheetTitle}>{sheet.title}</Text>
         </View>
@@ -59,15 +64,15 @@ function ActionSheet({
           <Pressable
             key={option}
             style={[styles.sheetRow, index > 0 && styles.sheetRowDivider]}
-            onPress={() => onSelect(option)}
+            onPress={() => close(() => onSelect(option))}
           >
             <Text style={[styles.sheetRowLabel, sheet.placeholder && styles.sheetRowLabelPlaceholder]}>
               {option}
             </Text>
           </Pressable>
         ))}
-      </AnimatedMount>
-    </Pressable>
+      </Animated.View>
+    </Animated.View>
   );
 }
 

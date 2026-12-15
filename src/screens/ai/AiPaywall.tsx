@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
-import { AnimatedMount } from '../../components/ScreenTransition';
+import { useSheetAnimation } from '../../components/ScreenTransition';
 import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
 
 export const CREDIT_PACKS = [
@@ -100,13 +100,18 @@ function PricingSheet({
   onClose: () => void;
   onContinue: () => void;
 }) {
+  const { opacity, translateY, close } = useSheetAnimation();
   return (
-    <Pressable accessibilityLabel="Fermer les tarifs" style={styles.scrim} onPress={onClose}>
-      <AnimatedMount style={styles.pricingSheet} pointerEvents="box-none">
+    <Animated.View style={[styles.scrim, { opacity }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
+      <Animated.View
+        style={[styles.pricingSheet, { opacity, transform: [{ translateY }] }]}
+        pointerEvents="box-none"
+      >
         <View style={styles.pricingHeader}>
           <View style={styles.headerButton} />
           <Text style={styles.pricingTitle}>Choose your credits</Text>
-          <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+          <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={() => close(onClose)}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>
@@ -129,11 +134,11 @@ function PricingSheet({
           })}
         </View>
 
-        <Pressable style={styles.pricingCta} onPress={onContinue}>
+        <Pressable style={styles.pricingCta} onPress={() => close(onContinue)}>
           <Text style={styles.pricingCtaLabel}>Continue with {selectedPack} credits</Text>
         </Pressable>
-      </AnimatedMount>
-    </Pressable>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -144,13 +149,18 @@ type RechargeProps = {
 
 export function RechargeModal({ onClose, onContinue }: RechargeProps) {
   const [selectedPack, setSelectedPack] = useState(50);
+  const { opacity, translateY, close } = useSheetAnimation();
 
   return (
-    <Pressable accessibilityLabel="Fermer" style={styles.scrim} onPress={onClose}>
-      <AnimatedMount style={styles.rechargeSheet} pointerEvents="box-none">
+    <Animated.View style={[styles.scrim, { opacity }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
+      <Animated.View
+        style={[styles.rechargeSheet, { opacity, transform: [{ translateY }] }]}
+        pointerEvents="box-none"
+      >
         <View style={styles.pricingHeader}>
           <Text style={styles.rechargeTitle}>Recharge your{'\n'}AI credits</Text>
-          <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
+          <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={() => close(onClose)}>
             <Ionicons name="close" size={22} color={colors.ink} />
           </Pressable>
         </View>
@@ -174,14 +184,14 @@ export function RechargeModal({ onClose, onContinue }: RechargeProps) {
           })}
         </View>
 
-        <Pressable style={styles.pricingCta} onPress={() => onContinue(selectedPack)}>
+        <Pressable style={styles.pricingCta} onPress={() => close(() => onContinue(selectedPack))}>
           <Text style={styles.pricingCtaLabel}>Continue with {selectedPack} credits</Text>
         </Pressable>
-        <Pressable style={styles.laterButton} onPress={onClose}>
+        <Pressable style={styles.laterButton} onPress={() => close(onClose)}>
           <Text style={styles.laterLabel}>Later</Text>
         </Pressable>
-      </AnimatedMount>
-    </Pressable>
+      </Animated.View>
+    </Animated.View>
   );
 }
 

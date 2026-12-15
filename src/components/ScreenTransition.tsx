@@ -48,8 +48,7 @@ type AnimatedMountProps = {
 };
 
 /** Mount animation for sheets/modals: fade + gentle slide-up. */
-export function AnimatedMount({ children, style, pointerEvents, translateFrom = 10 }: AnimatedMountProps) {
-  const anim = useRef(new Animated.Value(0)).current;
+export function AnimatedMount({ children, style, pointerEvents, translateFrom = 10 }: AnimatedMountProps) {  const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const animation = Animated.timing(anim, {
@@ -72,4 +71,39 @@ export function AnimatedMount({ children, style, pointerEvents, translateFrom = 
       {children}
     </Animated.View>
   );
+}
+
+/**
+ * Bottom-sheet open/close animation: fades + slides up on mount,
+ * fades + slides down on close(cb) before unmounting.
+ */
+export function useSheetAnimation() {
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.timing(anim, {
+      toValue: 1,
+      duration: 280,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [anim]);
+
+  const close = (callback: () => void) => {
+    Animated.timing(anim, {
+      toValue: 0,
+      duration: 210,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start(() => callback());
+  };
+
+  const translateY = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [22, 0],
+  });
+
+  return { opacity: anim, translateY, close };
 }

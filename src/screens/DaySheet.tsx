@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import FakeVisual from '../components/FakeVisual';
-import { AnimatedMount } from '../components/ScreenTransition';
+import { useSheetAnimation } from '../components/ScreenTransition';
 import { FAKE_ITEMS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
@@ -23,6 +23,7 @@ type Props = {
 };
 
 export default function DaySheet({ day, hasOutfit, onClose }: Props) {
+  const { opacity, translateY, close } = useSheetAnimation();
   const [category, setCategory] = useState('Tout');
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -53,10 +54,14 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
   });
 
   return (
-    <Pressable accessibilityLabel="Fermer" style={styles.scrim} onPress={onClose}>
-      <AnimatedMount style={styles.sheet} pointerEvents="box-none">
+    <Animated.View style={[styles.scrim, { opacity }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
+      <Animated.View
+        style={[styles.sheet, { opacity, transform: [{ translateY }] }]}
+        pointerEvents="box-none"
+      >
         <View style={styles.sheetHeader}>
-          <Pressable accessibilityLabel="Fermer" style={styles.headerClose} onPress={onClose}>
+          <Pressable accessibilityLabel="Fermer" style={styles.headerClose} onPress={() => close(onClose)}>
             <Ionicons name="close" size={24} color={colors.surface} />
           </Pressable>
           <Ionicons name="calendar-outline" size={20} color={colors.surface} />
@@ -170,8 +175,8 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
           </View>
           {visibleItems.length === 0 ? <Text style={styles.emptyMono}>Aucun article.</Text> : null}
         </ScrollView>
-      </AnimatedMount>
-    </Pressable>
+      </Animated.View>
+    </Animated.View>
   );
 }
 

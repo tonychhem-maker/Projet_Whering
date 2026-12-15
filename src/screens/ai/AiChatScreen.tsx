@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
 import SlidingTabs from '../../components/SlidingTabs';
-import { AnimatedMount } from '../../components/ScreenTransition';
+import { AnimatedMount, useSheetAnimation } from '../../components/ScreenTransition';
 import { FAKE_ITEMS, type FakeItem } from '../../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
 import { PaywallScreen, RechargeModal } from './AiPaywall';
@@ -150,6 +150,45 @@ function VoiceBar({
       <Waveform listening={listening} />
       <View style={{ width: 40 }} />
     </Pressable>
+  );
+}
+
+function AiMenuSheet({
+  credits,
+  unlocked,
+  onClose,
+  onRecharge,
+  onBuy,
+}: {
+  credits: number;
+  unlocked: boolean;
+  onClose: () => void;
+  onRecharge: () => void;
+  onBuy: () => void;
+}) {
+  const { opacity, translateY, close } = useSheetAnimation();
+  return (
+    <Animated.View style={[styles.scrim, { opacity }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
+      <Animated.View
+        style={[styles.menuSheet, { opacity, transform: [{ translateY }] }]}
+        pointerEvents="box-none"
+      >
+        <View style={styles.menuHeader}>
+          <Text style={styles.menuTitle}>AI Stylist</Text>
+        </View>
+        <View style={styles.menuRowDisabled}>
+          <Ionicons name="flash" size={18} color={colors.primary} />
+          <Text style={styles.menuRowLabel}>Credits: {credits}</Text>
+        </View>
+        <Pressable style={[styles.menuRow, styles.menuRowDivider]} onPress={() => close(onRecharge)}>
+          <Text style={styles.menuRowLabel}>Recharge credits</Text>
+        </Pressable>
+        <Pressable style={[styles.menuRow, styles.menuRowDivider]} onPress={() => close(onBuy)}>
+          <Text style={styles.menuRowLabel}>{unlocked ? 'Feature unlocked ✓' : 'Buy the feature — once'}</Text>
+        </Pressable>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -587,35 +626,19 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
 
       {/* Credits menu */}
       {menuOpen ? (
-        <Pressable accessibilityLabel="Fermer le menu" style={styles.scrim} onPress={() => setMenuOpen(false)}>
-          <AnimatedMount style={styles.menuSheet} pointerEvents="box-none">
-            <View style={styles.menuHeader}>
-              <Text style={styles.menuTitle}>AI Stylist</Text>
-            </View>
-            <View style={styles.menuRowDisabled}>
-              <Ionicons name="flash" size={18} color={colors.primary} />
-              <Text style={styles.menuRowLabel}>Credits: {credits}</Text>
-            </View>
-            <Pressable
-              style={[styles.menuRow, styles.menuRowDivider]}
-              onPress={() => {
-                setMenuOpen(false);
-                setRechargeOpen(true);
-              }}
-            >
-              <Text style={styles.menuRowLabel}>Recharge credits</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.menuRow, styles.menuRowDivider]}
-              onPress={() => {
-                setMenuOpen(false);
-                setPaywallOpen(true);
-              }}
-            >
-              <Text style={styles.menuRowLabel}>{unlocked ? 'Feature unlocked ✓' : 'Buy the feature — once'}</Text>
-            </Pressable>
-          </AnimatedMount>
-        </Pressable>
+        <AiMenuSheet
+          credits={credits}
+          unlocked={unlocked}
+          onClose={() => setMenuOpen(false)}
+          onRecharge={() => {
+            setMenuOpen(false);
+            setRechargeOpen(true);
+          }}
+          onBuy={() => {
+            setMenuOpen(false);
+            setPaywallOpen(true);
+          }}
+        />
       ) : null}
 
       {rechargeOpen ? (

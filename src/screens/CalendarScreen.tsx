@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
 import SlidingTabs from '../components/SlidingTabs';
-import { AnimatedMount } from '../components/ScreenTransition';
+import { useSheetAnimation } from '../components/ScreenTransition';
 import DaySheet from './DaySheet';
 import EventFormScreen from './EventFormScreen';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -108,9 +108,14 @@ function ShareSheet({
 }) {
   const selectedBg = SHARE_COLORS.find((c) => c.id === colorId)?.bg ?? '#E6D7FF';
   const darkCard = colorId === 'ink';
+  const { opacity, translateY, close } = useSheetAnimation();
   return (
-    <Pressable accessibilityLabel="Fermer le partage" style={styles.shareScrim} onPress={onClose}>
-      <AnimatedMount style={styles.shareSheet} pointerEvents="box-none">
+    <Animated.View style={[styles.shareScrim, { opacity }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
+      <Animated.View
+        style={[styles.shareSheet, { opacity, transform: [{ translateY }] }]}
+        pointerEvents="box-none"
+      >
         <View style={[styles.shareCard, { backgroundColor: selectedBg }]}>
           <Text style={[styles.shareCardTitle, darkCard && styles.shareCardTitleDark]}>
             Mon novembre sur <Text style={styles.shareCardLogo}>WHERING</Text>
@@ -177,8 +182,8 @@ function ShareSheet({
             <Text style={styles.shareActionLabel}>Plus</Text>
           </View>
         </View>
-      </AnimatedMount>
-    </Pressable>
+      </Animated.View>
+    </Animated.View>
   );
 }
 

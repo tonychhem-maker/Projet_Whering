@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../components/FakeVisual';
-import { AnimatedMount } from '../components/ScreenTransition';
+import { AnimatedMount, useSheetAnimation } from '../components/ScreenTransition';
 import { OCCASIONS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
@@ -38,9 +38,14 @@ function OccasionSheet({
   onSave: () => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const { opacity, translateY, close } = useSheetAnimation();
   return (
-    <Pressable accessibilityLabel="Fermer" style={styles.scrim} onPress={onClose}>
-      <AnimatedMount style={styles.sheet} pointerEvents="box-none">
+    <Animated.View style={[styles.scrim, { opacity }]}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
+      <Animated.View
+        style={[styles.sheet, { opacity, transform: [{ translateY }] }]}
+        pointerEvents="box-none"
+      >
         <Text style={styles.sheetTitle}>Look programmé !</Text>
         <View style={styles.sheetPreview}>
           <OutfitVisual compact />
@@ -64,15 +69,15 @@ function OccasionSheet({
           })}
         </View>
         <View style={styles.sheetButtons}>
-          <Pressable style={styles.rejectButton} onPress={onClose}>
+          <Pressable style={styles.rejectButton} onPress={() => close(onClose)}>
             <Text style={styles.rejectLabel}>Rejeter</Text>
           </Pressable>
-          <Pressable style={styles.saveButton} onPress={onSave}>
+          <Pressable style={styles.saveButton} onPress={() => close(onSave)}>
             <Text style={styles.saveLabel}>Sauvegarder</Text>
           </Pressable>
         </View>
-      </AnimatedMount>
-    </Pressable>
+      </Animated.View>
+    </Animated.View>
   );
 }
 

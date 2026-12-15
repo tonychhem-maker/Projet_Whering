@@ -120,22 +120,131 @@ function OnboardingScreen({
 
 export default function AiFeature({ onClose }: Props) {
   const [step, setStep] = useState<1 | 2 | 'chat'>(1);
+  const [transitioning, setTransitioning] = useState(false);
+  const slideAnim = useRef(new Animated.Value(0)).current;
+  const uiOpacity = useRef(new Animated.Value(1)).current;
+  const dropY = useRef(new Animated.Value(0)).current;
+  const busy = useRef(false);
+
+  const fadeOutTo = (callback: () => void) => {
+    if (busy.current) return;
+    busy.current = true;
+    Animated.timing(uiOpacity, {
+      toValue: 0,
+      duration: 240,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start(() => callback());
+  };
+
+  // X button: drop down + fade out, then unmount.
+  const handleExit = () => {
+    if (busy.current) return;
+    busy.current = true;
+    Animated.parallel([
+      Animated.timing(uiOpacity, {
+        toValue: 0,
+        duration: 270,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      Animated.timing(dropY, {
+        toValue: 28,
+        duration: 270,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+    ]).start(() => onClose());
+  };
+
+  // Skip intro: smooth fade out, then fade in on the chat.
+  const handleSkip = () =>
+    fadeOutTo(() => {
+      setStep('chat');
+      dropY.setValue(0);
+      Animated.timing(uiOpacity, {
+        toValue: 1,
+        duration: 320,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }).start(() => {
+        busy.current = false;
+      });
+    });
+
+  // Next onboarding page: left-to-right slide (outgoing exits left, incoming arrives from right).
+  const goNext = () => {
+    if (transitioning) return;
+    setTransitioning(true);
+    slideAnim.setValue(0);
+    Animated.timing(slideAnim, {
+      toValue: 1,
+      duration: 380,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start(() => {
+      setStep(2);
+      setTransitioning(false);
+      slideAnim.setValue(0);
+    });
+  };
 
   if (step === 'chat') {
-    return <AiChatScreen initialCredits={5} onClose={onClose} />;
+    return (
+      <Animated.View style={[styles.fill, { opacity: uiOpacity, transform: [{ translateY: dropY }] }]}>
+        <AiChatScreen initialCredits={5} onClose={handleExit} />
+      </Animated.View>
+    );
   }
 
   return (
-    <OnboardingScreen
-      step={step}
-      onClose={onClose}
-      onSkip={() => setStep('chat')}
-      onNext={() => (step === 1 ? setStep(2) : setStep('chat'))}
-    />
+    <Animated.View style={[styles.fill, { opacity: uiOpacity, transform: [{ translateY: dropY }] }]}>
+      {transitioning ? (
+        <>
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                opacity: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.15] }),
+                transform: [
+                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -90] }) },
+                ],
+              },
+            ]}
+            pointerEvents="none"
+          >
+            <OnboardingScreen step={1} onClose={handleExit} onSkip={handleSkip} onNext={() => {}} />
+          </Animated.View>
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                opacity: slideAnim,
+                transform: [
+                  { translateX: slideAnim.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }) },
+                ],
+              },
+            ]}
+          >
+            <OnboardingScreen step={2} onClose={handleExit} onSkip={handleSkip} onNext={handleSkip} />
+          </Animated.View>
+        </>
+      ) : (
+        <OnboardingScreen
+          step={step}
+          onClose={handleExit}
+          onSkip={handleSkip}
+          onNext={step === 1 ? goNext : handleSkip}
+        />
+      )}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: {
+    flex: 1,
+  },
   onboarding: {
     flex: 1,
     backgroundColor: colors.lavenderLight,
