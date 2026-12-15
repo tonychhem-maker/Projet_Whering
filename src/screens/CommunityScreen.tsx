@@ -435,7 +435,7 @@ export default function CommunityScreen({ onOpenStats, onGoAgenda, onGoWardrobe,
                 <Text style={styles.feedAvatarText}>L</Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.feedUser} numberOfLines={1}>
+                <Text style={styles.feedUser}>
                   liamdude619 <Text style={styles.feedUserRegular}>téléchargé 1 nouveau article</Text>
                 </Text>
                 <Text style={styles.feedSub}>suggéré pour vous</Text>
@@ -450,7 +450,11 @@ export default function CommunityScreen({ onOpenStats, onGoAgenda, onGoWardrobe,
                 style={[styles.addToWardrobeButton, addedItems.has('fox-tee') && styles.addToWardrobeButtonDone]}
                 onPress={() => addedItems.toggle('fox-tee')}
               >
-                <Ionicons name={addedItems.has('fox-tee') ? 'checkmark' : 'add'} size={24} color={colors.surface} />
+                {addedItems.has('fox-tee') ? (
+                  <Ionicons name="checkmark" size={26} color={colors.surface} />
+                ) : (
+                  <MaterialCommunityIcons name="bag-personal-plus-outline" size={26} color={colors.surface} />
+                )}
               </Pressable>
             </View>
             <CardActions id="fox-tee" baseLikes={23} liked={likes.has('fox-tee')} onToggleLike={likes.toggle} />
@@ -474,7 +478,7 @@ export default function CommunityScreen({ onOpenStats, onGoAgenda, onGoWardrobe,
                     </View>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.feedUser} numberOfLines={1}>
+                    <Text style={styles.feedUser}>
                       Stylisé par <Text style={styles.feedUserBold}>{submission.stylist}</Text> pour{' '}
                       <Text style={styles.feedUserBold}>{submission.target}</Text>
                     </Text>
@@ -914,13 +918,13 @@ const styles = StyleSheet.create({
   },
   submissionOverlap: {
     position: 'absolute',
-    right: 52,
-    top: 96,
+    right: 14,
+    top: 104,
   },
   submissionOverlap2: {
     position: 'absolute',
-    left: 40,
-    bottom: 18,
+    left: 10,
+    bottom: 8,
   },
   reactButton: {
     flexDirection: 'row',
