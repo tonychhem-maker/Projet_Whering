@@ -4,7 +4,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../../components/FakeVisual';
 import AiChatScreen from './AiChatScreen';
 import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
 

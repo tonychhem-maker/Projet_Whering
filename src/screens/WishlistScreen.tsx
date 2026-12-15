@@ -3,14 +3,14 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import CroppedVisual from '../components/CroppedVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import { colors, fontFamily, fontSize, spacing } from '../theme/tokens';
 
 type Props = {
   onBack: () => void;
 };
 
-const COLLAGE_WIDTH = 320;
+const COLLAGE_WIDTH = 220;
 const COLLAGE_HEIGHT = 320;
 
 export default function WishlistScreen({ onBack }: Props) {
@@ -29,11 +29,17 @@ export default function WishlistScreen({ onBack }: Props) {
       </View>
 
       <View style={styles.collage}>
-        <MaterialCommunityIcons name="star-four-points" size={22} color="#38BDF8" style={[styles.sparkle, { top: 6, left: '34%' }]} />
-        <MaterialCommunityIcons name="star-four-points" size={18} color="#FF8A3D" style={[styles.sparkle, { top: 14, left: '42%' }]} />
-        <CroppedVisual asset="wishlist-collage" width={COLLAGE_WIDTH} height={COLLAGE_HEIGHT} />
-        <MaterialCommunityIcons name="star-four-points" size={20} color="#F05CA8" style={[styles.sparkle, { bottom: 10, left: '46%' }]} />
-        <MaterialCommunityIcons name="star-four-points" size={16} color="#C4B5FD" style={[styles.sparkle, { bottom: 16, left: '54%' }]} />
+        <PhotoVisual
+          image="wishlist-leather-bag"
+          width={COLLAGE_WIDTH}
+          height={COLLAGE_HEIGHT}
+          fit="cover"
+          style={styles.collagePhoto}
+        />
+        <MaterialCommunityIcons name="star-four-points" size={22} color="#38BDF8" style={[styles.sparkle, { top: 18, left: '13%' }]} />
+        <MaterialCommunityIcons name="star-four-points" size={18} color="#FF8A3D" style={[styles.sparkle, { top: 54, right: '12%' }]} />
+        <MaterialCommunityIcons name="star-four-points" size={20} color="#F05CA8" style={[styles.sparkle, { bottom: 62, left: '14%' }]} />
+        <MaterialCommunityIcons name="star-four-points" size={16} color="#C4B5FD" style={[styles.sparkle, { bottom: 24, right: '15%' }]} />
       </View>
 
       <Text style={styles.title}>Vos onglets d’achats en un seul endroit</Text>
@@ -77,6 +83,10 @@ const styles = StyleSheet.create({
   collage: {
     height: 320,
     marginTop: spacing.xl,
+  },
+  collagePhoto: {
+    alignSelf: 'center',
+    borderRadius: 24,
   },
   collageItem: {
     position: 'absolute',

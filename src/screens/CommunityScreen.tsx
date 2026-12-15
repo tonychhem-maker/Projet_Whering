@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
-import FakeVisual from '../components/FakeVisual';
-import CroppedVisual from '../components/CroppedVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import { AnimatedMount } from '../components/ScreenTransition';
 import { THOUGHTS, type Thought } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -105,7 +105,7 @@ function CardActions({
 function OutfitStack() {
   return (
     <View style={styles.outfitVisual}>
-      <CroppedVisual asset="community-outfit-stack" width={220} height={220} />
+      <PhotoVisual image="community-outfit-stack" width={220} height={320} fit="cover" style={styles.outfitPhoto} />
     </View>
   );
 }
@@ -115,14 +115,38 @@ function SubmissionVisual({ variant }: { variant: 'shoes' | 'bag' }) {
     <View style={styles.submissionVisual}>
       {variant === 'shoes' ? (
         <>
-          <CroppedVisual asset="community-style-submission" width={220} height={220} />
-          <FakeVisual bg="#E4EAF2" icon="bag-personal" size={104} iconSize={56} style={[styles.submissionOverlap, { transform: [{ rotate: '7deg' }] }]} />
-          <FakeVisual bg="#FAF0E4" icon="sunglasses" size={88} iconSize={46} style={[styles.submissionOverlap2, { transform: [{ rotate: '-13deg' }] }]} />
+          <PhotoVisual image="community-outfit-flatlay" width={220} height={220} fit="cover" style={{ borderRadius: radius.card }} />
+          <PhotoVisual
+            image="wishlist-leather-bag"
+            width={104}
+            height={104}
+            fit="contain"
+            style={[styles.submissionOverlap, styles.photoSticker, { transform: [{ rotate: '7deg' }] }]}
+          />
+          <PhotoVisual
+            image="wardrobe-beige-sneakers"
+            width={88}
+            height={88}
+            fit="contain"
+            style={[styles.submissionOverlap2, styles.photoSticker, { transform: [{ rotate: '-13deg' }] }]}
+          />
         </>
       ) : (
         <>
-          <FakeVisual bg="#ECEBF5" icon="bag-personal" size={164} iconSize={88} style={{ transform: [{ rotate: '-5deg' }] }} />
-          <FakeVisual bg="#F6E8EE" icon="shoe-heel" size={100} iconSize={54} style={[styles.submissionOverlap2, { transform: [{ rotate: '9deg' }] }]} />
+          <PhotoVisual
+            image="wishlist-leather-bag"
+            width={150}
+            height={220}
+            fit="contain"
+            style={[styles.photoSticker, { transform: [{ rotate: '-5deg' }] }]}
+          />
+          <PhotoVisual
+            image="wardrobe-burgundy-dress"
+            width={104}
+            height={104}
+            fit="contain"
+            style={[styles.submissionOverlap2, styles.photoSticker, { transform: [{ rotate: '9deg' }] }]}
+          />
         </>
       )}
     </View>
@@ -164,8 +188,13 @@ function ThoughtsListOverlay({
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.thoughtsListContent}>
         {visible.map((thought) => (
           <Pressable key={thought.id} style={styles.thoughtListCard} onPress={() => onOpenThought(thought)}>
-            <View style={[styles.thoughtListPhoto, { backgroundColor: thought.bg }]}>
-              {thought.atlasAsset ? <CroppedVisual asset={thought.atlasAsset} width={320} height={230} fit="cover" /> : <MaterialCommunityIcons name="account-outline" size={110} color="rgba(255,255,255,0.75)" />}
+            <View style={styles.thoughtListPhoto}>
+              <PhotoVisual image={thought.image} width="100%" height="100%" fit="cover" />
+              <LinearGradient
+                colors={['rgba(36,36,36,0)', 'rgba(36,36,36,0.68)']}
+                style={styles.thoughtScrim}
+                pointerEvents="none"
+              />
               <Text style={styles.thoughtHeadline}>{thought.headline}</Text>
             </View>
             <View style={styles.thoughtMeta}>
@@ -194,8 +223,13 @@ function ThoughtDetailOverlay({
   return (
     <View style={styles.overlay}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
-        <View style={[styles.thoughtDetailHero, { backgroundColor: thought.bg, marginTop: insets.top }]}>
-          {thought.atlasAsset ? <CroppedVisual asset={thought.atlasAsset} width={390} height={340} fit="cover" /> : <MaterialCommunityIcons name="account-outline" size={150} color="rgba(255,255,255,0.8)" />}
+        <View style={[styles.thoughtDetailHero, { marginTop: insets.top }]}>
+          <PhotoVisual image={thought.image} width="100%" height="100%" fit="cover" />
+          <LinearGradient
+            colors={['rgba(36,36,36,0)', 'rgba(36,36,36,0.7)']}
+            style={styles.thoughtDetailScrim}
+            pointerEvents="none"
+          />
           <Pressable
             accessibilityLabel="Retour aux articles"
             style={[styles.detailBackButton, { top: insets.top + spacing.sm }]}
@@ -415,8 +449,13 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thoughtsRow}>
               {THOUGHTS.map((thought) => (
                 <Pressable key={thought.id} style={styles.thoughtCard} onPress={() => setOpenThought(thought)}>
-                  <View style={[styles.thoughtPhoto, { backgroundColor: thought.bg }]}>
-                    {thought.atlasAsset ? <CroppedVisual asset={thought.atlasAsset} width={280} height={170} fit="cover" /> : <MaterialCommunityIcons name="account-outline" size={84} color="rgba(255,255,255,0.75)" />}
+                  <View style={styles.thoughtPhoto}>
+                    <PhotoVisual image={thought.image} width="100%" height="100%" fit="cover" />
+                    <LinearGradient
+                      colors={['rgba(36,36,36,0)', 'rgba(36,36,36,0.68)']}
+                      style={styles.thoughtScrim}
+                      pointerEvents="none"
+                    />
                     <Text style={styles.thoughtHeadline}>{thought.headline}</Text>
                   </View>
                   <View style={styles.thoughtMeta}>
@@ -480,7 +519,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
               <FollowButton followed={follows.has('liam')} onPress={() => follows.toggle('liam')} />
             </View>
             <View style={styles.itemVisualArea}>
-              <CroppedVisual asset="community-foxhound-tee" width={220} height={190} />
+              <PhotoVisual image="wardrobe-white-graphic-tee" width={200} height={240} fit="contain" style={{ borderRadius: radius.card }} />
               <Pressable
                 accessibilityLabel="Ajouter à ma garde-robe"
                 style={[styles.addToWardrobeButton, addedItems.has('fox-tee') && styles.addToWardrobeButtonDone]}
@@ -546,8 +585,8 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
         {filter === 'Outfit Selfies' ? (
           <>
             {[
-              { id: 'selfie-mia', user: '@miawearing', bg: '#F2D8C9', likes: 48 },
-              { id: 'selfie-zoey', user: '@zoeyinparis', bg: '#DCE8D8', likes: 31 },
+              { id: 'selfie-mia', user: '@miawearing', image: 'thoughts-london-fashion' as const, likes: 48 },
+              { id: 'selfie-zoey', user: '@zoeyinparis', image: 'community-outfit-flatlay' as const, likes: 31 },
             ].map((selfie) => (
               <View key={selfie.id} style={styles.feedCard}>
                 <View style={styles.feedHeader}>
@@ -560,8 +599,8 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
                   </View>
                   <FollowButton followed={follows.has(selfie.id)} onPress={() => follows.toggle(selfie.id)} />
                 </View>
-                <View style={[styles.selfiePhoto, { backgroundColor: selfie.bg }]}>
-                  <MaterialCommunityIcons name="account-outline" size={120} color="rgba(255,255,255,0.8)" />
+                <View style={styles.selfiePhoto}>
+                  <PhotoVisual image={selfie.image} width="100%" height="100%" fit="cover" />
                 </View>
                 <CardActions id={selfie.id} baseLikes={selfie.likes} liked={likes.has(selfie.id)} onToggleLike={likes.toggle} toolsCount={3} />
               </View>
@@ -571,7 +610,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
 
         {filter === 'Moodboard Images' ? (
           <View style={styles.moodboardGrid}>
-            <CroppedVisual asset="style-moodboard-collage" width={320} height={420} />
+            <PhotoVisual image="style-moodboard-collage" width="100%" height={300} fit="cover" style={{ borderRadius: radius.card }} />
           </View>
         ) : null}
       </ScrollView>
@@ -874,6 +913,29 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.md,
   },
+  outfitPhoto: {
+    borderRadius: radius.card,
+  },
+  thoughtScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 110,
+  },
+  thoughtDetailScrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 180,
+  },
+  photoSticker: {
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 4,
+    borderColor: colors.surface,
+  },
   outfitTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1008,8 +1070,7 @@ const styles = StyleSheet.create({
   selfiePhoto: {
     height: 320,
     borderRadius: radius.card,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
     marginTop: spacing.md,
   },
   moodboardGrid: {

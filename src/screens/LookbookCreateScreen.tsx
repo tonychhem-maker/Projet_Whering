@@ -3,17 +3,17 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../components/FakeVisual';
+import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
 type Props = {
   onClose: () => void;
 };
 
-const COVERS = [
-  { icon: 'tshirt-crew' as const, bg: '#F2F0EB', atlasAsset: 'wardrobe-beige-tank' as const },
-  { icon: 'hanger' as const, bg: '#F6E8EE', atlasAsset: 'wardrobe-black-velvet-dress' as const },
-  { icon: 'shoe-sneaker' as const, bg: '#EEF0EA', atlasAsset: 'wardrobe-hiking-boots' as const },
+const COVERS: { image: AppImageKey }[] = [
+  { image: 'wardrobe-beige-tank' },
+  { image: 'wardrobe-black-velvet-dress' },
+  { image: 'wardrobe-hiking-boots' },
 ];
 
 /** Minimal invented creation form (no capture of Lookbook creation in the app). */
@@ -49,7 +49,7 @@ export default function LookbookCreateScreen({ onClose }: Props) {
               style={[styles.coverButton, index === cover && styles.coverButtonSelected]}
               onPress={() => setCover(index)}
             >
-              <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={88} iconSize={46} />
+              <PhotoVisual image={item.image} width={88} height={88} fit="contain" style={{ borderRadius: radius.field }} />
             </Pressable>
           ))}
         </View>

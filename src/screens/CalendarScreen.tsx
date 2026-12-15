@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
+import PhotoVisual, { type AppImageKey } from '../components/PhotoVisual';
 import SlidingTabs from '../components/SlidingTabs';
 import { useSheetAnimation } from '../components/ScreenTransition';
 import DaySheet from './DaySheet';
@@ -16,15 +16,17 @@ type Props = {
   initialOpenDay?: number | null;
 };
 
-const MONTH_THUMBS: Record<number, { icon: ClothingIconName; bg: string; atlasAsset?: import('../components/CroppedVisual').AtlasAssetKey }> = {
-  1: { icon: 'tshirt-crew', bg: '#ECECEC', atlasAsset: 'wardrobe-grey-hoodie' },
-  2: { icon: 'hanger', bg: '#F6E8EE', atlasAsset: 'wardrobe-red-floral-dress' },
-  3: { icon: 'tshirt-v', bg: '#FAE7E7', atlasAsset: 'wardrobe-beige-tank' },
+type Thumb = { image: AppImageKey };
+
+const MONTH_THUMBS: Record<number, Thumb> = {
+  1: { image: 'wardrobe-grey-hoodie' },
+  2: { image: 'wardrobe-red-floral-dress' },
+  3: { image: 'wardrobe-beige-tank' },
 };
 
-const NOV_THUMBS: Record<number, { icon: ClothingIconName; bg: string; atlasAsset?: import('../components/CroppedVisual').AtlasAssetKey }> = {
-  3: { icon: 'tshirt-crew', bg: '#ECECEC', atlasAsset: 'wardrobe-grey-hoodie' },
-  30: { icon: 'account-outline', bg: '#D8C3E8', atlasAsset: 'thoughts-london-fashion' },
+const NOV_THUMBS: Record<number, Thumb> = {
+  3: { image: 'wardrobe-grey-zip-hoodie' },
+  30: { image: 'thoughts-london-fashion' },
 };
 
 const SHARE_COLORS = [
@@ -58,7 +60,7 @@ function MiniMonth({
 }: {
   days: number;
   offset: number;
-  thumbs: Record<number, { icon: ClothingIconName; bg: string; atlasAsset?: import('../components/CroppedVisual').AtlasAssetKey }>;
+  thumbs: Record<number, Thumb>;
   selectedDay?: number;
   onSelectDay?: (day: number) => void;
   compact?: boolean;
@@ -88,7 +90,13 @@ function MiniMonth({
           >
             <Text style={[styles.miniDayNumber, isSelected && styles.miniDayNumberSelected]}>{day}</Text>
             {thumb ? (
-              <FakeVisual bg={thumb.bg} icon={thumb.icon} atlasAsset={thumb.atlasAsset} size={compact ? 20 : 36} iconSize={compact ? 11 : 20} />
+              <PhotoVisual
+                image={thumb.image}
+                width={compact ? 20 : 36}
+                height={compact ? 20 : 36}
+                fit="cover"
+                style={{ borderRadius: compact ? 4 : 8 }}
+              />
             ) : null}
           </Pressable>
         );
@@ -132,7 +140,13 @@ function ShareSheet({
               >
                 <Text style={[styles.shareCardDay, darkCard && styles.shareCardTitleDark]}>{day}</Text>
                 {NOV_THUMBS[day] ? (
-                  <FakeVisual bg={NOV_THUMBS[day].bg} icon={NOV_THUMBS[day].icon} atlasAsset={NOV_THUMBS[day].atlasAsset} size={22} iconSize={12} />
+                  <PhotoVisual
+                    image={NOV_THUMBS[day].image}
+                    width={22}
+                    height={22}
+                    fit="cover"
+                    style={{ borderRadius: 4 }}
+                  />
                 ) : null}
               </View>
             ))}
@@ -260,8 +274,8 @@ export default function CalendarScreen({ onClose, initialOpenDay = null }: Props
                   </View>
                   <Text style={styles.widgetTemp}>L:17°</Text>
                   <View style={styles.widgetItems}>
-                    <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={34} iconSize={19} />
-                    <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={34} iconSize={19} />
+                    <PhotoVisual image="wardrobe-grey-hoodie" width={34} height={34} fit="contain" style={{ borderRadius: 8 }} />
+                    <PhotoVisual image="wardrobe-cream-sneakers" width={34} height={34} fit="contain" style={{ borderRadius: 8 }} />
                   </View>
                 </View>
               </View>

@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../../components/FakeVisual';
+import PhotoVisual from '../../components/PhotoVisual';
 import SlidingTabs from '../../components/SlidingTabs';
 import { AnimatedMount, useSheetAnimation } from '../../components/ScreenTransition';
 import { FAKE_ITEMS, type FakeItem } from '../../data/fakeData';
@@ -456,14 +456,8 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
           {message.importLink ? <Text style={styles.seeAllLink}>See all ↗</Text> : null}
           {message.productRow ? (
             <View style={styles.productRow}>
-              {[0, 1, 2].map((i) => (
-                <FakeVisual
-                  key={i}
-                  bg={['#EDEEF0', '#F2F0EB', '#E9F0E9'][i]}
-                  icon="tshirt-crew"
-                  size={92}
-                  iconSize={48}
-                />
+              {(['wardrobe-grey-hoodie', 'wardrobe-black-jeans', 'wardrobe-cream-sneakers'] as const).map((image) => (
+                <PhotoVisual key={image} image={image} width={92} height={92} fit="contain" style={{ borderRadius: radius.field }} />
               ))}
             </View>
           ) : null}
@@ -477,9 +471,9 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
         </View>
         {message.outfitCard ? (
           <View style={styles.outfitThumbCard}>
-            <FakeVisual bg="#ECECEC" icon="tshirt-crew" size={54} iconSize={28} />
-            <FakeVisual bg="#E9E8DF" icon="hanger" size={54} iconSize={28} />
-            <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={46} iconSize={24} />
+            <PhotoVisual image="wardrobe-grey-hoodie" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
+            <PhotoVisual image="wardrobe-black-jeans" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
+            <PhotoVisual image="wardrobe-cream-sneakers" width={46} height={46} fit="contain" style={{ borderRadius: radius.field }} />
           </View>
         ) : null}
       </View>
@@ -553,9 +547,9 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
             </Text>
           </View>
           <View style={styles.outfitThumbCard}>
-            <FakeVisual bg="#ECECEC" icon="tshirt-crew" size={54} iconSize={28} />
-            <FakeVisual bg="#E9E8DF" icon="hanger" size={54} iconSize={28} />
-            <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={46} iconSize={24} />
+            <PhotoVisual image="wardrobe-grey-hoodie" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
+            <PhotoVisual image="wardrobe-black-jeans" width={54} height={54} fit="contain" style={{ borderRadius: radius.field }} />
+            <PhotoVisual image="wardrobe-cream-sneakers" width={46} height={46} fit="contain" style={{ borderRadius: radius.field }} />
           </View>
         </View>
       ) : (
@@ -662,7 +656,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
           <>
             {attachedItem ? (
               <View style={styles.attachChip}>
-                <FakeVisual bg={attachedItem.bg} icon={attachedItem.icon} size={38} iconSize={20} />
+                <PhotoVisual image={attachedItem.image} width={38} height={38} fit="contain" style={{ borderRadius: 19 }} />
                 <Text style={styles.attachName} numberOfLines={1}>{attachedItem.name}</Text>
                 <Pressable accessibilityLabel="Retirer la pièce" onPress={() => setAttachIndex(null)}>
                   <Ionicons name="close" size={18} color={colors.ink} />

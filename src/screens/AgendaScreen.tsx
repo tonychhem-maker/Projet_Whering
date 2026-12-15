@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import CroppedVisual from '../components/CroppedVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import { AnimatedMount, useSheetAnimation } from '../components/ScreenTransition';
 import { OCCASIONS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -19,11 +19,24 @@ const DAYS = [
   { letter: 'D', num: 20 },
 ];
 
-function OutfitVisual({ compact = false }: { compact?: boolean }) {
-  const size = compact ? 132 : 190;
+function OutfitVisual({
+  compact = false,
+  variant = 'stack',
+}: {
+  compact?: boolean;
+  variant?: 'stack' | 'flatlay';
+}) {
+  const width = compact ? 90 : 196;
+  const height = compact ? 132 : 288;
   return (
     <View style={styles.outfitVisual}>
-      <CroppedVisual asset="community-outfit-stack" width={size} height={size} />
+      <PhotoVisual
+        image={variant === 'flatlay' ? 'community-outfit-flatlay' : 'community-outfit-stack'}
+        width={width}
+        height={height}
+        fit="cover"
+        style={{ borderRadius: radius.card }}
+      />
     </View>
   );
 }
@@ -41,7 +54,7 @@ function OccasionSheet({
     <Animated.View style={[styles.scrim, { opacity }]}>
       <Pressable style={StyleSheet.absoluteFill} onPress={() => close(onClose)} />
       <Animated.View
-        style={[styles.sheet, { opacity, transform: [{ translateY }] }]}
+        style={[styles.sheet, { paddingTop: spacing.md, paddingBottom: 64 + spacing.xs, opacity, transform: [{ translateY }] }]}
         pointerEvents="box-none"
       >
         <Text style={styles.sheetTitle}>Look programmé !</Text>
@@ -191,7 +204,7 @@ export default function AgendaScreen({ onOpenCalendar }: { onOpenCalendar: () =>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.looksRow}>
           {[0, 1].map((card) => (
             <View key={card} style={styles.lookCard}>
-              <OutfitVisual />
+              <OutfitVisual variant={card === 0 ? 'stack' : 'flatlay'} />
               <View style={styles.lookActions}>
                 <Ionicons name="pencil-outline" size={22} color={colors.ink} />
                 <MaterialCommunityIcons name="content-copy" size={22} color={colors.ink} />
@@ -522,13 +535,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgAlt,
     borderRadius: radius.card,
     padding: spacing.md,
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   sheetQuestion: {
     fontFamily: fontFamily.uiRegular,
     fontSize: fontSize.body,
     color: colors.ink,
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -567,7 +580,7 @@ const styles = StyleSheet.create({
   sheetButtons: {
     flexDirection: 'row',
     gap: spacing.md,
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   rejectButton: {
     flex: 1,

@@ -5,7 +5,7 @@ import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
-import FakeVisual from '../components/FakeVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import { CATEGORIES, CATEGORY_ICONS, FAKE_ITEMS, type FakeItem } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
@@ -45,7 +45,7 @@ function ItemCard({
 
   return (
     <View style={styles.itemCard}>
-      <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={132} iconSize={62} style={styles.itemVisual} />
+      <PhotoVisual image={item.image} width="100%" height="100%" fit="contain" style={styles.itemVisual} />
       {item.hidden ? (
         <View style={styles.hiddenBadge}>
           <Ionicons name="eye-off-outline" size={18} color={colors.ink} />

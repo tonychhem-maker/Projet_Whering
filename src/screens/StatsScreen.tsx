@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../components/FakeVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import SlidingTabs from '../components/SlidingTabs';
 import { FAKE_ITEMS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -136,7 +136,7 @@ export default function StatsScreen({ onBack }: Props) {
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.newRow}>
               {FAKE_ITEMS.slice(0, 5).map((item) => (
-                <FakeVisual key={item.id} bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={92} iconSize={46} />
+                <PhotoVisual key={item.id} image={item.image} width={92} height={92} fit="contain" style={{ borderRadius: radius.field }} />
               ))}
             </ScrollView>
           </View>

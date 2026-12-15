@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../components/FakeVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import { AnimatedMount } from '../components/ScreenTransition';
 import { FAKE_ITEMS, type FakeItem } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
@@ -94,7 +94,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
               ]}
               onPress={() => setSelectedUid(isSelected ? null : entry.uid)}
             >
-              <FakeVisual bg={entry.item.bg} icon={entry.item.icon} atlasAsset={entry.item.atlasAsset} size={96} iconSize={52} />
+              <PhotoVisual image={entry.item.image} width={96} height={96} fit="contain" style={{ borderRadius: radius.field }} />
             </Pressable>
           );
         })}
@@ -130,7 +130,7 @@ export default function ToileEditorScreen({ onClose }: Props) {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.drawerRow}>
               {FAKE_ITEMS.map((item) => (
                 <Pressable key={item.id} style={styles.drawerTile} onPress={() => addItem(item)}>
-                  <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={76} iconSize={40} />
+                  <PhotoVisual image={item.image} width={76} height={76} fit="contain" style={{ borderRadius: radius.field }} />
                   <Text style={styles.drawerTileLabel} numberOfLines={1}>{item.name}</Text>
                 </Pressable>
               ))}

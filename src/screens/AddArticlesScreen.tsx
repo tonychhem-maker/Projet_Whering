@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../components/FakeVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import { FAKE_ITEMS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, spacing } from '../theme/tokens';
 
@@ -42,7 +42,7 @@ function BasicsGrid({ query, expanded, category }: { query: string; expanded: bo
         const isAdded = addedIds.has(item.id);
         return (
           <View key={item.id} style={styles.basicItem}>
-            <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={120} iconSize={58} style={styles.basicVisual} />
+            <PhotoVisual image={item.image} width="100%" height={140} fit="contain" style={styles.basicVisual} />
             <Pressable
               accessibilityLabel={isAdded ? 'Ajouté' : `Ajouter ${item.name}`}
               style={[styles.addButton, isAdded && styles.addButtonDone]}
@@ -156,7 +156,7 @@ function WebTab() {
 
         {captured ? (
           <View style={styles.capturedRow}>
-            <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={56} iconSize={30} />
+            <PhotoVisual image="wardrobe-grey-hoodie" width={56} height={56} fit="contain" style={{ borderRadius: radius.field }} />
             <View style={{ flex: 1 }}>
               <Text style={styles.capturedTitle}>Article capturé</Text>
               <Text style={styles.capturedSub}>Prêt à être ajouté à ta garde-robe</Text>
@@ -384,8 +384,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   basicVisual: {
-    width: '100%',
-    height: 140,
     borderRadius: radius.field,
   },
   addButton: {

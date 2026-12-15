@@ -3,7 +3,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import FakeVisual from '../components/FakeVisual';
+import PhotoVisual from '../components/PhotoVisual';
 import { useSheetAnimation } from '../components/ScreenTransition';
 import { FAKE_ITEMS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -72,7 +72,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
         <ScrollView style={styles.sheetBody} showsVerticalScrollIndicator={false}>
           {/* Selfie zone */}
           {addedSelfie ? (
-            <FakeVisual bg={colors.lavenderMid} icon="account-outline" size={120} iconSize={60} style={styles.selfieAdded} />
+            <PhotoVisual image="thoughts-london-fashion" width="100%" height={130} fit="cover" style={styles.selfieAdded} />
           ) : (
             <>
               <Pressable style={styles.addSelfieRow} onPress={() => setAddedSelfie(true)}>
@@ -88,7 +88,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
           {/* Existing / created outfit */}
           {hasOutfit || createdOutfit ? (
             <View style={styles.outfitRow}>
-              <FakeVisual bg="#F6E8EE" icon="hanger" size={64} iconSize={34} />
+              <PhotoVisual image="community-outfit-flatlay" width={64} height={64} fit="cover" style={{ borderRadius: radius.field }} />
               <Text style={styles.outfitLabel}>{createdOutfit && !hasOutfit ? 'Nouvelle tenue' : 'Tenue du jour'}</Text>
             </View>
           ) : null}
@@ -156,7 +156,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
                   style={[styles.gridCard, isSelected && styles.gridCardSelected]}
                   onPress={() => toggleIn(setSelectedIds, item.id)}
                 >
-                  <FakeVisual bg={item.bg} icon={item.icon} atlasAsset={item.atlasAsset} size={104} iconSize={52} style={styles.gridVisual} />
+                  <PhotoVisual image={item.image} width="100%" height="100%" fit="contain" style={styles.gridVisual} />
                   {item.hidden ? (
                     <View style={styles.hiddenBadge}>
                       <Ionicons name="eye-off-outline" size={16} color={colors.ink} />
@@ -250,9 +250,8 @@ const styles = StyleSheet.create({
     marginVertical: spacing.md,
   },
   selfieAdded: {
-    width: '100%',
-    height: 130,
     marginBottom: spacing.md,
+    borderRadius: radius.field,
   },
   outfitRow: {
     flexDirection: 'row',

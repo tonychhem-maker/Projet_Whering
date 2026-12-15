@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import FakeVisual from '../../components/FakeVisual';
+import PhotoVisual from '../../components/PhotoVisual';
 import { useSheetAnimation } from '../../components/ScreenTransition';
 import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
 
@@ -56,9 +56,9 @@ export function PaywallScreen({ onClose, onPurchase }: PaywallProps) {
           resizeMode="cover"
         />
         <View style={styles.paywallOutfitCard}>
-          <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={56} iconSize={30} />
-          <FakeVisual bg="#E9E8DF" icon="hanger" size={56} iconSize={30} />
-          <FakeVisual bg="#EEF0EA" icon="shoe-sneaker" size={48} iconSize={26} />
+          <PhotoVisual image="wardrobe-grey-hoodie" width={56} height={56} fit="contain" style={{ borderRadius: radius.field }} />
+          <PhotoVisual image="wardrobe-black-jeans" width={56} height={56} fit="contain" style={{ borderRadius: radius.field }} />
+          <PhotoVisual image="wardrobe-cream-sneakers" width={48} height={48} fit="contain" style={{ borderRadius: radius.field }} />
         </View>
       </View>
 
