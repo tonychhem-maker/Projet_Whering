@@ -7,6 +7,7 @@ avec un modèle à crédits (1 action = 1 crédit, essai gratuit de 5 crédits,
 achat unique de la feature = 20 crédits/mois inclus, puis recharges).
 Tous les textes de l'interface sont **en anglais**.
 Polices : **Recoleta** (titres display), **Manrope** (UI), **Space Mono** (accents).
+Stack de codage : **Expo / React Native** (nouvelle app dans ce dépôt).
 
 ## Documents
 
@@ -27,5 +28,6 @@ Polices : **Recoleta** (titres display), **Manrope** (UI), **Space Mono** (accen
 - [x] Dépôt GitHub créé (public)
 - [x] Analyse de l'app actuelle
 - [x] Analyse des maquettes Figma
-- [x] Design system v1
-- [ ] Codage de la feature (point d'entrée dans Style, écrans Styliste IA, crédits)
+- [x] Design system v1 (polices confirmées : Recoleta / Manrope / Space Mono)
+- [x] Stack choisie : Expo / React Native
+- [ ] Codage de la feature — **étape en cours** : scaffold Expo + tokens/polices, puis écrans (entrée Style → onboarding → Chat libre → Planifier → Vue live → crédits)
