@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import FakeVisual from '../components/FakeVisual';
+import { AnimatedMount } from '../components/ScreenTransition';
 import { FAKE_ITEMS } from '../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
@@ -53,7 +54,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
 
   return (
     <Pressable accessibilityLabel="Fermer" style={styles.scrim} onPress={onClose}>
-      <View style={styles.sheet} pointerEvents="box-none">
+      <AnimatedMount style={styles.sheet} pointerEvents="box-none">
         <View style={styles.sheetHeader}>
           <Pressable accessibilityLabel="Fermer" style={styles.headerClose} onPress={onClose}>
             <Ionicons name="close" size={24} color={colors.surface} />
@@ -169,7 +170,7 @@ export default function DaySheet({ day, hasOutfit, onClose }: Props) {
           </View>
           {visibleItems.length === 0 ? <Text style={styles.emptyMono}>Aucun article.</Text> : null}
         </ScrollView>
-      </View>
+      </AnimatedMount>
     </Pressable>
   );
 }

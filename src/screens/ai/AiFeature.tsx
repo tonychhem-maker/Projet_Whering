@@ -1,12 +1,28 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
 import AiChatScreen from './AiChatScreen';
 import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
+
+/** Very subtle floating loop for the onboarding collages. */
+function FloatView({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const y = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(y, { toValue: -4, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(y, { toValue: 4, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [y]);
+  return <Animated.View style={[style, { transform: [{ translateY: y }] }]}>{children}</Animated.View>;
+}
 
 type Props = {
   onClose: () => void;
@@ -59,15 +75,15 @@ function OnboardingScreen({
       </View>
 
       {step === 1 ? (
-        <View style={styles.collageCenter}>
+        <FloatView style={styles.collageCenter}>
           <Image
             source={require('../../../assets/ai/collage-spiral.png')}
             style={{ width: 260, height: 287 }}
             resizeMode="contain"
           />
-        </View>
+        </FloatView>
       ) : (
-        <View style={styles.collage}>
+        <FloatView style={styles.collage}>
           <Image
             source={require('../../../assets/ai/fashion-red.png')}
             style={[styles.collagePhotoLeft, { width: 200, height: 234 }]}
@@ -78,7 +94,7 @@ function OnboardingScreen({
             style={[styles.collagePhotoRight, { width: 132, height: 196 }]}
             resizeMode="cover"
           />
-        </View>
+        </FloatView>
       )}
 
       <Text style={styles.onboardingTitle}>

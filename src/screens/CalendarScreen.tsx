@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual, { type ClothingIconName } from '../components/FakeVisual';
+import { AnimatedMount } from '../components/ScreenTransition';
 import DaySheet from './DaySheet';
 import EventFormScreen from './EventFormScreen';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../theme/tokens';
@@ -108,7 +109,7 @@ function ShareSheet({
   const darkCard = colorId === 'ink';
   return (
     <Pressable accessibilityLabel="Fermer le partage" style={styles.shareScrim} onPress={onClose}>
-      <View style={styles.shareSheet} pointerEvents="box-none">
+      <AnimatedMount style={styles.shareSheet} pointerEvents="box-none">
         <View style={[styles.shareCard, { backgroundColor: selectedBg }]}>
           <Text style={[styles.shareCardTitle, darkCard && styles.shareCardTitleDark]}>
             Mon novembre sur <Text style={styles.shareCardLogo}>WHERING</Text>
@@ -175,7 +176,7 @@ function ShareSheet({
             <Text style={styles.shareActionLabel}>Plus</Text>
           </View>
         </View>
-      </View>
+      </AnimatedMount>
     </Pressable>
   );
 }

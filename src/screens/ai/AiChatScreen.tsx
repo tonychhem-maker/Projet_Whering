@@ -1,9 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import {
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Image,
   Platform,
@@ -17,6 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
+import { AnimatedMount } from '../../components/ScreenTransition';
 import { FAKE_ITEMS, type FakeItem } from '../../data/fakeData';
 import { colors, fontFamily, fontSize, radius, shadows, spacing } from '../../theme/tokens';
 import { PaywallScreen, RechargeModal } from './AiPaywall';
@@ -78,8 +81,25 @@ function Waveform({ listening, light = false, compact = false }: { listening: bo
     : listening
       ? [10, 20, 30, 16, 26, 12, 20]
       : [7, 12, 16, 9, 14, 8, 12];
+  const pulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!listening) {
+      pulse.setValue(1);
+      return undefined;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.14, duration: 260, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.9, duration: 260, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [listening, pulse]);
+
   return (
-    <View style={styles.waveform}>
+    <Animated.View style={[styles.waveform, { transform: [{ scaleY: pulse }] }]}>
       {heights.map((h, i) => (
         <View
           key={i}
@@ -89,8 +109,23 @@ function Waveform({ listening, light = false, compact = false }: { listening: bo
           ]}
         />
       ))}
-    </View>
+    </Animated.View>
   );
+}
+
+function ThinkingText() {
+  const opacity = useRef(new Animated.Value(0.45)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 1, duration: 650, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 0.45, duration: 650, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [opacity]);
+  return <Animated.Text style={[styles.thinking, { opacity }]}>Thinking…</Animated.Text>;
 }
 
 function VoiceBar({
@@ -340,8 +375,12 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
         </View>
       ) : (
         <View style={styles.messagesWrap}>
-          {messages.map(renderMessage)}
-          {thinking ? <Text style={styles.thinking}>Thinking…</Text> : null}
+          {messages.map((message) => (
+            <AnimatedMount key={message.id} translateFrom={8}>
+              {renderMessage(message)}
+            </AnimatedMount>
+          ))}
+          {thinking ? <ThinkingText /> : null}
         </View>
       )}
     </ScrollView>
@@ -392,7 +431,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       ) : (
         <Text style={styles.planHint}>Tap a day, then ask me to create an outfit for it below.</Text>
       )}
-      {thinking ? <Text style={styles.thinking}>Thinking…</Text> : null}
+      {thinking ? <ThinkingText /> : null}
     </ScrollView>
   );
 
@@ -551,7 +590,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       {/* Credits menu */}
       {menuOpen ? (
         <Pressable accessibilityLabel="Fermer le menu" style={styles.scrim} onPress={() => setMenuOpen(false)}>
-          <View style={styles.menuSheet} pointerEvents="box-none">
+          <AnimatedMount style={styles.menuSheet} pointerEvents="box-none">
             <View style={styles.menuHeader}>
               <Text style={styles.menuTitle}>AI Stylist</Text>
             </View>
@@ -577,7 +616,7 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
             >
               <Text style={styles.menuRowLabel}>{unlocked ? 'Feature unlocked ✓' : 'Buy the feature — once'}</Text>
             </Pressable>
-          </View>
+          </AnimatedMount>
         </Pressable>
       ) : null}
 

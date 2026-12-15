@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
@@ -30,6 +30,19 @@ function ItemCard({
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }) {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    scaleAnim.setValue(0.55);
+    const spring = Animated.spring(scaleAnim, {
+      toValue: 1,
+      damping: 11,
+      stiffness: 280,
+      useNativeDriver: true,
+    });
+    spring.start();
+    return () => spring.stop();
+  }, [isFavorite, scaleAnim]);
+
   return (
     <View style={styles.itemCard}>
       <FakeVisual bg={item.bg} icon={item.icon} size={132} iconSize={62} style={styles.itemVisual} />
@@ -43,11 +56,13 @@ function ItemCard({
         style={styles.heartButton}
         onPress={onToggleFavorite}
       >
-        <Ionicons
-          name="heart"
-          size={22}
-          color={isFavorite ? colors.ink : colors.heartInactive}
-        />
+        <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+          <Ionicons
+            name="heart"
+            size={22}
+            color={isFavorite ? colors.ink : colors.heartInactive}
+          />
+        </Animated.View>
       </Pressable>
     </View>
   );

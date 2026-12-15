@@ -7,6 +7,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from '
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BottomNav, { type TabKey } from './src/components/BottomNav';
+import { AnimatedMount, ScreenTransition } from './src/components/ScreenTransition';
 import WebPhoneFrame from './src/components/WebPhoneFrame';
 import AddArticlesScreen from './src/screens/AddArticlesScreen';
 import AgendaScreen from './src/screens/AgendaScreen';
@@ -50,7 +51,7 @@ function ActionSheet({
   const sheet = SHEETS[variant];
   return (
     <Pressable accessibilityLabel="Fermer le menu" style={styles.scrim} onPress={onClose}>
-      <View style={[styles.sheet, { bottom }]} pointerEvents="box-none">
+      <AnimatedMount style={[styles.sheet, { bottom }]} pointerEvents="box-none">
         <View style={styles.sheetHeader}>
           <Text style={styles.sheetTitle}>{sheet.title}</Text>
         </View>
@@ -65,7 +66,7 @@ function ActionSheet({
             </Text>
           </Pressable>
         ))}
-      </View>
+      </AnimatedMount>
     </Pressable>
   );
 }
@@ -119,6 +120,7 @@ function Shell() {
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
+      <ScreenTransition transitionKey={activeTab}>
       {activeTab === 'community' ? (
         <CommunityScreen
           onOpenStats={() => setOverlay('stats')}
@@ -139,6 +141,7 @@ function Shell() {
           onOpenStats={() => setOverlay('stats')}
         />
       )}
+      </ScreenTransition>
 
       <BottomNav
         active={activeTab}
@@ -158,38 +161,56 @@ function Shell() {
 
       {overlay === 'wishlist' ? (
         <View style={styles.overlayFill}>
-          <WishlistScreen onBack={() => setOverlay(null)} />
+          <ScreenTransition transitionKey="wishlist">
+            <WishlistScreen onBack={() => setOverlay(null)} />
+          </ScreenTransition>
         </View>
       ) : null}
       {overlay === 'stats' ? (
         <View style={styles.overlayFill}>
-          <StatsScreen onBack={() => setOverlay(null)} />
+          <ScreenTransition transitionKey="stats">
+            <StatsScreen onBack={() => setOverlay(null)} />
+          </ScreenTransition>
         </View>
       ) : null}
       {overlay === 'calendar' ? (
         <View style={styles.overlayFill}>
-          <CalendarScreen onClose={() => setOverlay(null)} initialOpenDay={calendarInitialDay} />
+          <ScreenTransition transitionKey="calendar">
+            <CalendarScreen onClose={() => setOverlay(null)} initialOpenDay={calendarInitialDay} />
+          </ScreenTransition>
         </View>
       ) : null}
       {overlay === 'toile' ? (
         <View style={styles.overlayFill}>
-          <ToileEditorScreen onClose={() => setOverlay(null)} />
+          <ScreenTransition transitionKey="toile">
+            <ToileEditorScreen onClose={() => setOverlay(null)} />
+          </ScreenTransition>
         </View>
       ) : null}
       {overlay === 'lookbook' ? (
         <View style={styles.overlayFill}>
-          <LookbookCreateScreen onClose={() => setOverlay(null)} />
+          <ScreenTransition transitionKey="lookbook">
+            <LookbookCreateScreen onClose={() => setOverlay(null)} />
+          </ScreenTransition>
         </View>
       ) : null}
-      {overlay === 'event' ? <EventFormScreen onClose={() => setOverlay(null)} /> : null}
+      {overlay === 'event' ? (
+        <ScreenTransition transitionKey="event">
+          <EventFormScreen onClose={() => setOverlay(null)} />
+        </ScreenTransition>
+      ) : null}
       {overlay === 'addArticles' ? (
         <View style={styles.overlayFill}>
-          <AddArticlesScreen onClose={() => setOverlay(null)} />
+          <ScreenTransition transitionKey="addArticles">
+            <AddArticlesScreen onClose={() => setOverlay(null)} />
+          </ScreenTransition>
         </View>
       ) : null}
       {overlay === 'ai' ? (
         <View style={styles.overlayFill}>
-          <AiFeature onClose={() => setOverlay(null)} />
+          <ScreenTransition transitionKey="ai">
+            <AiFeature onClose={() => setOverlay(null)} />
+          </ScreenTransition>
         </View>
       ) : null}
     </View>

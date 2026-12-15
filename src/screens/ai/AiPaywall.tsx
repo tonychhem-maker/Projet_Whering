@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
+import { AnimatedMount } from '../../components/ScreenTransition';
 import { colors, fontFamily, fontSize, radius, spacing } from '../../theme/tokens';
 
 export const CREDIT_PACKS = [
@@ -101,7 +102,7 @@ function PricingSheet({
 }) {
   return (
     <Pressable accessibilityLabel="Fermer les tarifs" style={styles.scrim} onPress={onClose}>
-      <View style={styles.pricingSheet} pointerEvents="box-none">
+      <AnimatedMount style={styles.pricingSheet} pointerEvents="box-none">
         <View style={styles.pricingHeader}>
           <View style={styles.headerButton} />
           <Text style={styles.pricingTitle}>Choose your credits</Text>
@@ -131,7 +132,7 @@ function PricingSheet({
         <Pressable style={styles.pricingCta} onPress={onContinue}>
           <Text style={styles.pricingCtaLabel}>Continue with {selectedPack} credits</Text>
         </Pressable>
-      </View>
+      </AnimatedMount>
     </Pressable>
   );
 }
@@ -146,7 +147,7 @@ export function RechargeModal({ onClose, onContinue }: RechargeProps) {
 
   return (
     <Pressable accessibilityLabel="Fermer" style={styles.scrim} onPress={onClose}>
-      <View style={styles.rechargeSheet} pointerEvents="box-none">
+      <AnimatedMount style={styles.rechargeSheet} pointerEvents="box-none">
         <View style={styles.pricingHeader}>
           <Text style={styles.rechargeTitle}>Recharge your{'\n'}AI credits</Text>
           <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
@@ -179,7 +180,7 @@ export function RechargeModal({ onClose, onContinue }: RechargeProps) {
         <Pressable style={styles.laterButton} onPress={onClose}>
           <Text style={styles.laterLabel}>Later</Text>
         </Pressable>
-      </View>
+      </AnimatedMount>
     </Pressable>
   );
 }
