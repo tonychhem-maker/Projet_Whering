@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
@@ -43,6 +44,11 @@ function OnboardingScreen({
 
   return (
     <View style={[styles.onboarding, { paddingTop: insets.top + spacing.sm }]}>
+      <LinearGradient
+        colors={['#D9C6FF', '#EFE9FF', '#FFFFFF']}
+        locations={[0, 0.55, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       <View style={styles.onboardingHeader}>
         <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
@@ -52,26 +58,28 @@ function OnboardingScreen({
         </Pressable>
       </View>
 
-      <View style={styles.collage}>
-        {collage.map((item, index) => (
-          <FakeVisual
-            key={index}
-            bg={item.bg}
-            icon={item.icon}
-            size={item.size}
-            iconSize={item.size * 0.52}
-            style={[
-              styles.collageItem,
-              {
-                top: item.top,
-                left: item.left,
-                right: item.right,
-                transform: [{ rotate: item.rotate }],
-              },
-            ]}
+      {step === 1 ? (
+        <View style={styles.collageCenter}>
+          <Image
+            source={require('../../../assets/ai/collage-spiral.png')}
+            style={{ width: 300, height: 300 }}
+            resizeMode="contain"
           />
-        ))}
-      </View>
+        </View>
+      ) : (
+        <View style={styles.collage}>
+          <Image
+            source={require('../../../assets/ai/fashion-red.png')}
+            style={[styles.collagePhotoLeft, { width: 200, height: 234 }]}
+            resizeMode="cover"
+          />
+          <Image
+            source={require('../../../assets/ai/fashion-knit.png')}
+            style={[styles.collagePhotoRight, { width: 132, height: 196 }]}
+            resizeMode="cover"
+          />
+        </View>
+      )}
 
       <Text style={styles.onboardingTitle}>
         {step === 1 ? 'Meet your AI stylist' : 'Organize, plan,\ncreate, explore'}
@@ -145,6 +153,24 @@ const styles = StyleSheet.create({
   },
   collageItem: {
     position: 'absolute',
+  },
+  collageCenter: {
+    height: 308,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+  },
+  collagePhotoLeft: {
+    position: 'absolute',
+    left: '3%',
+    top: 8,
+    borderRadius: 18,
+  },
+  collagePhotoRight: {
+    position: 'absolute',
+    right: '2%',
+    top: 92,
+    borderRadius: 16,
   },
   onboardingTitle: {
     fontFamily: fontFamily.displayRegular,

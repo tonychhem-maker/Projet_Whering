@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef, useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   KeyboardAvoidingView,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -322,9 +324,11 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       {messages.length === 0 ? (
         <View style={styles.emptyChat}>
           <View style={styles.emptyCollage}>
-            <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={92} iconSize={48} style={{ transform: [{ rotate: '-5deg' }] }} />
-            <FakeVisual bg="#F6E8EE" icon="shoe-sneaker" size={84} iconSize={44} style={{ marginLeft: -14, marginTop: 40, transform: [{ rotate: '6deg' }] }} />
-            <FakeVisual bg="#EEF0EA" icon="bag-personal" size={88} iconSize={46} style={{ marginLeft: -10, transform: [{ rotate: '-3deg' }] }} />
+            <Image
+              source={require('../../../assets/ai/collage-spiral.png')}
+              style={{ width: 264, height: 264 }}
+              resizeMode="contain"
+            />
           </View>
           <Text style={styles.emptyTitle}>Discover your AI stylist</Text>
         </View>
@@ -467,6 +471,13 @@ export default function AiChatScreen({ initialCredits, onClose }: Props) {
       <View style={styles.content}>
         {tab === 'free' ? freeChatContent : tab === 'plan' ? planContent : liveContent}
       </View>
+
+      {/* Lime glow behind the composer (mockup bottom gradient) */}
+      <LinearGradient
+        colors={['rgba(255,255,255,0)', 'rgba(199,255,0,0.45)']}
+        style={styles.bottomGlow}
+        pointerEvents="none"
+      />
 
       {/* Composer */}
       <View style={[styles.composerWrap, { paddingBottom: insets.bottom + spacing.md }]}>
@@ -835,7 +846,15 @@ const styles = StyleSheet.create({
   composerWrap: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
+  },
+  bottomGlow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 200,
+    zIndex: 0,
   },
   attachChip: {
     flexDirection: 'row',

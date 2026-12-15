@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FakeVisual from '../../components/FakeVisual';
@@ -31,6 +31,11 @@ export function PaywallScreen({ onClose, onPurchase }: PaywallProps) {
 
   return (
     <View style={[styles.paywallRoot, { paddingTop: insets.top + spacing.sm }]}>
+      <LinearGradient
+        colors={['#D9C6FF', '#EFE9FF', '#FFFFFF']}
+        locations={[0, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       <View style={styles.paywallHeader}>
         <Pressable accessibilityLabel="Fermer" style={styles.headerButton} onPress={onClose}>
           <Ionicons name="close" size={26} color={colors.ink} />
@@ -44,9 +49,11 @@ export function PaywallScreen({ onClose, onPurchase }: PaywallProps) {
       <Text style={styles.paywallTitle}>Buy it once,{'\n'}use it forever</Text>
 
       <View style={styles.paywallCollage}>
-        <View style={styles.paywallPhoto}>
-          <MaterialCommunityIcons name="account-outline" size={92} color="rgba(255,255,255,0.85)" />
-        </View>
+        <Image
+          source={require('../../../assets/ai/fashion-red.png')}
+          style={styles.paywallPhoto}
+          resizeMode="cover"
+        />
         <View style={styles.paywallOutfitCard}>
           <FakeVisual bg="#F2F0EB" icon="tshirt-crew" size={56} iconSize={30} />
           <FakeVisual bg="#E9E8DF" icon="hanger" size={56} iconSize={30} />
@@ -219,9 +226,6 @@ const styles = StyleSheet.create({
     width: 150,
     height: 172,
     borderRadius: radius.card,
-    backgroundColor: '#E86A92',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   paywallOutfitCard: {
     width: 118,
