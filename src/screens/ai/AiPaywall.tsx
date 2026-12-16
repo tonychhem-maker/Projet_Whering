@@ -74,7 +74,7 @@ export function PaywallScreen({ onClose, onPurchase }: PaywallProps) {
       </View>
 
       <Pressable style={styles.paywallCta} onPress={() => setPricingOpen(true)}>
-        <Text style={styles.paywallCtaLabel}>Continue with 50 credits</Text>
+        <Text style={styles.paywallCtaLabel}>Lifetime buy for 9.99 €</Text>
       </Pressable>
 
       {pricingOpen ? (
