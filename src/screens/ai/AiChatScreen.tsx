@@ -982,7 +982,11 @@ export default function AiChatScreen({ onClose }: Props) {
       ) : null}
 
       {rechargeOpen ? (
-        <RechargeModal onClose={() => setRechargeOpen(false)} onContinue={handleRechargeContinue} />
+        <RechargeModal
+          credits={credits}
+          onClose={() => setRechargeOpen(false)}
+          onContinue={handleRechargeContinue}
+        />
       ) : null}
 
       {paywallOpen ? (
