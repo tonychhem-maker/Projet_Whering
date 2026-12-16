@@ -1044,6 +1044,8 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    position: 'relative',
+    zIndex: 1,
   },
   chatScroll: {
     paddingHorizontal: spacing.screenPadding,
@@ -1301,6 +1303,8 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   composerWrap: {
+    position: 'relative',
+    zIndex: 2,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
     backgroundColor: 'transparent',
