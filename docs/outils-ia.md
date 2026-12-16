@@ -28,7 +28,7 @@ Variables optionnelles dans `.env` : `AI_ENDPOINT`, `AI_MODEL` (défaut : `https
 
 Chaque article expose désormais ses attributs : `color`, `season`, `pattern`, `material`, `brand`, `price`, `purchase_date`, `wear_count`, `last_worn` (modifiables via l'IA ou la fiche article de la garde-robe, avec bouton « Je l'ai porté aujourd'hui »).
 
-**Looks / Toile** : `list_outfits`, `get_outfit`, `create_outfit`, `update_outfit`, `delete_outfit`, `suggest_random_outfit`.
+**Looks / Toile** : `list_outfits`, `get_outfit`, `create_outfit`, `update_outfit`, `delete_outfit`, `suggest_random_outfit`, `suggest_outfit` (proposition de tenue avec pièces réelles, sans sauvegarde).
 
 **Calendrier / planning** : `get_calendar`, `get_day`, `plan_outfit`, `unplan_outfit`, `add_calendar_event`, `delete_calendar_event`, `add_day_selfie`.
 
@@ -42,8 +42,11 @@ Chaque article expose désormais ses attributs : `color`, `season`, `pattern`, `
 
 ## Résultats visuels (tiroir)
 
-Après une réponse qui déclenche des outils visuels, un tiroir « Stylist results » s'ouvre automatiquement
-en bas du chat (`src/screens/ai/AiResultsDrawer.tsx`). Les résultats sont dérivés des tool events stockés
+Après une réponse qui déclenche des outils visuels, le tiroir « Stylist results » **ne s'ouvre plus automatiquement** :
+l'utilisateur clique sur le bouton `View results · N` ou sur la carte produits inline pour l'ouvrir
+(`src/screens/ai/AiResultsDrawer.tsx`). Quand l'IA propose une tenue (`suggest_outfit`, `suggest_random_outfit`,
+`create_outfit`, `plan_outfit`…), les produits sont affichés directement sous sa réponse dans le chat
+(mini-cartes avec image + nom, cliquables pour ouvrir la preview complète). Les résultats sont dérivés des tool events stockés
 avec le message (`src/ai/resultCards.ts`) et présentés dans un carrousel horizontal de cartes :
 
 - tenue (collage des pièces, dates planifiées) : `View in agenda`, `Open day`, `Delete`

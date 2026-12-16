@@ -26,7 +26,12 @@ import {
   runAssistantTurn,
   withPlanScope,
 } from '../../ai/orchestrator';
-import { deriveResultCards } from '../../ai/resultCards';
+import {
+  deriveResultCards,
+  type ItemLite,
+  type OutfitCard,
+  type SuggestionCard,
+} from '../../ai/resultCards';
 import type { AiUiMessage, ChatAttachment, ChatContentPart, ChatMessage } from '../../ai/types';
 import PhotoVisual from '../../components/PhotoVisual';
 import SlidingTabs from '../../components/SlidingTabs';
@@ -35,7 +40,6 @@ import {
   addAiCredits,
   appendAiMessage,
   consumeAiCredit,
-  getAppState,
   navigateTo,
   setAiHistory,
   unlockAiFeatureWithCredits,
@@ -66,6 +70,7 @@ const TOOL_STATUS: Record<string, string> = {
   update_outfit: 'Updating your outfit…',
   delete_outfit: 'Updating your outfit…',
   suggest_random_outfit: 'Picking pieces from your wardrobe…',
+  suggest_outfit: 'Putting an outfit together…',
   get_calendar: 'Checking your calendar…',
   get_day: 'Checking your calendar…',
   plan_outfit: 'Planning your outfit…',
@@ -478,7 +483,7 @@ export default function AiChatScreen({ onClose }: Props) {
         history: nextHistory,
         tools: isPlan ? PLAN_TOOLS : undefined,
         allowedTools: isPlan ? PLAN_TOOL_NAMES : undefined,
-        maxSteps: isPlan ? 14 : undefined,
+        maxSteps: isPlan ? 16 : 12,
         onToolStart: (name) => setThinkingStep(thinkingStatusForTool(name)),
         onStatus: (status) => setThinkingStep(status),
       });
@@ -493,14 +498,6 @@ export default function AiChatScreen({ onClose }: Props) {
         createdAt: Date.now(),
       };
       appendMessages([assistantMessage]);
-      const visualCards = deriveResultCards(
-        assistantMessage.id,
-        assistantMessage.toolEvents,
-        getAppState(),
-      );
-      if (visualCards.length > 0) {
-        setDrawerMessageId(assistantMessage.id);
-      }
     } catch (error) {
       setThinking(false);
       addAiCredits(1);
@@ -640,6 +637,29 @@ export default function AiChatScreen({ onClose }: Props) {
       );
     }
     const cards = deriveResultCards(message.id, message.toolEvents, appState);
+    const outfitCards = cards.filter(
+      (card): card is SuggestionCard | OutfitCard =>
+        card.kind === 'suggestion' ||
+        (card.kind === 'outfit' && card.role !== 'listed' && !card.removed),
+    );
+    const previewItems: ItemLite[] = [];
+    const seenPreviewItems = new Set<string>();
+    for (const card of outfitCards) {
+      for (const item of card.items) {
+        if (seenPreviewItems.has(item.id)) continue;
+        seenPreviewItems.add(item.id);
+        previewItems.push(item);
+        if (previewItems.length >= 6) break;
+      }
+      if (previewItems.length >= 6) break;
+    }
+    const firstOutfitCard = outfitCards[0];
+    const previewTitle =
+      firstOutfitCard?.kind === 'suggestion'
+        ? firstOutfitCard.title
+        : firstOutfitCard?.kind === 'outfit'
+          ? firstOutfitCard.name
+          : 'Outfit proposal';
     return (
       <View key={message.id} style={styles.aiColumn}>
         <View style={styles.aiRow}>
@@ -647,6 +667,41 @@ export default function AiChatScreen({ onClose }: Props) {
             <Text style={styles.aiBubbleText}>{message.text}</Text>
           </View>
         </View>
+        {previewItems.length > 0 ? (
+          <Pressable
+            accessibilityLabel="Preview outfit products"
+            style={styles.inlineOutfitCard}
+            onPress={() => setDrawerMessageId(message.id)}
+          >
+            <View style={styles.inlineOutfitHeader}>
+              <Ionicons name="shirt-outline" size={15} color={colors.ink} />
+              <Text style={styles.inlineOutfitTitle} numberOfLines={1}>
+                {previewTitle}
+              </Text>
+              <Text style={styles.inlineOutfitCount}>
+                {previewItems.length} {previewItems.length === 1 ? 'piece' : 'pieces'}
+              </Text>
+              <Ionicons name="chevron-forward" size={15} color={colors.ink} />
+            </View>
+            <View style={styles.inlineProductsRow}>
+              {previewItems.map((item) => (
+                <View key={item.id} style={styles.inlineProductTile}>
+                  <PhotoVisual
+                    image={item.image}
+                    uri={item.customImageUri}
+                    width={58}
+                    height={58}
+                    fit="contain"
+                    style={styles.inlineProductVisual}
+                  />
+                  <Text style={styles.inlineProductName} numberOfLines={2}>
+                    {item.name}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Pressable>
+        ) : null}
         {cards.length > 0 ? (
           <Pressable
             style={styles.resultsPill}
@@ -1076,6 +1131,53 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     height: 32,
     marginLeft: 2,
+  },
+  inlineOutfitCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: spacing.sm,
+    marginLeft: 2,
+    maxWidth: '94%',
+    gap: spacing.xs,
+  },
+  inlineOutfitHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  inlineOutfitTitle: {
+    flex: 1,
+    fontFamily: fontFamily.uiSemiBold,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  inlineOutfitCount: {
+    fontFamily: fontFamily.monoRegular,
+    fontSize: 10,
+    color: colors.textSecondary,
+  },
+  inlineProductsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  inlineProductTile: {
+    width: 66,
+    alignItems: 'center',
+    gap: 3,
+  },
+  inlineProductVisual: {
+    borderRadius: radius.field,
+    backgroundColor: colors.bgAlt,
+  },
+  inlineProductName: {
+    fontFamily: fontFamily.uiRegular,
+    fontSize: 10,
+    lineHeight: 13,
+    color: colors.ink,
+    textAlign: 'center',
   },
   resultsPillLabel: {
     fontFamily: fontFamily.uiSemiBold,

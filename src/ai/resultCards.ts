@@ -269,15 +269,20 @@ function suggestionCard(
   const rec = asRecord(raw);
   const rawItems: unknown[] = Array.isArray(rec?.items) ? rec.items : [];
   const items = rawItems
-    .map((entry) => itemFrom(entry, state))
+    .map((entry) => {
+      const entryRecord = asRecord(entry);
+      const id = typeof entryRecord?.id === 'string' ? entryRecord.id : undefined;
+      return itemFrom(entry, state, id);
+    })
     .filter((item): item is ItemLite => Boolean(item));
   if (items.length === 0) return null;
+  const title = typeof rec?.title === 'string' && rec.title.trim() ? rec.title.trim() : 'Suggested outfit';
   return {
     kind: 'suggestion',
     key: callId,
     messageId,
     callId,
-    title: 'Suggested outfit',
+    title,
     items,
   };
 }
@@ -500,7 +505,8 @@ export function deriveResultCards(
         pushOutfit(card);
         break;
       }
-      case 'suggest_random_outfit': {
+      case 'suggest_random_outfit':
+      case 'suggest_outfit': {
         const card = suggestionCard(messageId, callId, data, state);
         if (card) cards.push(card);
         break;
@@ -665,6 +671,10 @@ export function deriveResultCards(
     }
   }
 
+  const hasOutfitCard = cards.some((card) => card.kind === 'outfit' || card.kind === 'suggestion');
+  if (hasOutfitCard) {
+    return cards.filter((card) => !(card.kind === 'item' && card.role === 'listed'));
+  }
   return cards;
 }
 

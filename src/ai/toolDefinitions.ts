@@ -265,6 +265,30 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     type: 'function',
     function: {
+      name: 'suggest_outfit',
+      description:
+        'Propose a specific outfit chosen by the stylist from existing wardrobe item ids without saving it. Use this when the user asks for an outfit suggestion so the app can display the selected products; use create_outfit or plan_outfit only when the user asks to save or plan it.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_ids: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Wardrobe item ids that compose the suggested outfit.',
+          },
+          title: {
+            type: 'string',
+            description: 'Optional short title for the suggestion, e.g. Rainy day smart casual.',
+          },
+        },
+        required: ['item_ids'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'get_calendar',
       description:
         'Read the outfit planning calendar: scheduled outfits, calendar events and selfies. Optionally filter by month YYYY-MM.',

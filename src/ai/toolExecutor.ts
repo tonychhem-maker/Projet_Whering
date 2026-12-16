@@ -463,6 +463,22 @@ export async function executeTool(name: string, rawArgs: unknown): Promise<ToolR
         const items = buildRandomOutfit(state);
         return ok({ items: items.map(publicItem), item_ids: items.map((item) => item.id) });
       }
+      case 'suggest_outfit': {
+        const itemIds = requireStringArray(args, 'item_ids');
+        const uniqueIds = Array.from(new Set(itemIds));
+        const items = uniqueIds
+          .map((id) => state.items.find((item) => item.id === id))
+          .filter((item): item is WardrobeItem => Boolean(item));
+        if (items.length === 0) {
+          return fail('No valid wardrobe item ids found for this outfit suggestion.');
+        }
+        const title = optionalString(args, 'title');
+        return ok({
+          items: items.map(publicItem),
+          item_ids: items.map((item) => item.id),
+          ...(title ? { title } : {}),
+        });
+      }
       case 'get_calendar': {
         const month = optionalString(args, 'month');
         if (month && !/^\d{4}-\d{2}$/.test(month)) throw new ToolInputError('"month" must use YYYY-MM.');
