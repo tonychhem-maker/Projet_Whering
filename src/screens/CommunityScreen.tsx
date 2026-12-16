@@ -900,13 +900,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   carouselDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+    width: 11,
+    height: 6,
+    borderRadius: 3,
     backgroundColor: colors.border,
   },
   carouselDotActive: {
-    width: 20,
+    width: 26,
     backgroundColor: colors.ink,
   },
   aiNewBadge: {
