@@ -79,6 +79,8 @@ export type OverlayKey =
 export type NavigationState = {
   activeTab: TabKey;
   overlay: OverlayKey;
+  /** Overlay to restore when closing the current one (e.g. return to AI Stylist). */
+  returnOverlay: Exclude<OverlayKey, null> | null;
   styleTab: StyleTabKey;
   calendarInitialDay: number | null;
   wardrobeFocus: { itemId?: string; query?: string; nonce: number } | null;
@@ -181,6 +183,7 @@ function initialNavigation(): NavigationState {
   return {
     activeTab: 'community',
     overlay: null,
+    returnOverlay: null,
     styleTab: 'dress',
     calendarInitialDay: null,
     wardrobeFocus: null,
@@ -367,6 +370,7 @@ export function setActiveTab(tab: TabKey) {
       ...s.navigation,
       activeTab: tab,
       overlay: null,
+      returnOverlay: null,
       wardrobeFocus: null,
       agendaFocus: null,
       thoughtDetailId: null,
@@ -375,17 +379,33 @@ export function setActiveTab(tab: TabKey) {
 }
 
 export function setOverlay(overlay: OverlayKey, calendarInitialDay: number | null = null) {
-  setState((s) => ({
-    ...s,
-    navigation: {
-      ...s.navigation,
-      overlay,
-      calendarInitialDay,
-      wardrobeFocus: null,
-      agendaFocus: null,
-      thoughtDetailId: null,
-    },
-  }));
+  setState((s) => {
+    const current = s.navigation.overlay;
+    let nextOverlay: OverlayKey = overlay;
+    let nextReturn: Exclude<OverlayKey, null> | null = s.navigation.returnOverlay;
+    if (overlay === null) {
+      nextOverlay = s.navigation.returnOverlay ?? null;
+      nextReturn = null;
+    } else if (overlay === 'ai') {
+      nextReturn = null;
+    } else if (current === 'ai') {
+      nextReturn = 'ai';
+    } else if (current === null) {
+      nextReturn = null;
+    }
+    return {
+      ...s,
+      navigation: {
+        ...s.navigation,
+        overlay: nextOverlay,
+        returnOverlay: nextReturn,
+        calendarInitialDay: overlay === null ? null : calendarInitialDay,
+        wardrobeFocus: null,
+        agendaFocus: null,
+        thoughtDetailId: null,
+      },
+    };
+  });
 }
 
 export function setStyleTab(styleTab: StyleTabKey) {
@@ -412,6 +432,7 @@ export function navigateTo(destination: string, opts: { styleTab?: StyleTabKey; 
         ...s.navigation,
         activeTab: destination,
         overlay: null,
+        returnOverlay: null,
         calendarInitialDay: null,
         styleTab: opts.styleTab ?? s.navigation.styleTab,
         wardrobeFocus: null,
@@ -423,18 +444,26 @@ export function navigateTo(destination: string, opts: { styleTab?: StyleTabKey; 
   }
   const overlay = overlayMap[destination];
   if (!overlay) throw new Error(`Unknown destination: ${destination}`);
-  setState((s) => ({
-    ...s,
-    navigation: {
-      ...s.navigation,
-      styleTab: opts.styleTab ?? s.navigation.styleTab,
-      overlay,
-      calendarInitialDay: destination === 'calendar' ? opts.calendarDay ?? null : null,
-      wardrobeFocus: null,
-      agendaFocus: null,
-      thoughtDetailId: null,
-    },
-  }));
+  setState((s) => {
+    const current = s.navigation.overlay;
+    let nextReturn = s.navigation.returnOverlay;
+    if (overlay === 'ai') nextReturn = null;
+    else if (current === 'ai') nextReturn = 'ai';
+    else if (current === null) nextReturn = null;
+    return {
+      ...s,
+      navigation: {
+        ...s.navigation,
+        styleTab: opts.styleTab ?? s.navigation.styleTab,
+        overlay,
+        returnOverlay: nextReturn,
+        calendarInitialDay: destination === 'calendar' ? opts.calendarDay ?? null : null,
+        wardrobeFocus: null,
+        agendaFocus: null,
+        thoughtDetailId: null,
+      },
+    };
+  });
   return state.navigation;
 }
 
@@ -448,6 +477,7 @@ export function focusWardrobeItem(focus: { itemId?: string; query?: string }) {
       ...s.navigation,
       activeTab: 'wardrobe',
       overlay: null,
+      returnOverlay: null,
       agendaFocus: null,
       thoughtDetailId: null,
       wardrobeFocus: { ...focus, nonce: focusNonce },
@@ -463,6 +493,7 @@ export function focusOutfitInAgenda(outfitId: string) {
       ...s.navigation,
       activeTab: 'agenda',
       overlay: null,
+      returnOverlay: null,
       wardrobeFocus: null,
       thoughtDetailId: null,
       agendaFocus: { outfitId, nonce: focusNonce },
@@ -477,6 +508,7 @@ export function openThoughtDetail(thoughtId: string) {
       ...s.navigation,
       activeTab: 'community',
       overlay: null,
+      returnOverlay: null,
       wardrobeFocus: null,
       agendaFocus: null,
       thoughtDetailId: thoughtId,
@@ -869,7 +901,7 @@ export function setCommunityFilter(filter: CommunityFilter) {
   setState((s) => ({
     ...s,
     community: { ...s.community, filter },
-    navigation: { ...s.navigation, activeTab: 'community', overlay: null },
+    navigation: { ...s.navigation, activeTab: 'community', overlay: null, returnOverlay: null },
   }));
 }
 

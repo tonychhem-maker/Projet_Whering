@@ -86,7 +86,7 @@ function ActionSheet({
 function Shell() {
   const insets = useSafeAreaInsets();
   const state = useAppState();
-  const { activeTab, overlay, calendarInitialDay } = state.navigation;
+  const { activeTab, overlay, returnOverlay, calendarInitialDay } = state.navigation;
   const [sheetVariant, setSheetVariant] = useState<ActionSheetVariant | null>(null);
 
   const openCalendar = (day: number | null) => {
@@ -163,6 +163,13 @@ function Shell() {
         />
       ) : null}
 
+      {overlay === 'ai' || returnOverlay === 'ai' ? (
+        <View style={[styles.overlayFill, Platform.OS === 'web' && styles.aiWebBottom]}>
+          <ScreenTransition transitionKey="ai">
+            <AiFeature onClose={() => setOverlay(null)} />
+          </ScreenTransition>
+        </View>
+      ) : null}
       {overlay === 'wishlist' ? (
         <View style={styles.overlayFill}>
           <ScreenTransition transitionKey="wishlist">
@@ -221,13 +228,6 @@ function Shell() {
         <View style={styles.overlayFill}>
           <ScreenTransition transitionKey="packing">
             <PackingScreen onBack={() => setOverlay(null)} />
-          </ScreenTransition>
-        </View>
-      ) : null}
-      {overlay === 'ai' ? (
-        <View style={[styles.overlayFill, Platform.OS === 'web' && styles.aiWebBottom]}>
-          <ScreenTransition transitionKey="ai">
-            <AiFeature onClose={() => setOverlay(null)} />
           </ScreenTransition>
         </View>
       ) : null}
