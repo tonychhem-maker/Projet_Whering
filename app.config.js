@@ -26,11 +26,21 @@ function readDotEnv() {
   return result;
 }
 
+const fileEnv = readDotEnv();
+
 module.exports = ({ config }) => {
-  const env = { ...readDotEnv(), ...process.env };
-  const endpoint = env.AI_ENDPOINT || env.API_ENDPOINT || 'https://api.oriyaka.com/v1/chat/completions';
-  const apiKey = env.API_KEY || '';
-  const model = env.AI_MODEL || 'openai/gpt-4o-mini';
+  const endpoint =
+    process.env.AI_ENDPOINT ||
+    fileEnv.AI_ENDPOINT ||
+    process.env.API_ENDPOINT ||
+    fileEnv.API_ENDPOINT ||
+    'https://api.oriyaka.com/v1/chat/completions';
+  // Never read the server-side API_KEY from process.env: Vercel exposes env vars
+  // to the build, which would inline the secret into the public web bundle.
+  // Only the local (gitignored) .env file or an explicit EXPO_PUBLIC_* key is
+  // allowed on the client; production goes through the /api serverless proxy.
+  const apiKey = fileEnv.API_KEY || process.env.EXPO_PUBLIC_AISTYLIST_API_KEY || '';
+  const model = process.env.AI_MODEL || fileEnv.AI_MODEL || 'openai/gpt-4o-mini';
   return {
     ...config,
     extra: {

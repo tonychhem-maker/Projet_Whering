@@ -1,0 +1,14 @@
+# Local-only assets and secrets that must not be uploaded to Vercel
+.env
+.env.*
+Screenshot/
+maquette/
+assets/images/
+Screenshot.zip
+node_modules/
+.expo/
+dist/
+.git/
+
+.vercel/
+

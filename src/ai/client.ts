@@ -28,6 +28,41 @@ export function getAiConfig(): AiConfig {
 
 const CLOTHING_CATEGORIES = ['Tops', 'Bottoms', 'Dresses', 'Shoes', 'Bags', 'Accessories'] as const;
 
+/**
+ * Resolves where AI requests should go.
+ * - Production web (not localhost) always goes through the same-origin serverless proxy,
+ *   so the API key stays on the server and is never bundled in the client.
+ * - Local web and native prototypes call the provider directly with the local .env key.
+ */
+function getAiRequestTarget(kind: 'chat' | 'vision'): {
+  url: string;
+  headers: Record<string, string>;
+  config: AiConfig;
+} {
+  const config = getAiConfig();
+  const isBrowser = typeof window !== 'undefined';
+  const host = isBrowser ? window.location.hostname : '';
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  if (isBrowser && !isLocalHost) {
+    return {
+      url: `/api/${kind}`,
+      headers: { 'Content-Type': 'application/json' },
+      config,
+    };
+  }
+  if (!config.apiKey) {
+    throw new Error('AI is not configured: API_KEY is missing from the local .env file.');
+  }
+  return {
+    url: config.endpoint,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.apiKey}`,
+    },
+    config,
+  };
+}
+
 const CATEGORY_ALIASES: Record<string, (typeof CLOTHING_CATEGORIES)[number]> = {
   top: 'Tops',
   tops: 'Tops',
@@ -109,16 +144,11 @@ export async function analyzeClothingImage(
   brand?: string;
   price?: number;
 }> {
-  const config = getAiConfig();
-  if (!config.apiKey) {
-    throw new Error('AI is not configured: API_KEY is missing from the local .env file.');
-  }
-  const response = await fetch(config.endpoint, {
+  const target = getAiRequestTarget('vision');
+  const config = target.config;
+  const response = await fetch(target.url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${config.apiKey}`,
-    },
+    headers: target.headers,
     body: JSON.stringify({
       model: config.model,
       messages: [
@@ -240,16 +270,11 @@ export async function createChatCompletion(
   tools: ToolDefinition[],
   signal?: AbortSignal,
 ): Promise<{ message: ChatMessage; raw: ChatCompletionResponse }> {
-  const config = getAiConfig();
-  if (!config.apiKey) {
-    throw new Error('AI is not configured: API_KEY is missing from the local .env file.');
-  }
-  const response = await fetch(config.endpoint, {
+  const target = getAiRequestTarget('chat');
+  const config = target.config;
+  const response = await fetch(target.url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${config.apiKey}`,
-    },
+    headers: target.headers,
     body: JSON.stringify({
       model: config.model,
       messages,

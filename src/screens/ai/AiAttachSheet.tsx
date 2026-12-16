@@ -124,7 +124,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
 
         <View style={styles.tabs}>
           <Pressable
-            accessibilityLabel="Onglet garde-robe"
+            accessibilityLabel="Wardrobe tab"
             style={[styles.tab, tab === 'wardrobe' && styles.tabActive]}
             onPress={() => setTab('wardrobe')}
           >
@@ -132,7 +132,7 @@ export default function AiAttachSheet({ onClose, onAttach }: Props) {
             <Text style={[styles.tabLabel, tab === 'wardrobe' && styles.tabLabelActive]}>Wardrobe</Text>
           </Pressable>
           <Pressable
-            accessibilityLabel="Onglet upload"
+            accessibilityLabel="Upload tab"
             style={[styles.tab, tab === 'upload' && styles.tabActive]}
             onPress={() => setTab('upload')}
           >

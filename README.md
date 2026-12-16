@@ -2,6 +2,8 @@
 
 An Expo / React Native prototype recreating the Whering app (Community, Agenda, Style, Wardrobe, Wishlist, Stats, Calendar) with an **AI Stylist** that acts on real local app state through tool calling.
 
+**Live demo:** https://projet-whering.vercel.app
+
 ## Features
 
 - **Free Chat**: conversational styling advice, wardrobe/outfit management, wishlist, community, thoughts, weather and packing tools.
@@ -37,6 +39,16 @@ AI_MODEL=openai/gpt-4o-mini
 
 ```bash
 npx expo start --web
+```
+
+### Deployment (Vercel)
+
+Production is hosted at `https://projet-whering.vercel.app`. The production web build never receives the API key: `app.config.js` reads `API_KEY` only from the local (gitignored) `.env`, and the deployed client calls `/api/chat` and `/api/vision` (serverless functions in `api/`) which keep `API_KEY` in Vercel environment variables and force the configured model.
+
+To deploy again:
+
+```bash
+npx vercel --prod
 ```
 
 The Recoleta font files are local-only (`font/Recoleta/*.otf`, gitignored) and must be present for display typography.
