@@ -568,23 +568,6 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet, onOpen
                     <UnpackedPromoSlide onOpenStats={onOpenStats} />
                   </View>
                 )}
-
-                <Pressable
-                  accessibilityLabel="Previous feature"
-                  style={[styles.carouselArrow, styles.carouselArrowLeft]}
-                  hitSlop={8}
-                  onPress={() => scrollToSlide(carouselIndexRef.current - 1)}
-                >
-                  <Ionicons name="chevron-back" size={18} color={colors.ink} />
-                </Pressable>
-                <Pressable
-                  accessibilityLabel="Next feature"
-                  style={[styles.carouselArrow, styles.carouselArrowRight]}
-                  hitSlop={8}
-                  onPress={() => scrollToSlide(carouselIndexRef.current + 1)}
-                >
-                  <Ionicons name="chevron-forward" size={18} color={colors.ink} />
-                </Pressable>
               </View>
 
               <View style={styles.carouselDots}>
@@ -908,25 +891,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 286,
-  },
-  carouselArrow: {
-    position: 'absolute',
-    top: '50%',
-    marginTop: -15,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 5,
-    ...shadows.card,
-  },
-  carouselArrowLeft: {
-    left: -15,
-  },
-  carouselArrowRight: {
-    right: -15,
   },
   carouselDots: {
     flexDirection: 'row',
