@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
@@ -26,6 +26,7 @@ export type ActionSheetVariant = 'download' | 'create' | 'plan' | 'review' | 're
 type Props = {
   onOpenStats: () => void;
   onOpenActionSheet: (variant: ActionSheetVariant) => void;
+  onOpenAiFeature: () => void;
 };
 
 const ACTIONS = [
@@ -53,6 +54,57 @@ const PROMO_TILES = [
   { bg: '#FF7415', icon: 'heart' as const, rotate: '-14deg', fg: colors.ink },
   { bg: '#F5C6E8', icon: 'watch' as const, rotate: '10deg', fg: colors.ink },
 ];
+
+const CAROUSEL_SLIDE_COUNT = 2;
+const CAROUSEL_INTERVAL_MS = 4000;
+
+function UnpackedPromoSlide({ onOpenStats }: { onOpenStats: () => void }) {
+  return (
+    <>
+      <View style={styles.promoTiles}>
+        {PROMO_TILES.map((tile, index) => (
+          <View
+            key={index}
+            style={[styles.promoTile, { backgroundColor: tile.bg, transform: [{ rotate: tile.rotate }] }]}
+          >
+            <MaterialCommunityIcons name={tile.icon} size={24} color={tile.fg} />
+          </View>
+        ))}
+      </View>
+      <Text style={styles.promoTitle}>Your Wardrobe, Unpacked</Text>
+      <Text style={styles.promoSub}>Your wardrobe reflection is here.</Text>
+      <Pressable style={styles.promoButton} onPress={onOpenStats}>
+        <Text style={styles.promoButtonLabel}>Let's unpack</Text>
+      </Pressable>
+    </>
+  );
+}
+
+function AiStylistPromoSlide({ onOpenAi }: { onOpenAi: () => void }) {
+  return (
+    <>
+      <View style={styles.aiNewBadge}>
+        <Text style={styles.aiNewBadgeLabel}>NEW</Text>
+      </View>
+      <Image
+        source={require('../../assets/ai/collage-spiral.png')}
+        style={styles.aiPromoImage}
+        resizeMode="contain"
+      />
+      <Text style={styles.promoTitle}>Your AI stylist is here</Text>
+      <Text style={styles.promoSub}>
+        Chat, plan outfits and get styled live — powered by everything in your wardrobe.
+      </Text>
+      <Pressable
+        accessibilityLabel="Open AI Stylist"
+        style={styles.promoButton}
+        onPress={onOpenAi}
+      >
+        <Text style={styles.promoButtonLabel}>Try AI Stylist</Text>
+      </Pressable>
+    </>
+  );
+}
 
 function useToggleSet(initial: string[] = []) {
   const [ids, setIds] = useState<Set<string>>(() => new Set(initial));
@@ -316,13 +368,40 @@ function SubmissionDetailOverlay({
   );
 }
 
-export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Props) {
+export default function CommunityScreen({ onOpenStats, onOpenActionSheet, onOpenAiFeature }: Props) {
   const insets = useSafeAreaInsets();
   const appState = useAppState();
   const filter = appState.community.filter;
   const [openMenu, setOpenMenu] = useState<'submissions' | 'items' | null>(null);
   const [subOption, setSubOption] = useState('All submissions');
   const [itemOption, setItemOption] = useState('All items');
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [carouselWidth, setCarouselWidth] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const [carouselResetTick, setCarouselResetTick] = useState(0);
+  const carouselRef = useRef<ScrollViewInstance | null>(null);
+  const carouselIndexRef = useRef(0);
+
+  const scrollToSlide = (target: number) => {
+    const next = ((target % CAROUSEL_SLIDE_COUNT) + CAROUSEL_SLIDE_COUNT) % CAROUSEL_SLIDE_COUNT;
+    carouselIndexRef.current = next;
+    setCarouselIndex(next);
+    if (carouselWidth > 0) {
+      carouselRef.current?.scrollTo({ x: next * carouselWidth, animated: true });
+    }
+    setCarouselResetTick((value) => value + 1);
+  };
+
+  useEffect(() => {
+    if (filter !== 'For You' || carouselWidth === 0 || carouselPaused) return undefined;
+    const timer = setInterval(() => {
+      const next = (carouselIndexRef.current + 1) % CAROUSEL_SLIDE_COUNT;
+      carouselIndexRef.current = next;
+      setCarouselIndex(next);
+      carouselRef.current?.scrollTo({ x: next * carouselWidth, animated: true });
+    }, CAROUSEL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [filter, carouselWidth, carouselPaused, carouselResetTick]);
   const follows = {
     has: (id: string) => appState.community.follows.includes(id),
     toggle: (id: string) => {
@@ -440,23 +519,90 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet }: Prop
 
         {filter === 'For You' ? (
           <>
-            {/* Unpacked promo */}
-            <View style={styles.promo}>
-              <View style={styles.promoTiles}>
-                {PROMO_TILES.map((tile, index) => (
-                  <View
-                    key={index}
-                    style={[styles.promoTile, { backgroundColor: tile.bg, transform: [{ rotate: tile.rotate }] }]}
+            {/* Feature carousel: Unpacked + AI Stylist */}
+            <View style={styles.carouselWrap}>
+              <View
+                style={styles.carouselViewport}
+                onLayout={(event) => setCarouselWidth(event.nativeEvent.layout.width)}
+                onMouseEnter={() => setCarouselPaused(true)}
+                onMouseLeave={() => setCarouselPaused(false)}
+                onTouchStart={() => setCarouselPaused(true)}
+                onTouchEnd={() => setCarouselPaused(false)}
+              >
+                {carouselWidth > 0 ? (
+                  <ScrollView
+                    ref={carouselRef}
+                    horizontal
+                    pagingEnabled
+                    showsHorizontalScrollIndicator={false}
+                    scrollEnabled={carouselWidth > 0}
+                    snapToInterval={carouselWidth}
+                    decelerationRate="fast"
+                    scrollEventThrottle={16}
+                    onScrollBeginDrag={() => setCarouselPaused(true)}
+                    onScrollEndDrag={() => setCarouselPaused(false)}
+                    onMomentumScrollEnd={() => setCarouselPaused(false)}
+                    onScroll={(event) => {
+                      if (carouselWidth <= 0) return;
+                      const raw = event.nativeEvent.contentOffset.x / carouselWidth;
+                      const next = Math.max(
+                        0,
+                        Math.min(CAROUSEL_SLIDE_COUNT - 1, Math.round(raw)),
+                      );
+                      if (next !== carouselIndexRef.current) {
+                        carouselIndexRef.current = next;
+                        setCarouselIndex(next);
+                        setCarouselResetTick((value) => value + 1);
+                      }
+                    }}
                   >
-                    <MaterialCommunityIcons name={tile.icon} size={24} color={tile.fg} />
+                    <View style={[styles.promo, { width: carouselWidth }]}>
+                      <UnpackedPromoSlide onOpenStats={onOpenStats} />
+                    </View>
+                    <View style={[styles.promo, { width: carouselWidth }]}>
+                      <AiStylistPromoSlide onOpenAi={onOpenAiFeature} />
+                    </View>
+                  </ScrollView>
+                ) : (
+                  <View style={styles.promo}>
+                    <UnpackedPromoSlide onOpenStats={onOpenStats} />
                   </View>
-                ))}
+                )}
+
+                <Pressable
+                  accessibilityLabel="Previous feature"
+                  style={[styles.carouselArrow, styles.carouselArrowLeft]}
+                  hitSlop={8}
+                  onPress={() => scrollToSlide(carouselIndexRef.current - 1)}
+                >
+                  <Ionicons name="chevron-back" size={18} color={colors.ink} />
+                </Pressable>
+                <Pressable
+                  accessibilityLabel="Next feature"
+                  style={[styles.carouselArrow, styles.carouselArrowRight]}
+                  hitSlop={8}
+                  onPress={() => scrollToSlide(carouselIndexRef.current + 1)}
+                >
+                  <Ionicons name="chevron-forward" size={18} color={colors.ink} />
+                </Pressable>
               </View>
-              <Text style={styles.promoTitle}>Your Wardrobe, Unpacked</Text>
-              <Text style={styles.promoSub}>Your wardrobe reflection is here.</Text>
-              <Pressable style={styles.promoButton} onPress={onOpenStats}>
-                <Text style={styles.promoButtonLabel}>Let's unpack</Text>
-              </Pressable>
+
+              <View style={styles.carouselDots}>
+                {Array.from({ length: CAROUSEL_SLIDE_COUNT }, (_, index) => {
+                  const isActive = index === carouselIndex;
+                  return (
+                    <Pressable
+                      key={index}
+                      accessibilityLabel={
+                        index === 0 ? 'Show Your Wardrobe, Unpacked' : 'Show AI Stylist'
+                      }
+                      hitSlop={8}
+                      style={[styles.carouselDot, isActive && styles.carouselDotActive]}
+                      onPress={() => scrollToSlide(index)}
+                    />
+                  );
+                })}
+              </View>
             </View>
 
             {/* Thoughts row */}
@@ -747,13 +893,79 @@ const styles = StyleSheet.create({
   filterLabelActive: {
     color: colors.surface,
   },
-  promo: {
+  carouselWrap: {
     marginHorizontal: spacing.screenPadding,
     marginTop: spacing.lg,
+  },
+  carouselViewport: {
+    position: 'relative',
+  },
+  promo: {
     backgroundColor: colors.ink,
     borderRadius: radius.card,
-    padding: spacing.xl,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.xl,
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 286,
+  },
+  carouselArrow: {
+    position: 'absolute',
+    top: '50%',
+    marginTop: -15,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
+    ...shadows.card,
+  },
+  carouselArrowLeft: {
+    left: -15,
+  },
+  carouselArrowRight: {
+    right: -15,
+  },
+  carouselDots: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: spacing.sm,
+  },
+  carouselDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.border,
+  },
+  carouselDotActive: {
+    width: 20,
+    backgroundColor: colors.ink,
+  },
+  aiNewBadge: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.md,
+    borderRadius: radius.pill,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    backgroundColor: 'rgba(199,255,0,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(199,255,0,0.45)',
+  },
+  aiNewBadgeLabel: {
+    fontFamily: fontFamily.monoBold,
+    fontSize: 10,
+    letterSpacing: 1,
+    color: colors.primary,
+  },
+  aiPromoImage: {
+    width: 156,
+    height: 112,
+    marginBottom: 2,
   },
   promoTiles: {
     flexDirection: 'row',

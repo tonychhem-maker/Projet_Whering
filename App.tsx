@@ -130,6 +130,7 @@ function Shell() {
           <CommunityScreen
             onOpenStats={() => setOverlay('stats')}
             onOpenActionSheet={(variant) => setSheetVariant(variant)}
+            onOpenAiFeature={() => setOverlay('ai')}
           />
         ) : activeTab === 'agenda' ? (
           <AgendaScreen onOpenCalendar={() => openCalendar(null)} />
