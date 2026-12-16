@@ -890,7 +890,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 286,
+    height: 336,
   },
   carouselDots: {
     flexDirection: 'row',
