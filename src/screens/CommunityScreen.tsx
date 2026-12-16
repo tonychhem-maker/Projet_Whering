@@ -1,8 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AvatarBadge from '../components/AvatarBadge';
@@ -57,6 +66,11 @@ const PROMO_TILES = [
 
 const CAROUSEL_SLIDE_COUNT = 2;
 const CAROUSEL_INTERVAL_MS = 4000;
+const CAROUSEL_ANIMATION_MS = 560;
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 function UnpackedPromoSlide({ onOpenStats }: { onOpenStats: () => void }) {
   return (
@@ -379,29 +393,104 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet, onOpen
   const [carouselWidth, setCarouselWidth] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
   const [carouselResetTick, setCarouselResetTick] = useState(0);
-  const carouselRef = useRef<ScrollViewInstance | null>(null);
   const carouselIndexRef = useRef(0);
+  const carouselRef = useRef<ScrollViewInstance | null>(null);
+  const carouselCurrentX = useRef(0);
+  const carouselAnimating = useRef(false);
+  const carouselDragging = useRef(false);
+  const carouselSettleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const carouselFrame = useRef<number | null>(null);
 
-  const scrollToSlide = (target: number) => {
-    const next = ((target % CAROUSEL_SLIDE_COUNT) + CAROUSEL_SLIDE_COUNT) % CAROUSEL_SLIDE_COUNT;
-    carouselIndexRef.current = next;
-    setCarouselIndex(next);
-    if (carouselWidth > 0) {
-      carouselRef.current?.scrollTo({ x: next * carouselWidth, animated: true });
+  const cancelCarouselAnimation = useCallback(() => {
+    if (carouselFrame.current !== null) {
+      cancelAnimationFrame(carouselFrame.current);
+      carouselFrame.current = null;
     }
-    setCarouselResetTick((value) => value + 1);
-  };
+  }, []);
+
+  const animateToSlide = useCallback(
+    (target: number, duration = CAROUSEL_ANIMATION_MS) => {
+      const next =
+        ((target % CAROUSEL_SLIDE_COUNT) + CAROUSEL_SLIDE_COUNT) % CAROUSEL_SLIDE_COUNT;
+      carouselIndexRef.current = next;
+      setCarouselIndex(next);
+      if (carouselSettleTimer.current) {
+        clearTimeout(carouselSettleTimer.current);
+        carouselSettleTimer.current = null;
+      }
+      cancelCarouselAnimation();
+      if (carouselWidth > 0) {
+        if (duration <= 0) {
+          carouselCurrentX.current = next * carouselWidth;
+          carouselRef.current?.scrollTo({ x: next * carouselWidth, animated: false });
+        } else {
+          carouselAnimating.current = true;
+          const from = carouselCurrentX.current;
+          const to = next * carouselWidth;
+          const startedAt = Date.now();
+          const step = () => {
+            const progress = Math.min(1, (Date.now() - startedAt) / duration);
+            const x = from + (to - from) * easeInOutCubic(progress);
+            carouselCurrentX.current = x;
+            carouselRef.current?.scrollTo({ x, animated: false });
+            if (progress < 1) {
+              carouselFrame.current = requestAnimationFrame(step);
+            } else {
+              carouselFrame.current = null;
+              carouselAnimating.current = false;
+              carouselCurrentX.current = to;
+              carouselRef.current?.scrollTo({ x: to, animated: false });
+            }
+          };
+          carouselFrame.current = requestAnimationFrame(step);
+        }
+      }
+      setCarouselResetTick((value) => value + 1);
+    },
+    [cancelCarouselAnimation, carouselWidth],
+  );
+
+  const snapToNearestSlide = useCallback(() => {
+    if (carouselWidth <= 0 || carouselAnimating.current) return;
+    const raw = carouselCurrentX.current / carouselWidth;
+    const nearest = Math.max(
+      0,
+      Math.min(CAROUSEL_SLIDE_COUNT - 1, Math.round(raw)),
+    );
+    animateToSlide(nearest, 360);
+  }, [animateToSlide, carouselWidth]);
+
+  const scheduleSnap = useCallback(() => {
+    if (!carouselDragging.current) return;
+    if (carouselSettleTimer.current) clearTimeout(carouselSettleTimer.current);
+    carouselSettleTimer.current = setTimeout(() => {
+      carouselSettleTimer.current = null;
+      snapToNearestSlide();
+    }, 140);
+  }, [snapToNearestSlide]);
+
+  useEffect(
+    () => () => {
+      if (carouselSettleTimer.current) clearTimeout(carouselSettleTimer.current);
+      cancelCarouselAnimation();
+    },
+    [cancelCarouselAnimation],
+  );
+
+  useEffect(() => {
+    if (carouselWidth <= 0) return;
+    const offset = carouselIndexRef.current * carouselWidth;
+    carouselCurrentX.current = offset;
+    carouselRef.current?.scrollTo({ x: offset, animated: false });
+  }, [carouselWidth]);
 
   useEffect(() => {
     if (filter !== 'For You' || carouselWidth === 0 || carouselPaused) return undefined;
     const timer = setInterval(() => {
-      const next = (carouselIndexRef.current + 1) % CAROUSEL_SLIDE_COUNT;
-      carouselIndexRef.current = next;
-      setCarouselIndex(next);
-      carouselRef.current?.scrollTo({ x: next * carouselWidth, animated: true });
+      animateToSlide((carouselIndexRef.current + 1) % CAROUSEL_SLIDE_COUNT);
     }, CAROUSEL_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [filter, carouselWidth, carouselPaused, carouselResetTick]);
+  }, [animateToSlide, carouselPaused, carouselResetTick, carouselWidth, filter]);
   const follows = {
     has: (id: string) => appState.community.follows.includes(id),
     toggle: (id: string) => {
@@ -533,18 +622,35 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet, onOpen
                   <ScrollView
                     ref={carouselRef}
                     horizontal
-                    pagingEnabled
                     showsHorizontalScrollIndicator={false}
-                    scrollEnabled={carouselWidth > 0}
-                    snapToInterval={carouselWidth}
                     decelerationRate="fast"
                     scrollEventThrottle={16}
-                    onScrollBeginDrag={() => setCarouselPaused(true)}
-                    onScrollEndDrag={() => setCarouselPaused(false)}
-                    onMomentumScrollEnd={() => setCarouselPaused(false)}
+                    onScrollBeginDrag={() => {
+                      cancelCarouselAnimation();
+                      carouselAnimating.current = false;
+                      carouselDragging.current = true;
+                      setCarouselPaused(true);
+                    }}
+                    onScrollEndDrag={() => {
+                      carouselDragging.current = true;
+                      setCarouselPaused(false);
+                      scheduleSnap();
+                    }}
+                    onMomentumScrollBegin={() => {
+                      carouselDragging.current = true;
+                      setCarouselPaused(true);
+                    }}
+                    onMomentumScrollEnd={() => {
+                      carouselDragging.current = false;
+                      setCarouselPaused(false);
+                      snapToNearestSlide();
+                    }}
                     onScroll={(event) => {
                       if (carouselWidth <= 0) return;
-                      const raw = event.nativeEvent.contentOffset.x / carouselWidth;
+                      const x = event.nativeEvent.contentOffset.x;
+                      carouselCurrentX.current = x;
+                      if (carouselAnimating.current) return;
+                      const raw = x / carouselWidth;
                       const next = Math.max(
                         0,
                         Math.min(CAROUSEL_SLIDE_COUNT - 1, Math.round(raw)),
@@ -552,7 +658,10 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet, onOpen
                       if (next !== carouselIndexRef.current) {
                         carouselIndexRef.current = next;
                         setCarouselIndex(next);
-                        setCarouselResetTick((value) => value + 1);
+                      }
+                      if (carouselDragging.current) scheduleSnap();
+                      else if (Math.abs(x - carouselIndexRef.current * carouselWidth) > 1) {
+                        scheduleSnap();
                       }
                     }}
                   >
@@ -581,7 +690,7 @@ export default function CommunityScreen({ onOpenStats, onOpenActionSheet, onOpen
                       }
                       hitSlop={8}
                       style={[styles.carouselDot, isActive && styles.carouselDotActive]}
-                      onPress={() => scrollToSlide(index)}
+                      onPress={() => animateToSlide(index)}
                     />
                   );
                 })}
